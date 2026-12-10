@@ -11,7 +11,7 @@ export default function StagePicker() {
       <div className="wrap">
         <div className="hero">
           <h1 className="brand">
-            رِفق<span className="brand-dot">.</span>
+            براعم<span className="brand-dot">.</span>
           </h1>
           <p className="lead">
             اختار عمر الطفل، وبعدها الموقف اللي بتمر بيه. البطاقة بتقولك إيه الطبيعي في السن ده، وجمل تقولها،
