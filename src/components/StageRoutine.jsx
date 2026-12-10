@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useJson } from '../lib/data'
-import { longDate, num, shortDay } from '../lib/format'
+import { shortDay } from '../lib/format'
 import {
   checksOn,
   dateKey,
@@ -9,7 +9,6 @@ import {
   readState,
   starDays,
   toggleCheck,
-  totalStars,
   writeState
 } from '../lib/storage'
 import { CheckIcon, StarIcon } from './Icons.jsx'
@@ -29,7 +28,6 @@ export default function StageRoutine() {
   const checked = checksOn(state, stageId)
   const week = useMemo(() => lastDays(7), [])
   const stars = data ? starDays(state, stageId, rows.length) : []
-  const total = data ? totalStars(state, stageId, rows.length) : 0
   const doneToday = rows.length > 0 && checked.length >= rows.length
 
   function onToggle(index) {
@@ -50,17 +48,12 @@ export default function StageRoutine() {
           <>
             <div className="stage-head">
               <h1 className="page-title">روتين المرحلة</h1>
-              <p className="hint">
-                {data.title} · {longDate()}
-              </p>
+              <p className="hint">{data.title}</p>
             </div>
 
             <section className="panel">
               <div className="panel-head">
                 <h2 className="label">تشييك اليوم</h2>
-                <span className="counter" dir="ltr">
-                  {num(checked.length)} / {num(rows.length)}
-                </span>
               </div>
 
               <ul className="check-list">
@@ -98,8 +91,7 @@ export default function StageRoutine() {
 
             <section className="panel">
               <div className="panel-head">
-                <h2 className="label">آخر سبعة أيام</h2>
-                <span className="counter">{num(total)} نجمة</span>
+                <h2 className="label">الأيام الماضية</h2>
               </div>
               <ul className="week">
                 {week.map(({ key, date }) => {

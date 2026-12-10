@@ -1,11 +1,9 @@
 import { useParams } from 'react-router-dom'
 import { useJson } from '../lib/data'
-import { num } from '../lib/format'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
 import AdSlot from './AdSlot.jsx'
 
-const DAYS = ['اليوم الأول', 'اليوم الثاني', 'اليوم الثالث']
 const LINES = ['100%', '96%', '68%']
 
 function Line({ width = '100%' }) {
@@ -35,9 +33,6 @@ export default function CardView() {
             <div className="card-head">
               <p className="kicker">{data.title}</p>
               <h1 className="page-title page-title--big">{category.name}</h1>
-              <p className="hint">
-                {num(category.count)} حالة في الخريطة · <span dir="ltr">{category.pct}%</span> من المرحلة
-              </p>
               {!card && <span className="pending pending--inline">قيد الإعداد</span>}
             </div>
 
@@ -55,11 +50,10 @@ export default function CardView() {
             </section>
 
             <section className="panel">
-              <h2 className="label">ثلاث جمل تقولها بصوت عالي</h2>
+              <h2 className="label">جمل تقولها بصوت عالي</h2>
               <ul className="say-list">
                 {[0, 1, 2].map((i) => (
                   <li key={i} className="say-item">
-                    <span className="say-num">{i + 1}</span>
                     {card ? <span>{card.say[i]}</span> : <Line width={i === 2 ? '74%' : '100%'} />}
                   </li>
                 ))}
@@ -81,15 +75,14 @@ export default function CardView() {
             </section>
 
             <section className="panel">
-              <h2 className="label">خطة ثلاثة أيام</h2>
+              <h2 className="label">خطة التعامل</h2>
               <ol className="plan-list">
-                {DAYS.map((day, i) => (
-                  <li key={day} className="plan-item">
-                    <span className="day-chip">{day}</span>
+                {(card?.plan || [null, null, null]).map((item, i) => (
+                  <li key={i} className="plan-item">
                     {card ? (
                       <span className="plan-text">
                         <CheckIcon />
-                        {card.plan[i]}
+                        {item}
                       </span>
                     ) : (
                       <Line width={i === 2 ? '76%' : '100%'} />
@@ -101,7 +94,7 @@ export default function CardView() {
 
             <p className="source">
               <span className="source-dot" />
-              المصدر: خريطة تصنيف كلام الأهل · {num(category.count)} حالة في هذه الفئة
+              المصدر: خريطة تصنيف كلام الأهل
             </p>
 
             <AdSlot />
