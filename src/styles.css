@@ -160,32 +160,6 @@ p {
   gap: 14px;
 }
 
-/* صف المرحلة: البانر ومعاه الموديل 3D */
-.stage-row {
-  position: relative;
-}
-
-.stage-model {
-  position: absolute;
-  left: 4px;
-  bottom: 2px;
-  width: 78px;
-  height: 86px;
-  display: block;
-  pointer-events: none;
-  z-index: 2;
-  -webkit-mask-image: linear-gradient(to right, #000 58%, transparent 96%), linear-gradient(to top, transparent 0, #000 14%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, #000 58%, transparent 96%), linear-gradient(to top, transparent 0, #000 14%);
-  mask-composite: intersect;
-}
-
-.stage-model canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
 /* بانر المرحلة: الصورة نفسها فيها الإطار والظل، فالرابط ما بيضيفش غير مساحة اللمس */
 .stage-banner {
   display: block;
