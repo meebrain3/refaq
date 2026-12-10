@@ -1,9 +1,14 @@
 import { useNavigate } from 'react-router-dom'
-import { clearToken, signInUrl, useSession } from '../lib/api'
+import { signOut, useSession } from '../lib/api'
+import SignIn from './SignIn.jsx'
 
 export default function AuthLanding() {
   const { status, account, storage, error } = useSession()
   const navigate = useNavigate()
+
+  if (status === 'signed-out' || status === 'error') {
+    return <SignIn error={status === 'error' ? error : null} />
+  }
 
   return (
     <main className="screen">
@@ -32,30 +37,12 @@ export default function AuthLanding() {
             <button
               className="btn btn--ghost btn--wide"
               onClick={() => {
-                clearToken()
-                navigate('/')
+                signOut()
+                navigate('/auth')
               }}
             >
               تسجيل الخروج
             </button>
-          </div>
-        )}
-
-        {status === 'signed-out' && (
-          <div className="auth-panel">
-            <p className="hint">لسه مش مسجل دخول. التسجيل بجوجل، وبنجهز لك مساحة خاصة أول ما تدخل.</p>
-            <a className="btn btn--wide" href={signInUrl}>
-              تسجيل الدخول بجوجل
-            </a>
-          </div>
-        )}
-
-        {status === 'error' && (
-          <div className="auth-panel">
-            <p className="hint hint--error">مش قادر أتأكد من الحساب: {error}</p>
-            <a className="btn btn--wide" href={signInUrl}>
-              تسجيل الدخول من جديد
-            </a>
           </div>
         )}
       </div>
