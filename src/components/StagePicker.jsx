@@ -3,6 +3,16 @@ import { useJson } from '../lib/data'
 import { NextIcon } from './Icons.jsx'
 import AuthChip from './AuthChip.jsx'
 
+// مقاسات بانرات المراحل في public/stages — العرض ثابت 800 في كل الصور
+const BANNER = {
+  '0-2': [800, 228],
+  '3-5': [800, 214],
+  '6-8': [800, 198],
+  '9-11': [800, 195],
+  '12-14': [800, 189],
+  '15-18': [800, 180],
+}
+
 export default function StagePicker() {
   const { status, data, error } = useJson('index.json')
 
@@ -27,19 +37,34 @@ export default function StagePicker() {
         {status === 'error' && <p className="hint hint--error">{error}</p>}
 
         {status === 'ready' && (
-          <ul className="list">
-            {data.stages.map((stage) => (
-              <li key={stage.id}>
-                <Link className="stage-card" to={`/stage/${stage.id}`}>
-                  <span className="stage-body">
-                    <span className="stage-title">{stage.title}</span>
-                  </span>
-                  <span className="chev">
-                    <NextIcon />
-                  </span>
-                </Link>
-              </li>
-            ))}
+          <ul className="list list--stages">
+            {data.stages.map((stage) => {
+              const banner = BANNER[stage.id]
+              return (
+                <li key={stage.id}>
+                  {banner ? (
+                    <Link className="stage-banner" to={`/stage/${stage.id}`} aria-label={stage.title}>
+                      <img
+                        src={`${import.meta.env.BASE_URL}stages/${stage.id}.webp`}
+                        alt={stage.title}
+                        width={banner[0]}
+                        height={banner[1]}
+                        decoding="async"
+                      />
+                    </Link>
+                  ) : (
+                    <Link className="stage-card" to={`/stage/${stage.id}`}>
+                      <span className="stage-body">
+                        <span className="stage-title">{stage.title}</span>
+                      </span>
+                      <span className="chev">
+                        <NextIcon />
+                      </span>
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         )}
 

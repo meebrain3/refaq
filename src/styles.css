@@ -156,6 +156,27 @@ p {
   gap: 10px;
 }
 
+.list--stages {
+  gap: 14px;
+}
+
+/* بانر المرحلة: الصورة نفسها فيها الإطار والظل، فالرابط ما بيضيفش غير مساحة اللمس */
+.stage-banner {
+  display: block;
+  border-radius: 22px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stage-banner:active {
+  transform: scale(0.995);
+}
+
 .stage-card {
   display: flex;
   align-items: center;
