@@ -6,7 +6,7 @@ export default function Privacy() {
       <div className="wrap">
         <div className="hero">
           <h1 className="brand">
-            رِفق<span className="brand-dot">.</span>
+            براعم<span className="brand-dot">.</span>
           </h1>
           <p className="lead">سياسة الخصوصية · Privacy policy</p>
         </div>
@@ -14,7 +14,7 @@ export default function Privacy() {
         <div className="auth-panel">
           <h2 className="section-label">بالعربي</h2>
           <p className="body-text">
-            رِفق تطبيق بيساعد الآباء والأمهات على فهم سلوك أطفالهم والرد عليه بهدوء. عشان التطبيق يشتغل، بنحفظ
+            براعم تطبيق بيساعد الآباء والأمهات على فهم سلوك أطفالهم والرد عليه بهدوء. عشان التطبيق يشتغل، بنحفظ
             الحاجات دي:
           </p>
           <ul className="avoid-list">
@@ -41,7 +41,7 @@ export default function Privacy() {
         <div className="auth-panel">
           <h2 className="section-label">In English</h2>
           <p className="body-text">
-            Refaq helps parents understand their child's behaviour and respond calmly. To run the app we store:
+            Baraem helps parents understand their child's behaviour and respond calmly. To run the app we store:
             the name, email address and profile picture from your Google account; the child details and notes you
             enter yourself; and any images or videos you upload.
           </p>
