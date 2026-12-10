@@ -5,6 +5,7 @@ import SituationList from './components/SituationList.jsx'
 import CardView from './components/CardView.jsx'
 import StageRoutine from './components/StageRoutine.jsx'
 import AuthLanding from './components/AuthLanding.jsx'
+import Privacy from './components/Privacy.jsx'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -21,6 +22,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<StagePicker />} />
         <Route path="/auth" element={<AuthLanding />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/stage/:stageId" element={<SituationList />} />
         <Route path="/stage/:stageId/card/:name" element={<CardView />} />
         <Route path="/stage/:stageId/routine" element={<StageRoutine />} />
