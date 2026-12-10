@@ -3,7 +3,6 @@ import { useJson } from '../lib/data'
 import { useCard } from '../lib/cards'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
-import AdSlot from './AdSlot.jsx'
 
 const LINES = ['100%', '96%', '68%']
 
@@ -112,7 +111,6 @@ export default function CardView() {
               المصدر: خريطة تصنيف كلام الأهل
             </p>
 
-            <AdSlot />
           </>
         )}
       </div>
