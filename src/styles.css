@@ -358,9 +358,9 @@ p {
 .hrow {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   width: 100%;
-  padding: 8px 13px;
+  padding: 8px 10px;
   border-radius: 22px;
   box-shadow: 0 6px 14px -6px rgba(52, 36, 20, 0.22);
   color: #4a3733;
@@ -374,42 +374,50 @@ p {
   display: block;
   flex: 0 0 auto;
   height: 100%;
-  width: 150px;
+  width: 108px;
   object-fit: cover;
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .hrow-name {
   flex: 1 1 auto;
   min-width: 0;
   text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.22;
-  padding-inline: 2px;
-  /* أطول اسم (صف الاسمين) بيتقص على ٣ سطور بدل ما يطلع بره الكارت */
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #3a2a22;
+  /* الاسم كامل في سطرين بالكتير، من غير قص ولا ellipsis */
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: balance;
 }
 
 .hrow-name--long {
-  font-size: 12.5px;
-  line-height: 1.2;
+  font-size: 13.5px;
+  line-height: 1.22;
 }
 
 .hrow-icon {
   display: block;
   flex: 0 0 auto;
-  height: 46px;
+  height: 34px;
   width: auto;
 }
 
 .hrow-chev {
   display: inline-flex;
   flex: 0 0 auto;
-  color: #6f5d58;
+  width: 16px;
+  height: 16px;
+  color: #5a463f;
+}
+
+.hrow-chev svg {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
 .hrow--btn {
