@@ -86,25 +86,94 @@ function useReducedMotion() {
   return reduced
 }
 
-// المقطع بيشتغل بس وهو ظاهر في الشاشة، وبيقف لما يخرج منها أو التاب يتقفل
+// بعض أجهزة الموبايل (أندرويد) بتسمح بفيديو واحد شغال في نفس الوقت.
+// فلو مقطع اتأخر ومشتغلش، بنقفل الباقي ونجرّبه لوحده بدل ما يفضل واقف على البوستر.
+const clipRegistry = new Set()
+
+// المقطع بيشتغل بس وهو ظاهر في الشاشة، وبيقف لما يخرج منها أو التاب يتقفل.
+// على أندرويد التشغيل التلقائي بيرفض كتير، فبنحاول تاني عند أول لمسة أو سكرول.
 function StageClip({ clip, banner }) {
   const ref = useRef(null)
 
   useEffect(() => {
     const video = ref.current
     if (!video) return
-    video.muted = true
-    const play = () => {
-      const p = video.play()
-      if (p && p.catch) p.catch(() => {})
+    let stopped = false
+    let armed = false
+    const offs = []
+    const gestureOffs = []
+    const on = (target, type, fn, opts) => {
+      target.addEventListener(type, fn, opts)
+      offs.push(() => target.removeEventListener(type, fn, opts))
     }
+
+    // muted/autoplay/playsinline كـ attributes في الـDOM نفسه، مش props بس —
+    // أندرويد بيعتمد عليهم قبل ما يسمح بالتشغيل التلقائي
+    video.setAttribute('muted', '')
+    video.setAttribute('autoplay', '')
+    video.setAttribute('playsinline', '')
+    video.setAttribute('webkit-playsinline', '')
+    video.setAttribute('preload', 'metadata')
+    video.removeAttribute('controls')
+    video.muted = true
+    video.defaultMuted = true
+    video.controls = false
+    video.loop = true
+
+    const armGesture = () => {
+      if (armed) return
+      armed = true
+      const retry = () => {
+        gestureOffs.splice(0).forEach((off) => off())
+        armed = false
+        play()
+      }
+      const opts = { once: true, passive: true }
+      ;[
+        ['pointerdown', retry, opts],
+        ['touchstart', retry, opts],
+        ['scroll', retry, opts],
+      ].forEach(([type, fn, o]) => {
+        document.addEventListener(type, fn, o)
+        gestureOffs.push(() => document.removeEventListener(type, fn, o))
+      })
+    }
+
+    // لو المتصفح مش قادر يشغّل أكتر من مقطع، المقطع ده بيفضل واقف على البوستر —
+    // بنقفل الباقي ونجرّبه لوحده
+    function watchForStall() {
+      window.setTimeout(() => {
+        if (stopped) return
+        if (video.paused || video.readyState < 2) {
+          clipRegistry.forEach((v) => {
+            if (v !== video) v.pause()
+          })
+          play()
+        }
+      }, 800)
+    }
+
+    function play() {
+      if (stopped) return
+      const p = video.play()
+      if (p && p.catch) {
+        // مرفوض: البوستر بيفضل ظاهر زي ما هو، وأول لمسة/سكرول بيحاول تاني
+        p.catch(armGesture)
+      }
+    }
+
+    clipRegistry.add(video)
     let io = null
     if ('IntersectionObserver' in window) {
       io = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) play()
-            else video.pause()
+            if (entry.isIntersecting) {
+              play()
+              watchForStall()
+            } else {
+              video.pause()
+            }
           })
         },
         { threshold: 0.25 }
@@ -113,13 +182,20 @@ function StageClip({ clip, banner }) {
     } else {
       play()
     }
-    const onHidden = () => {
+
+    on(video, 'loadeddata', play)
+    on(video, 'canplay', play)
+    on(document, 'visibilitychange', () => {
       if (document.hidden) video.pause()
-    }
-    document.addEventListener('visibilitychange', onHidden)
+      else play()
+    })
+
     return () => {
+      stopped = true
+      clipRegistry.delete(video)
       if (io) io.disconnect()
-      document.removeEventListener('visibilitychange', onHidden)
+      offs.splice(0).forEach((off) => off())
+      gestureOffs.splice(0).forEach((off) => off())
       video.pause()
     }
   }, [])
@@ -133,13 +209,14 @@ function StageClip({ clip, banner }) {
       poster={`${base}${clip.poster}`}
       preload="metadata"
       muted
+      autoPlay
       loop
       playsInline
       aria-hidden="true"
       tabIndex={-1}
     >
-      <source src={`${base}${clip.webm}`} type="video/webm" />
       <source src={`${base}${clip.mp4}`} type="video/mp4" />
+      <source src={`${base}${clip.webm}`} type="video/webm" />
     </video>
   )
 }
