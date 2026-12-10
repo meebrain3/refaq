@@ -287,6 +287,30 @@ p {
   padding: 20px 0 14px;
 }
 
+/* ---------- صفوف المواقف كصور كاملة ---------- */
+.rows-img {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.row-card {
+  display: block;
+  border-radius: 18px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.row-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* ---------- صفوف المواقف ---------- */
 .list--rows {
   gap: 0;
