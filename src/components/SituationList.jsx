@@ -4,6 +4,7 @@ import { useJson } from '../lib/data'
 import { NextIcon, StarIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
 import STAGE_ROWS from '../data/stage-rows.json'
+import STAGE_HEADS from '../data/stage-heads.json'
 import HtmlRow, { rowStyle } from './HtmlRow.jsx'
 
 // كل صف في شاشة المرحلة صورة كاملة زي ما المستخدم رسمها: السهم والأيقونة والاسم والصورة.
@@ -12,6 +13,7 @@ export default function SituationList() {
   const { stageId } = useParams()
   const { status, data, error } = useJson(`stage-${stageId}.json`)
   const rows = STAGE_ROWS[stageId]
+  const head = STAGE_HEADS[stageId]
   const base = import.meta.env.BASE_URL
   // صف واحد بس فيه اسمين (زي آخر صف في 3-5 و6-8) بيفتح اختيار بينهم
   const [openRow, setOpenRow] = useState(null)
@@ -26,11 +28,29 @@ export default function SituationList() {
 
         {status === 'ready' && (
           <>
-            <div className="stage-head">
-              <h1 className="page-title">{data.title}</h1>
-              <p className="hint">مرتبة من الأكثر تكراراً</p>
-              {data.readyCount === 0 && (
-                <p className="hint hint--soft">النصوص لسه بتتكتب · الشكل ده هو الخريطة زي ما هي</p>
+            <div className="stage-banner">
+              {head && (
+                <img
+                  className="stage-banner-img"
+                  src={`${base}stages/header/${stageId}-head.webp`}
+                  alt={data.title}
+                  width={head.w}
+                  height={head.h}
+                  decoding="async"
+                />
+              )}
+              {head && data.readyCount === 0 && (
+                <p
+                  className="stage-banner-note"
+                  style={{
+                    left: `${head.note[0] * 100}%`,
+                    top: `${head.note[1] * 100}%`,
+                    width: `${(head.note[2] - head.note[0]) * 100}%`,
+                    height: `${(head.note[3] - head.note[1]) * 100}%`,
+                  }}
+                >
+                  النصوص لسه بتتكتب · الشكل ده هو الخريطة زي ما هي
+                </p>
               )}
             </div>
 
