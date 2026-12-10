@@ -23,9 +23,10 @@ export default function Privacy() {
             <li className="avoid-item">الصور والفيديوهات اللي ترفعها للتطبيق.</li>
           </ul>
           <p className="body-text">
-            المحتوى العام (المراحل والبطاقات) محفوظ على Cloudflare. بياناتك وبيانات طفلك محفوظة في مساحة خاصة
-            لكل حساب على Neon، ومش بتظهر لحساب تاني. الصور والفيديوهات محفوظة على Cloudinary وبتوصل عن طريق روابط
-            خاصة.
+            المحتوى العام (المراحل والبطاقات) محفوظ على Cloudflare. وكل حساب ليه مساحة مستقلة باسمه على Neon
+            (زي acct_…)، وبيانات طفلك بتتحفظ جوّاها لوحدها: بيانات الطفل وعمره ومرحلته، وكل ملاحظة بنوعها ووقتها
+            ونصها. مساحة الحساب مش بتتشارك مع أي حساب تاني. الصور والفيديوهات محفوظة على Cloudinary وبتوصل عن طريق
+            روابط خاصة.
           </p>
           <p className="body-text">
             مفيش إعلانات، ومفيش بيع للبيانات، ومفيش مشاركة مع أي طرف تالت غير الخدمات اللي بتشغّل التطبيق
@@ -45,9 +46,11 @@ export default function Privacy() {
             enter yourself; and any images or videos you upload.
           </p>
           <p className="body-text">
-            Public content (stages and cards) is served from Cloudflare. Your account data lives in a separate,
-            private space for your account only, on Neon. Uploaded media is stored on Cloudinary and served
-            through private links.
+            Public content (stages and cards) is served from Cloudflare. Every account has its own separately
+            named space on Neon (a schema such as acct_...), and a child's data lives only inside that space: the
+            child's details, age and stage, and each note with its type, time and text. One account's space is
+            never shared with another account. Uploaded media is stored on Cloudinary and served through private
+            links.
           </p>
           <p className="body-text">
             There are no ads, no selling of data, and no sharing with third parties beyond the services that run
@@ -59,7 +62,7 @@ export default function Privacy() {
           </p>
         </div>
 
-        <p className="foot-note">
+        <p className="hint">
           <Link to="/">رجوع للرئيسية</Link>
         </p>
       </div>
