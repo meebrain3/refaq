@@ -15,9 +15,9 @@ export default function AuthLanding() {
       <div className="wrap">
         <div className="hero">
           <h1 className="brand">
-            رِفق<span className="brand-dot">.</span>
+            براعم<span className="brand-dot">.</span>
           </h1>
-          <p className="lead">حسابك في رِفق بيخلّي اللي بتكتبه عن طفلك محفوظ في مساحة خاصة بيك لوحدك.</p>
+          <p className="lead">حسابك في براعم بيخلّي اللي بتكتبه عن طفلك محفوظ في مساحة خاصة بيك لوحدك.</p>
         </div>
 
         {status === 'loading' && <p className="hint">بنتأكد من الحساب…</p>}
