@@ -21,16 +21,46 @@ const BANNER = {
 const STAGE_CLIPS = {
   '0-2': {
     on: true,
-    box: [530, 43, 228, 152],
+    box: [533, 31, 232, 156],
     mp4: 'stages/clips/0-2.mp4',
     webm: 'stages/clips/0-2.webm',
     poster: 'stages/clips/0-2-poster.webp',
   },
-  '3-5': { on: false, box: null, mp4: 'stages/clips/3-5.mp4', webm: 'stages/clips/3-5.webm', poster: 'stages/clips/3-5-poster.webp' },
-  '6-8': { on: false, box: null, mp4: 'stages/clips/6-8.mp4', webm: 'stages/clips/6-8.webm', poster: 'stages/clips/6-8-poster.webp' },
-  '9-11': { on: false, box: null, mp4: 'stages/clips/9-11.mp4', webm: 'stages/clips/9-11.webm', poster: 'stages/clips/9-11-poster.webp' },
-  '12-14': { on: false, box: null, mp4: 'stages/clips/12-14.mp4', webm: 'stages/clips/12-14.webm', poster: 'stages/clips/12-14-poster.webp' },
-  '15-18': { on: false, box: null, mp4: 'stages/clips/15-18.mp4', webm: 'stages/clips/15-18.webm', poster: 'stages/clips/15-18-poster.webp' },
+  '3-5': {
+    on: true,
+    box: [535, 26, 230, 150],
+    mp4: 'stages/clips/3-5.mp4',
+    webm: 'stages/clips/3-5.webm',
+    poster: 'stages/clips/3-5-poster.webp',
+  },
+  '6-8': {
+    on: true,
+    box: [533, 25, 230, 137],
+    mp4: 'stages/clips/6-8.mp4',
+    webm: 'stages/clips/6-8.webm',
+    poster: 'stages/clips/6-8-poster.webp',
+  },
+  '9-11': {
+    on: true,
+    box: [534, 27, 232, 133],
+    mp4: 'stages/clips/9-11.mp4',
+    webm: 'stages/clips/9-11.webm',
+    poster: 'stages/clips/9-11-poster.webp',
+  },
+  '12-14': {
+    on: true,
+    box: [538, 25, 224, 129],
+    mp4: 'stages/clips/12-14.mp4',
+    webm: 'stages/clips/12-14.webm',
+    poster: 'stages/clips/12-14-poster.webp',
+  },
+  '15-18': {
+    on: true,
+    box: [536, 25, 226, 130],
+    mp4: 'stages/clips/15-18.mp4',
+    webm: 'stages/clips/15-18.webm',
+    poster: 'stages/clips/15-18-poster.webp',
+  },
 }
 
 function boxStyle(box, banner) {
