@@ -657,3 +657,11 @@ p {
   font-weight: 600;
   color: var(--ink);
 }
+
+.card-media {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 14px;
+}
