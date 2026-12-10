@@ -6,6 +6,8 @@ import CardView from './components/CardView.jsx'
 import StageRoutine from './components/StageRoutine.jsx'
 import AuthLanding from './components/AuthLanding.jsx'
 import Privacy from './components/Privacy.jsx'
+import SignIn from './components/SignIn.jsx'
+import { useSession } from './lib/api'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -15,17 +17,64 @@ function ScrollToTop() {
   return null
 }
 
+// شاشة تسجيل الدخول بتيجي قبل الواجهة: مفيش محتوى غير بعد ما الحساب يتأكد.
+function Gate({ children }) {
+  const { status, error } = useSession()
+
+  if (status === 'loading') {
+    return (
+      <main className="screen">
+        <div className="wrap">
+          <p className="hint">بنتأكد من الحساب…</p>
+        </div>
+      </main>
+    )
+  }
+
+  if (status === 'signed-in') return children
+
+  return <SignIn error={status === 'error' ? error : null} />
+}
+
 export default function App() {
   return (
     <HashRouter>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<StagePicker />} />
         <Route path="/auth" element={<AuthLanding />} />
         <Route path="/privacy" element={<Privacy />} />
-        <Route path="/stage/:stageId" element={<SituationList />} />
-        <Route path="/stage/:stageId/card/:name" element={<CardView />} />
-        <Route path="/stage/:stageId/routine" element={<StageRoutine />} />
+        <Route
+          path="/"
+          element={
+            <Gate>
+              <StagePicker />
+            </Gate>
+          }
+        />
+        <Route
+          path="/stage/:stageId"
+          element={
+            <Gate>
+              <SituationList />
+            </Gate>
+          }
+        />
+        <Route
+          path="/stage/:stageId/card/:name"
+          element={
+            <Gate>
+              <CardView />
+            </Gate>
+          }
+        />
+        <Route
+          path="/stage/:stageId/routine"
+          element={
+            <Gate>
+              <StageRoutine />
+            </Gate>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
