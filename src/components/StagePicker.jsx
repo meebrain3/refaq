@@ -85,16 +85,32 @@ function useReducedMotion() {
 const LEAD_TEXT =
   'اختار عمر الطفل، وبعدها الموقف اللي بتمر بيه. البطاقة بتقولك إيه الطبيعي في السن ده، وجمل تقولها، وإيه اللي ما تعملهوش، وخطة عملية.'
 
+// الكتابة بتحصل مرة واحدة في الجلسة: بعد كده النص بيبان كامل على طول
+const LEAD_SEEN_KEY = 'refaq.lead.seen'
+
+function leadSeen() {
+  try {
+    return sessionStorage.getItem(LEAD_SEEN_KEY) === '1'
+  } catch (e) {
+    return false
+  }
+}
+
 // الكتابة: النص كله موجود في الصفحة من أول لحظة (عشان السطور متتزحلقش
 // والكارت ميترعش)، والجزء اللي لسه ما اتكتبش مخفي بـ visibility.
 function useTyping(text, speed = 11, jitter = 6, delay = 400) {
   const reduced = useReducedMotion()
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(() => (leadSeen() ? text.length : 0))
 
   useEffect(() => {
-    if (reduced) {
+    if (reduced || leadSeen()) {
       setCount(text.length)
       return undefined
+    }
+    try {
+      sessionStorage.setItem(LEAD_SEEN_KEY, '1')
+    } catch (e) {
+      /* المتصفح قافل التخزين: بنكتب عادي */
     }
     setCount(0)
     let n = 0
