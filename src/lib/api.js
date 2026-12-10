@@ -1,4 +1,4 @@
-// عميل الـ API بتاع رِفق: التوكن بيتخزن محليًا وبيتبعت مع كل طلب لـ /api/me/*
+// عميل الـ API بتاع براعم: التوكن بيتخزن محليًا وبيتبعت مع كل طلب لـ /api/me/*
 import { useEffect, useState } from 'react'
 
 export const API_BASE = 'https://refaq-api.meebrain3.workers.dev'
