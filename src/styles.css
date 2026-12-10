@@ -626,6 +626,16 @@ p {
   border-bottom: 1px solid currentColor;
   padding-bottom: 1px;
 }
+.auth-chip-btn {
+  margin-inline-start: 10px;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .auth-panel {
   background: var(--surface);
   border: 1px solid var(--line);
