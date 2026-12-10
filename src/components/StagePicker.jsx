@@ -81,6 +81,54 @@ function useReducedMotion() {
   return reduced
 }
 
+// سطر التعريف في أول الصفحة: بيتكتب حرف حرف كأن إيد بتكتبه.
+const LEAD_TEXT =
+  'اختار عمر الطفل، وبعدها الموقف اللي بتمر بيه. البطاقة بتقولك إيه الطبيعي في السن ده، وجمل تقولها، وإيه اللي ما تعملهوش، وخطة عملية.'
+
+// الكتابة: النص كله موجود في الصفحة من أول لحظة (عشان السطور متتزحلقش
+// والكارت ميترعش)، والجزء اللي لسه ما اتكتبش مخفي بـ visibility.
+function useTyping(text, speed = 11, jitter = 6, delay = 400) {
+  const reduced = useReducedMotion()
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    if (reduced) {
+      setCount(text.length)
+      return undefined
+    }
+    setCount(0)
+    let n = 0
+    let timer = 0
+    const step = () => {
+      const ch = text[n]
+      n += 1
+      setCount(n)
+      if (n < text.length) {
+        const breathe = ch === '،' || ch === '.' || ch === '؟' ? 110 : 0
+        timer = setTimeout(step, speed + Math.random() * jitter + breathe)
+      }
+    }
+    timer = setTimeout(step, delay)
+    return () => clearTimeout(timer)
+  }, [text, reduced, speed, jitter, delay])
+
+  return count
+}
+
+function LeadCard() {
+  const count = useTyping(LEAD_TEXT)
+  const done = count >= LEAD_TEXT.length
+  return (
+    <div className="lead-card">
+      <p className={done ? 'lead lead--typed' : 'lead lead--typed is-typing'} aria-hidden="true">
+        <span className="lead-typed">{LEAD_TEXT.slice(0, count)}</span>
+        <span className="lead-rest">{LEAD_TEXT.slice(count)}</span>
+      </p>
+      <p className="lead-sr">{LEAD_TEXT}</p>
+    </div>
+  )
+}
+
 // الصورة المتحركة بتتحط في نفس مستطيل الصورة جوه البانر.
 // لو المتصفح مش قادر يعرضها، بنرجع للبوستر الثابت (الصورة الساكنة).
 function StageClip({ clip, banner }) {
@@ -110,10 +158,7 @@ export default function StagePicker() {
           <h1 className="brand">
             براعم<span className="brand-dot">.</span>
           </h1>
-          <p className="lead">
-            اختار عمر الطفل، وبعدها الموقف اللي بتمر بيه. البطاقة بتقولك إيه الطبيعي في السن ده، وجمل تقولها،
-            وإيه اللي ما تعملهوش، وخطة عملية.
-          </p>
+          <LeadCard />
         </div>
 
         <AuthChip />
