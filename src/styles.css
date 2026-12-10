@@ -141,19 +141,21 @@ p {
   color: var(--ink-soft);
 }
 
-/* كارت سطر التعريف في أول الصفحة: النص بيتكتب حرف حرف زي إيد بتكتبه */
+/* كارت سطر التعريف في أول الصفحة: النص بيتكتب حرف حرف زي إيد بتكتبه.
+   نفس عائلة كروت الصفوف: نفس الزوايا والظل والتلوين الباستيل ولون الاسم. */
 .lead-card {
   position: relative;
   margin-top: 12px;
-  padding: 13px 15px;
-  border-radius: var(--radius);
+  padding: 10px 12px;
+  border-radius: 22px;
   border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow);
+  background: linear-gradient(90deg, #fef2ea, #fbf2ec);
+  box-shadow: 0 6px 14px -6px rgba(52, 36, 20, 0.22);
 }
 
 .lead-card .lead {
   margin-top: 0;
+  color: #3a2a22;
 }
 
 /* الجزء اللي لسه ما اتكتبش بياخد مكانه في السطر بس مش بيبان */
