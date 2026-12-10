@@ -311,6 +311,44 @@ p {
   height: auto;
 }
 
+
+.row-card--btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.choice-list {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.choice-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 4px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.choice-list > li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.choice-name {
+  flex: 1;
+}
+
 /* ---------- صفوف المواقف ---------- */
 .list--rows {
   gap: 0;

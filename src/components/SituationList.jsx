@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useJson } from '../lib/data'
-import { StarIcon } from './Icons.jsx'
+import { NextIcon, StarIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
 import STAGE_ROWS from '../data/stage-rows.json'
 
@@ -11,6 +12,8 @@ export default function SituationList() {
   const { status, data, error } = useJson(`stage-${stageId}.json`)
   const rows = STAGE_ROWS[stageId]
   const base = import.meta.env.BASE_URL
+  // صف واحد بس فيه اسمين (زي آخر صف في 3-5 و6-8) بيفتح اختيار بينهم
+  const [openRow, setOpenRow] = useState(null)
 
   return (
     <main className="screen">
@@ -44,6 +47,41 @@ export default function SituationList() {
                       decoding="async"
                     />
                   )
+                  if (row.links) {
+                    const open = openRow === row.file
+                    return (
+                      <li key={row.file}>
+                        <div className="row-choice">
+                          <button
+                            type="button"
+                            className="row-card row-card--btn"
+                            aria-expanded={open}
+                            aria-label={row.name}
+                            onClick={() => setOpenRow(open ? null : row.file)}
+                          >
+                            {img}
+                          </button>
+                          {open && (
+                            <ul className="choice-list">
+                              {row.links.map((name) => (
+                                <li key={name}>
+                                  <Link
+                                    className="choice-item"
+                                    to={`/stage/${stageId}/card/${encodeURIComponent(name)}`}
+                                  >
+                                    <span className="choice-name">{name}</span>
+                                    <span className="chev chev--small">
+                                      <NextIcon />
+                                    </span>
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </li>
+                    )
+                  }
                   return (
                     <li key={row.file}>
                       {row.link ? (
