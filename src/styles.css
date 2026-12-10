@@ -301,7 +301,9 @@ p {
 
 .row-card {
   display: block;
-  border-radius: 18px;
+  /* نفس زوايا وظل كارت المرحلة، عشان الصفوف تبان من نفس عائلة الكروت */
+  border-radius: 22px;
+  box-shadow: 0 6px 14px -6px rgba(52, 36, 20, 0.22);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
@@ -311,6 +313,7 @@ p {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 22px;
 }
 
 
