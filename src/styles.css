@@ -290,12 +290,13 @@ p {
 /* ---------- صفوف المواقف كصور كاملة ---------- */
 .rows-img {
   list-style: none;
-  /* الصفوف أعرض من البانر شوية عشان تقرب من حواف الشاشة، والمسافة بينها أوسع */
-  margin: 0 -10px;
+  /* المسافة بين الكروت أوسع ولونها باستيل أبيض، فكل كارت بيبان منفصل عن اللي بعده */
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 19px;
+  background: #fffdfb;
 }
 
 .row-card {
