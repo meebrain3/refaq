@@ -1,8 +1,8 @@
 {
  "id": "6-8",
  "title": "من ست إلى ثمان سنوات",
- "cases": 1114,
- "categoryCount": 24,
+ "cases": 1001,
+ "categoryCount": 22,
  "readyCount": 0,
  "routine": [],
  "categories": [
@@ -10,165 +10,151 @@
    "rank": 1,
    "name": "الخوف والقلق",
    "count": 209,
-   "pct": 19,
+   "pct": 21,
    "card": null
   },
   {
    "rank": 2,
    "name": "الواجبات والمذاكرة",
-   "count": 176,
-   "pct": 16,
+   "count": 179,
+   "pct": 18,
    "card": null
   },
   {
    "rank": 3,
    "name": "الأكل والوزن",
-   "count": 146,
-   "pct": 13,
+   "count": 160,
+   "pct": 16,
    "card": null
   },
   {
    "rank": 4,
-   "name": "الحمام والتبول",
-   "count": 72,
-   "pct": 6,
+   "name": "النوم",
+   "count": 82,
+   "pct": 8,
    "card": null
   },
   {
    "rank": 5,
-   "name": "النوم",
-   "count": 70,
-   "pct": 6,
+   "name": "الحمام والتبول",
+   "count": 72,
+   "pct": 7,
    "card": null
   },
   {
    "rank": 6,
-   "name": "التسنين",
-   "count": 62,
+   "name": "الضرب والعدوان",
+   "count": 56,
    "pct": 6,
    "card": null
   },
   {
    "rank": 7,
-   "name": "الضرب والعدوان",
-   "count": 56,
-   "pct": 5,
+   "name": "العناد ونوبات الغضب",
+   "count": 38,
+   "pct": 4,
    "card": null
   },
   {
    "rank": 8,
-   "name": "البكاء والمغص",
-   "count": 55,
-   "pct": 5,
-   "card": null
-  },
-  {
-   "rank": 9,
-   "name": "العناد ونوبات الغضب",
-   "count": 38,
-   "pct": 3,
-   "card": null
-  },
-  {
-   "rank": 10,
-   "name": "الصداقات والتنمر",
-   "count": 33,
-   "pct": 3,
-   "card": null
-  },
-  {
-   "rank": 11,
    "name": "الشاشات والموبايل",
    "count": 30,
    "pct": 3,
    "card": null
   },
   {
-   "rank": 12,
+   "rank": 9,
    "name": "التربية الجنسية",
    "count": 26,
-   "pct": 2,
+   "pct": 3,
    "card": null
   },
   {
-   "rank": 13,
+   "rank": 10,
    "name": "تأخر الكلام والنطق",
    "count": 24,
    "pct": 2,
    "card": null
   },
   {
-   "rank": 14,
+   "rank": 11,
+   "name": "العقاب من الأهل",
+   "count": 21,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 12,
    "name": "الغيرة",
    "count": 20,
    "pct": 2,
    "card": null
   },
   {
-   "rank": 15,
+   "rank": 13,
    "name": "فرط الحركة والتشتت",
    "count": 20,
    "pct": 2,
    "card": null
   },
   {
-   "rank": 16,
-   "name": "العقاب من الأهل",
-   "count": 20,
-   "pct": 2,
-   "card": null
-  },
-  {
-   "rank": 17,
+   "rank": 14,
    "name": "الكذب",
    "count": 18,
    "pct": 2,
    "card": null
   },
   {
-   "rank": 18,
+   "rank": 15,
    "name": "الاستقلال والمسؤولية",
    "count": 10,
    "pct": 1,
    "card": null
   },
   {
-   "rank": 19,
+   "rank": 16,
    "name": "الضغط والامتحانات",
    "count": 10,
    "pct": 1,
    "card": null
   },
   {
-   "rank": 20,
+   "rank": 17,
    "name": "الخجل والانطواء",
    "count": 8,
    "pct": 1,
    "card": null
   },
   {
-   "rank": 21,
+   "rank": 18,
+   "name": "الصداقات والتنمر",
+   "count": 7,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 19,
    "name": "قلة الاحترام والعلاقة",
    "count": 3,
    "pct": 0,
    "card": null
   },
   {
-   "rank": 22,
+   "rank": 20,
    "name": "السرقة",
    "count": 3,
    "pct": 0,
    "card": null
   },
   {
-   "rank": 23,
+   "rank": 21,
    "name": "الثقة بالنفس",
    "count": 3,
    "pct": 0,
    "card": null
   },
   {
-   "rank": 24,
+   "rank": 22,
    "name": "التوحد والتأخر النمائي",
    "count": 2,
    "pct": 0,
