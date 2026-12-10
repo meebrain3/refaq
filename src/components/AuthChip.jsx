@@ -1,22 +1,24 @@
-import { Link } from 'react-router-dom'
-import { signInUrl, useSession } from '../lib/api'
+import { useNavigate } from 'react-router-dom'
+import { signOut, useSession } from '../lib/api'
 
 export default function AuthChip() {
   const { status, account } = useSession()
+  const navigate = useNavigate()
 
-  if (status === 'loading') return null
-
-  if (status === 'signed-in') {
-    return (
-      <p className="auth-chip">
-        <Link to="/auth">مسجل الدخول باسم {account.name || account.email}</Link>
-      </p>
-    )
-  }
+  if (status !== 'signed-in') return null
 
   return (
     <p className="auth-chip">
-      <a href={signInUrl}>تسجيل الدخول بجوجل</a>
+      مسجل الدخول باسم {account.name || account.email}
+      <button
+        className="auth-chip-btn"
+        onClick={() => {
+          signOut()
+          navigate('/auth')
+        }}
+      >
+        تسجيل الخروج
+      </button>
     </p>
   )
 }
