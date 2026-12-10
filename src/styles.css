@@ -141,19 +141,22 @@ p {
   color: var(--ink-soft);
 }
 
-/* كارت سطر التعريف في أول الصفحة: النص بيتكتب حرف حرف زي إيد بتكتبه */
+/* كارت سطر التعريف في أول الصفحة: النص بيتكتب حرف حرف زي إيد بتكتبه.
+   الكارت بلون الموقع الأخضر (نفس لون النقطة والشرطة) والنص بيه برضه. */
 .lead-card {
   position: relative;
   margin-top: 12px;
   padding: 13px 15px;
   border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 18%, #ffffff);
+  background: var(--accent-soft);
   box-shadow: var(--shadow);
 }
 
 .lead-card .lead {
   margin-top: 0;
+  color: var(--accent);
 }
 
 /* الجزء اللي لسه ما اتكتبش بياخد مكانه في السطر بس مش بيبان */
