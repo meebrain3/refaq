@@ -60,34 +60,50 @@ export async function apiFetch(path, options = {}) {
   return data
 }
 
+// حالة الحساب مشتركة بين كل الشاشات: طلب واحد لـ /api/me وكل المكوّنات بتقرأ منه.
+let state = { status: getToken() ? 'loading' : 'signed-out', account: null, storage: null, error: null }
+let inflight = null
+const listeners = new Set()
+
+function publish(next) {
+  state = next
+  for (const listener of listeners) listener()
+}
+
+function load() {
+  if (!getToken()) {
+    publish({ status: 'signed-out', account: null, storage: null, error: null })
+    return Promise.resolve()
+  }
+  if (inflight) return inflight
+  inflight = apiFetch('/api/me')
+    .then((data) => publish({ status: 'signed-in', account: data.account, storage: data.storage, error: null }))
+    .catch((error) => publish({ status: 'error', account: null, storage: null, error: error.message }))
+  return inflight
+}
+
 export function useSession() {
-  const [state, setState] = useState({
-    status: getToken() ? 'loading' : 'signed-out',
-    account: null,
-    storage: null,
-    error: null
-  })
+  const [, bump] = useState(0)
 
   useEffect(() => {
-    if (!getToken()) return
-    let alive = true
-    apiFetch('/api/me')
-      .then((data) => {
-        if (!alive) return
-        setState({ status: 'signed-in', account: data.account, storage: data.storage, error: null })
-      })
-      .catch((error) => {
-        if (!alive) return
-        setState({ status: 'error', account: null, storage: null, error: error.message })
-      })
+    const listener = () => bump((n) => n + 1)
+    listeners.add(listener)
+    load()
     return () => {
-      alive = false
+      listeners.delete(listener)
     }
   }, [])
 
   return state
 }
 
+export function refreshSession() {
+  inflight = null
+  load()
+}
+
 export function signOut() {
   clearToken()
+  inflight = null
+  publish({ status: 'signed-out', account: null, storage: null, error: null })
 }
