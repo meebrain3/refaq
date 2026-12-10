@@ -18,7 +18,7 @@ export default function AuthLanding() {
         {status === 'loading' && <p className="hint">بنتأكد من الحساب…</p>}
 
         {status === 'signed-in' && (
-          <div className="box auth-card">
+          <div className="auth-panel">
             {account.picture && <img className="auth-avatar" src={account.picture} alt="" />}
             <p className="auth-name">{account.name || account.email}</p>
             <p className="hint">{account.email}</p>
@@ -42,7 +42,7 @@ export default function AuthLanding() {
         )}
 
         {status === 'signed-out' && (
-          <div className="box auth-card">
+          <div className="auth-panel">
             <p className="hint">لسه مش مسجل دخول. التسجيل بجوجل، وبنجهز لك مساحة خاصة أول ما تدخل.</p>
             <a className="btn btn--wide" href={signInUrl}>
               تسجيل الدخول بجوجل
@@ -51,7 +51,7 @@ export default function AuthLanding() {
         )}
 
         {status === 'error' && (
-          <div className="box auth-card">
+          <div className="auth-panel">
             <p className="hint hint--error">مش قادر أتأكد من الحساب: {error}</p>
             <a className="btn btn--wide" href={signInUrl}>
               تسجيل الدخول من جديد
