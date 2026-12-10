@@ -14,51 +14,46 @@ const BANNER = {
   '15-18': [800, 180],
 }
 
-// مقاطع الحركة: كل مرحلة ليها مقطع اختياري بيتحط جوه مستطيل الصورة جوه البانر.
+// الحركة: صورة WebP متحركة لكل مرحلة بتتحط جوه مستطيل الصورة جوه البانر.
+// (الصور المتحركة مش بتخضع لقواعد autoplay ولا لحد الديكودر، فبتشتغل على أندرويد.)
 // box = [x, y, w, h] بمقاس بانر الـ 800px (زي ما الرسّام سلّمها).
 // عشان تشغّل مقطع لمرحلة: حط on: true، وحط المستطيل، وحط الملفات
-// public/stages/clips/<id>.mp4 و .webm و -poster.webp — من غير أي كود جديد.
+// public/stages/clips/<id>-anim.webp و <id>-poster.webp — من غير أي كود جديد.
 const STAGE_CLIPS = {
   '0-2': {
     on: true,
     box: [533, 31, 232, 156],
-    mp4: 'stages/clips/0-2.mp4',
-    webm: 'stages/clips/0-2.webm',
+    anim: 'stages/clips/0-2-anim.webp',
     poster: 'stages/clips/0-2-poster.webp',
   },
   '3-5': {
     on: true,
     box: [535, 26, 230, 150],
-    mp4: 'stages/clips/3-5.mp4',
-    webm: 'stages/clips/3-5.webm',
+    anim: 'stages/clips/3-5-anim.webp',
     poster: 'stages/clips/3-5-poster.webp',
   },
   '6-8': {
     on: true,
     box: [533, 25, 230, 137],
-    mp4: 'stages/clips/6-8.mp4',
-    webm: 'stages/clips/6-8.webm',
+    anim: 'stages/clips/6-8-anim.webp',
     poster: 'stages/clips/6-8-poster.webp',
   },
   '9-11': {
     on: true,
     box: [534, 27, 232, 133],
-    mp4: 'stages/clips/9-11.mp4',
-    webm: 'stages/clips/9-11.webm',
+    anim: 'stages/clips/9-11-anim.webp',
     poster: 'stages/clips/9-11-poster.webp',
   },
   '12-14': {
     on: true,
     box: [538, 25, 224, 129],
-    mp4: 'stages/clips/12-14.mp4',
-    webm: 'stages/clips/12-14.webm',
+    anim: 'stages/clips/12-14-anim.webp',
     poster: 'stages/clips/12-14-poster.webp',
   },
   '15-18': {
     on: true,
     box: [536, 25, 226, 130],
-    mp4: 'stages/clips/15-18.mp4',
-    webm: 'stages/clips/15-18.webm',
+    anim: 'stages/clips/15-18-anim.webp',
     poster: 'stages/clips/15-18-poster.webp',
   },
 }
@@ -86,138 +81,21 @@ function useReducedMotion() {
   return reduced
 }
 
-// بعض أجهزة الموبايل (أندرويد) بتسمح بفيديو واحد شغال في نفس الوقت.
-// فلو مقطع اتأخر ومشتغلش، بنقفل الباقي ونجرّبه لوحده بدل ما يفضل واقف على البوستر.
-const clipRegistry = new Set()
-
-// المقطع بيشتغل بس وهو ظاهر في الشاشة، وبيقف لما يخرج منها أو التاب يتقفل.
-// على أندرويد التشغيل التلقائي بيرفض كتير، فبنحاول تاني عند أول لمسة أو سكرول.
+// الصورة المتحركة بتتحط في نفس مستطيل الصورة جوه البانر.
+// لو المتصفح مش قادر يعرضها، بنرجع للبوستر الثابت (الصورة الساكنة).
 function StageClip({ clip, banner }) {
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const video = ref.current
-    if (!video) return
-    let stopped = false
-    let armed = false
-    const offs = []
-    const gestureOffs = []
-    const on = (target, type, fn, opts) => {
-      target.addEventListener(type, fn, opts)
-      offs.push(() => target.removeEventListener(type, fn, opts))
-    }
-
-    // muted/autoplay/playsinline كـ attributes في الـDOM نفسه، مش props بس —
-    // أندرويد بيعتمد عليهم قبل ما يسمح بالتشغيل التلقائي
-    video.setAttribute('muted', '')
-    video.setAttribute('autoplay', '')
-    video.setAttribute('playsinline', '')
-    video.setAttribute('webkit-playsinline', '')
-    video.setAttribute('preload', 'metadata')
-    video.removeAttribute('controls')
-    video.muted = true
-    video.defaultMuted = true
-    video.controls = false
-    video.loop = true
-
-    const armGesture = () => {
-      if (armed) return
-      armed = true
-      const retry = () => {
-        gestureOffs.splice(0).forEach((off) => off())
-        armed = false
-        play()
-      }
-      const opts = { once: true, passive: true }
-      ;[
-        ['pointerdown', retry, opts],
-        ['touchstart', retry, opts],
-        ['scroll', retry, opts],
-      ].forEach(([type, fn, o]) => {
-        document.addEventListener(type, fn, o)
-        gestureOffs.push(() => document.removeEventListener(type, fn, o))
-      })
-    }
-
-    // لو المتصفح مش قادر يشغّل أكتر من مقطع، المقطع ده بيفضل واقف على البوستر —
-    // بنقفل الباقي ونجرّبه لوحده
-    function watchForStall() {
-      window.setTimeout(() => {
-        if (stopped) return
-        if (video.paused || video.readyState < 2) {
-          clipRegistry.forEach((v) => {
-            if (v !== video) v.pause()
-          })
-          play()
-        }
-      }, 800)
-    }
-
-    function play() {
-      if (stopped) return
-      const p = video.play()
-      if (p && p.catch) {
-        // مرفوض: البوستر بيفضل ظاهر زي ما هو، وأول لمسة/سكرول بيحاول تاني
-        p.catch(armGesture)
-      }
-    }
-
-    clipRegistry.add(video)
-    let io = null
-    if ('IntersectionObserver' in window) {
-      io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              play()
-              watchForStall()
-            } else {
-              video.pause()
-            }
-          })
-        },
-        { threshold: 0.25 }
-      )
-      io.observe(video)
-    } else {
-      play()
-    }
-
-    on(video, 'loadeddata', play)
-    on(video, 'canplay', play)
-    on(document, 'visibilitychange', () => {
-      if (document.hidden) video.pause()
-      else play()
-    })
-
-    return () => {
-      stopped = true
-      clipRegistry.delete(video)
-      if (io) io.disconnect()
-      offs.splice(0).forEach((off) => off())
-      gestureOffs.splice(0).forEach((off) => off())
-      video.pause()
-    }
-  }, [])
-
   const base = import.meta.env.BASE_URL
+  const [failed, setFailed] = useState(false)
   return (
-    <video
-      ref={ref}
+    <img
       className="stage-clip"
       style={boxStyle(clip.box, banner)}
-      poster={`${base}${clip.poster}`}
-      preload="metadata"
-      muted
-      autoPlay
-      loop
-      playsInline
+      src={`${base}${failed ? clip.poster : clip.anim}`}
+      alt=""
       aria-hidden="true"
-      tabIndex={-1}
-    >
-      <source src={`${base}${clip.mp4}`} type="video/mp4" />
-      <source src={`${base}${clip.webm}`} type="video/webm" />
-    </video>
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
   )
 }
 

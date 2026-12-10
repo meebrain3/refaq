@@ -711,133 +711,247 @@
    "name": "الخوف والقلق",
    "w": 774,
    "h": 76,
-   "link": "الخوف والقلق"
+   "link": "الخوف والقلق",
+   "icon": "stages/html/3-5/fear-anxiety-icon.webp",
+   "photo": "stages/html/3-5/fear-anxiety-photo.webp",
+   "bg": [
+    "#fcedea",
+    "#fcedea"
+   ]
   },
   {
    "file": "homework",
    "name": "الواجبات والمذاكرة",
    "w": 774,
    "h": 74,
-   "link": "الواجبات والمذاكرة"
+   "link": "الواجبات والمذاكرة",
+   "icon": "stages/html/3-5/homework-icon.webp",
+   "photo": "stages/html/3-5/homework-photo.webp",
+   "bg": [
+    "#f5eaf0",
+    "#f6e9f0"
+   ]
   },
   {
    "file": "food-weight",
    "name": "الأكل والوزن",
    "w": 774,
    "h": 74,
-   "link": "الأكل والوزن"
+   "link": "الأكل والوزن",
+   "icon": "stages/html/3-5/food-weight-icon.webp",
+   "photo": "stages/html/3-5/food-weight-photo.webp",
+   "bg": [
+    "#fcedea",
+    "#fcedea"
+   ]
   },
   {
    "file": "sleep",
    "name": "النوم",
    "w": 774,
    "h": 73,
-   "link": "النوم"
+   "link": "النوم",
+   "icon": "stages/html/3-5/sleep-icon.webp",
+   "photo": "stages/html/3-5/sleep-photo.webp",
+   "bg": [
+    "#fdeaea",
+    "#fceaea"
+   ]
   },
   {
    "file": "potty-toilet",
    "name": "الحمام والتبول",
    "w": 774,
    "h": 73,
-   "link": "الحمام والتبول"
+   "link": "الحمام والتبول",
+   "icon": "stages/html/3-5/potty-toilet-icon.webp",
+   "photo": "stages/html/3-5/potty-toilet-photo.webp",
+   "bg": [
+    "#f5ecee",
+    "#f6edf0"
+   ]
   },
   {
    "file": "hitting-aggression",
    "name": "الضرب والعدوان",
    "w": 774,
    "h": 72,
-   "link": "الضرب والعدوان"
+   "link": "الضرب والعدوان",
+   "icon": "stages/html/3-5/hitting-aggression-icon.webp",
+   "photo": "stages/html/3-5/hitting-aggression-photo.webp",
+   "bg": [
+    "#fdebe9",
+    "#fdecea"
+   ]
   },
   {
    "file": "tantrums",
    "name": "العناد ونوبات الغضب",
    "w": 774,
    "h": 72,
-   "link": "العناد ونوبات الغضب"
+   "link": "العناد ونوبات الغضب",
+   "icon": "stages/html/3-5/tantrums-icon.webp",
+   "photo": "stages/html/3-5/tantrums-photo.webp",
+   "bg": [
+    "#f6eced",
+    "#f7ecee"
+   ]
   },
   {
    "file": "screens",
    "name": "الشاشات والموبايل",
    "w": 774,
    "h": 71,
-   "link": "الشاشات والموبايل"
+   "link": "الشاشات والموبايل",
+   "icon": "stages/html/3-5/screens-icon.webp",
+   "photo": "stages/html/3-5/screens-photo.webp",
+   "bg": [
+    "#f6eaee",
+    "#f7ebef"
+   ]
   },
   {
    "file": "sex-education",
    "name": "التربية الجنسية",
    "w": 774,
    "h": 69,
-   "link": "التربية الجنسية"
+   "link": "التربية الجنسية",
+   "icon": "stages/html/3-5/sex-education-icon.webp",
+   "photo": "stages/html/3-5/sex-education-photo.webp",
+   "bg": [
+    "#f6eaee",
+    "#f7ebed"
+   ]
   },
   {
    "file": "speech-delay",
    "name": "تأخر الكلام والنطق",
    "w": 774,
    "h": 68,
-   "link": "تأخر الكلام والنطق"
+   "link": "تأخر الكلام والنطق",
+   "icon": "stages/html/3-5/speech-delay-icon.webp",
+   "photo": "stages/html/3-5/speech-delay-photo.webp",
+   "bg": [
+    "#fdefe8",
+    "#fdf0e8"
+   ]
   },
   {
    "file": "parental-punishment",
    "name": "العقاب من الأهل",
    "w": 774,
    "h": 67,
-   "link": "العقاب من الأهل"
+   "link": "العقاب من الأهل",
+   "icon": "stages/html/3-5/parental-punishment-icon.webp",
+   "photo": "stages/html/3-5/parental-punishment-photo.webp",
+   "bg": [
+    "#fdebeb",
+    "#fceaea"
+   ]
   },
   {
    "file": "jealousy",
    "name": "الغيرة",
    "w": 774,
    "h": 69,
-   "link": "الغيرة"
+   "link": "الغيرة",
+   "icon": "stages/html/3-5/jealousy-icon.webp",
+   "photo": "stages/html/3-5/jealousy-photo.webp",
+   "bg": [
+    "#feede5",
+    "#fdece4"
+   ]
   },
   {
    "file": "hyperactivity",
    "name": "فرط الحركة والتشتت",
    "w": 774,
    "h": 66,
-   "link": "فرط الحركة والتشتت"
+   "link": "فرط الحركة والتشتت",
+   "icon": "stages/html/3-5/hyperactivity-icon.webp",
+   "photo": "stages/html/3-5/hyperactivity-photo.webp",
+   "bg": [
+    "#f3eeed",
+    "#f3eded"
+   ]
   },
   {
    "file": "independence",
    "name": "الاستقلال والمسؤولية",
    "w": 774,
    "h": 66,
-   "link": "الاستقلال والمسؤولية"
+   "link": "الاستقلال والمسؤولية",
+   "icon": "stages/html/3-5/independence-icon.webp",
+   "photo": "stages/html/3-5/independence-photo.webp",
+   "bg": [
+    "#f9ebed",
+    "#f9eaed"
+   ]
   },
   {
    "file": "exam-stress",
    "name": "الضغط والامتحانات",
    "w": 774,
    "h": 61,
-   "link": null
+   "link": null,
+   "icon": "stages/html/3-5/exam-stress-icon.webp",
+   "photo": "stages/html/3-5/exam-stress-photo.webp",
+   "bg": [
+    "#fcedea",
+    "#fcedea"
+   ]
   },
   {
    "file": "imagination-withdrawal",
    "name": "التخيل والانطواء",
    "w": 774,
    "h": 58,
-   "link": "الخجل والانطواء"
+   "link": "الخجل والانطواء",
+   "icon": "stages/html/3-5/imagination-withdrawal-icon.webp",
+   "photo": "stages/html/3-5/imagination-withdrawal-photo.webp",
+   "bg": [
+    "#f1eee9",
+    "#f1eee9"
+   ]
   },
   {
    "file": "friendships-bullying",
    "name": "الصداقة والتنمر",
    "w": 774,
    "h": 50,
-   "link": "الصداقات والتنمر"
+   "link": "الصداقات والتنمر",
+   "icon": "stages/html/3-5/friendships-bullying-icon.webp",
+   "photo": "stages/html/3-5/friendships-bullying-photo.webp",
+   "bg": [
+    "#fdeeeb",
+    "#fdeeeb"
+   ]
   },
   {
    "file": "disrespect-relationship",
    "name": "قلة الاحترام والعلاقة",
    "w": 774,
    "h": 46,
-   "link": "قلة الاحترام والعلاقة"
+   "link": "قلة الاحترام والعلاقة",
+   "icon": "stages/html/3-5/disrespect-relationship-icon.webp",
+   "photo": "stages/html/3-5/disrespect-relationship-photo.webp",
+   "bg": [
+    "#fdece5",
+    "#fcebe3"
+   ]
   },
   {
    "file": "theft",
    "name": "السرقة",
    "w": 774,
    "h": 47,
-   "link": "السرعة"
+   "link": "السرعة",
+   "icon": "stages/html/3-5/theft-icon.webp",
+   "photo": "stages/html/3-5/theft-photo.webp",
+   "bg": [
+    "#fdeeeb",
+    "#fdeee9"
+   ]
   },
   {
    "file": "confidence-or-autism",
@@ -847,6 +961,12 @@
    "links": [
     "الثقة بالنفس",
     "التوحد والتأخر النمائي"
+   ],
+   "icon": "stages/html/3-5/confidence-or-autism-icon.webp",
+   "photo": "stages/html/3-5/confidence-or-autism-photo.webp",
+   "bg": [
+    "#f9eeec",
+    "#f5f0ec"
    ]
   }
  ]

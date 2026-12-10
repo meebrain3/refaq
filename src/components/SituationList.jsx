@@ -4,6 +4,7 @@ import { useJson } from '../lib/data'
 import { NextIcon, StarIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
 import STAGE_ROWS from '../data/stage-rows.json'
+import HtmlRow, { rowStyle } from './HtmlRow.jsx'
 
 // كل صف في شاشة المرحلة صورة كاملة زي ما المستخدم رسمها: السهم والأيقونة والاسم والصورة.
 // stage-rows.json فيه ترتيب الصفوف لكل مرحلة، وكل صف مربوط باسم الفئة في بيانات المرحلة.
@@ -36,7 +37,10 @@ export default function SituationList() {
             {rows ? (
               <ul className="rows-img">
                 {rows.map((row) => {
-                  const img = (
+                  // لو الصف له أيقونة وصورة مقصوصين، بنبنيه HTML؛ غير كده بنعرض الصورة الكاملة زي الأول
+                  const inner = row.icon ? (
+                    <HtmlRow row={row} base={base} />
+                  ) : (
                     <img
                       className="row-img"
                       src={`${base}stages/${stageId}/${row.file}.webp`}
@@ -54,12 +58,13 @@ export default function SituationList() {
                         <div className="row-choice">
                           <button
                             type="button"
-                            className="row-card row-card--btn"
+                            className={row.icon ? 'hrow hrow--btn' : 'row-card row-card--btn'}
+                            style={row.icon ? rowStyle(row, stageId) : undefined}
                             aria-expanded={open}
                             aria-label={row.name}
                             onClick={() => setOpenRow(open ? null : row.file)}
                           >
-                            {img}
+                            {inner}
                           </button>
                           {open && (
                             <ul className="choice-list">
@@ -86,14 +91,20 @@ export default function SituationList() {
                     <li key={row.file}>
                       {row.link ? (
                         <Link
-                          className="row-card"
+                          className={row.icon ? 'hrow' : 'row-card'}
+                          style={row.icon ? rowStyle(row, stageId) : undefined}
                           to={`/stage/${stageId}/card/${encodeURIComponent(row.link)}`}
                           aria-label={row.name}
                         >
-                          {img}
+                          {inner}
                         </Link>
                       ) : (
-                        <span className="row-card row-card--plain">{img}</span>
+                        <span
+                          className={row.icon ? 'hrow hrow--plain' : 'row-card row-card--plain'}
+                          style={row.icon ? rowStyle(row, stageId) : undefined}
+                        >
+                          {inner}
+                        </span>
                       )}
                     </li>
                   )
