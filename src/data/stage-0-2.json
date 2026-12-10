@@ -1,7 +1,7 @@
 {
  "id": "0-2",
  "title": "من الولادة إلى سنتين",
- "cases": 5828,
+ "cases": 5787,
  "categoryCount": 17,
  "readyCount": 0,
  "routine": [],
@@ -9,7 +9,7 @@
   {
    "rank": 1,
    "name": "الأكل والوزن",
-   "count": 1558,
+   "count": 1570,
    "pct": 27,
    "card": null
   },
@@ -17,27 +17,27 @@
    "rank": 2,
    "name": "الخوف والقلق",
    "count": 956,
-   "pct": 16,
+   "pct": 17,
    "card": null
   },
   {
    "rank": 3,
    "name": "النوم",
-   "count": 761,
+   "count": 769,
    "pct": 13,
    "card": null
   },
   {
    "rank": 4,
    "name": "البكاء والمغص",
-   "count": 576,
+   "count": 578,
    "pct": 10,
    "card": null
   },
   {
    "rank": 5,
    "name": "الحمام والتبول",
-   "count": 499,
+   "count": 501,
    "pct": 9,
    "card": null
   },
@@ -79,42 +79,42 @@
   {
    "rank": 11,
    "name": "الشاشات والموبايل",
-   "count": 91,
+   "count": 95,
    "pct": 2,
    "card": null
   },
   {
    "rank": 12,
-   "name": "الصداقات والتنمر",
-   "count": 85,
-   "pct": 1,
-   "card": null
-  },
-  {
-   "rank": 13,
    "name": "العقاب من الأهل",
    "count": 52,
    "pct": 1,
    "card": null
   },
   {
-   "rank": 14,
+   "rank": 13,
    "name": "الاستقلال والمسؤولية",
-   "count": 39,
+   "count": 40,
    "pct": 1,
    "card": null
   },
   {
-   "rank": 15,
+   "rank": 14,
    "name": "التوحد والتأخر النمائي",
    "count": 33,
    "pct": 1,
    "card": null
   },
   {
-   "rank": 16,
+   "rank": 15,
    "name": "الخجل والانطواء",
    "count": 17,
+   "pct": 0,
+   "card": null
+  },
+  {
+   "rank": 16,
+   "name": "الصداقات والتنمر",
+   "count": 15,
    "pct": 0,
    "card": null
   },
