@@ -11,7 +11,7 @@ export default function Privacy() {
           <p className="lead">سياسة الخصوصية · Privacy policy</p>
         </div>
 
-        <div className="box">
+        <div className="auth-panel">
           <h2 className="section-label">بالعربي</h2>
           <p className="body-text">
             رِفق تطبيق بيساعد الآباء والأمهات على فهم سلوك أطفالهم والرد عليه بهدوء. عشان التطبيق يشتغل، بنحفظ
@@ -37,7 +37,7 @@ export default function Privacy() {
           </p>
         </div>
 
-        <div className="box">
+        <div className="auth-panel">
           <h2 className="section-label">In English</h2>
           <p className="body-text">
             Refaq helps parents understand their child's behaviour and respond calmly. To run the app we store:
