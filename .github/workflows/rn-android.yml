@@ -1,4 +1,4 @@
-name: RN Android (debug APK)
+name: RN Android (APK)
 
 on:
   push:
@@ -57,6 +57,18 @@ jobs:
         working-directory: rn
         run: npx jest --ci
 
+      - name: Restore signing key from secrets
+        env:
+          SIGNING_KEY_B64: ${{ secrets.SIGNING_KEY_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SIGNING_KEY_B64:-}" ]; then
+            echo "::error::SIGNING_KEY_B64 مش موجود في GitHub Secrets"
+            exit 1
+          fi
+          printf '%s' "$SIGNING_KEY_B64" | base64 -d > "$RUNNER_TEMP/refaq-release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/refaq-release.jks" >> "$GITHUB_ENV"
+
       - name: Build debug APK
         working-directory: rn/android
         run: |
@@ -64,19 +76,38 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
 
-      - name: Collect APK
+      - name: Build release APK (موقّع)
+        working-directory: rn/android
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+
+      - name: Collect APKs
         working-directory: rn
         run: |
           set -euo pipefail
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk out/refaq-rn-debug.apk
+          cp android/app/build/outputs/apk/release/app-release.apk out/refaq-rn-1.0.0.apk
           ls -lh out
-          sha256sum out/* | tee out/SHA256SUMS.txt
+          sha256sum out/*.apk | tee out/SHA256SUMS.txt
+
+      - name: Verify release signature
+        run: |
+          set -euo pipefail
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --verbose --print-certs rn/out/refaq-rn-1.0.0.apk
+          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$AAPT" dump badging rn/out/refaq-rn-1.0.0.apk | head -3
 
       - name: Job summary
         run: |
           {
-            echo "### براعم RN — debug APK"
+            echo "### براعم RN — APKs"
             echo ""
             echo '```'
             ls -lh rn/out
@@ -84,19 +115,24 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload artifact
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: refaq-rn-debug-${{ github.run_number }}
+          name: refaq-rn-${{ github.run_number }}
           path: rn/out/*.apk
           retention-days: 30
 
-      - name: Publish to release
+      - name: Publish releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           gh release view rn-debug >/dev/null 2>&1 \
             || gh release create rn-debug --title "براعم — نسخة React Native (تجربة)" \
-                 --notes "debug APK بيتركب جانب التطبيق القديم. package: com.refaqapp"
+                 --notes "debug APK. package: com.refaqapp"
           gh release upload rn-debug rn/out/refaq-rn-debug.apk --clobber
+
+          gh release view rn-release >/dev/null 2>&1 \
+            || gh release create rn-release --title "براعم — نسخة React Native (release)" \
+                 --notes "release APK موقّع، Hermes + R8، arm64 فقط."
+          gh release upload rn-release rn/out/refaq-rn-1.0.0.apk --clobber
