@@ -5,17 +5,26 @@ plugins {
 
 val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
 
+val DEFAULT_MODEL_URL =
+    "https://huggingface.co/litert-community/Qwen3-1.7B/resolve/main/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
+val DEFAULT_MODEL_SHA = "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8"
+
 android {
     namespace = "com.meebrain3.refaq"
     compileSdk = 35
 
     defaultConfig {
         applicationId = "com.meebrain3.refaq"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 35
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toIntOrNull() ?: 1
         versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
         resourceConfigurations += listOf("ar", "en")
+
+        // النموذج المحلي: Qwen3-1.7B int4 (977 م.ب) من Hugging Face، مفتوح ومن غير كارت.
+        buildConfigField("String", "MODEL_URL", "\"${System.getenv("BARAEM_MODEL_URL") ?: DEFAULT_MODEL_URL}\"")
+        buildConfigField("String", "MODEL_SHA256", "\"${System.getenv("BARAEM_MODEL_SHA256") ?: DEFAULT_MODEL_SHA}\"")
+        buildConfigField("String", "MODEL_FILE_NAME", "\"qwen3-1.7b-int4.litertlm\"")
     }
 
     signingConfigs {
@@ -71,4 +80,6 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    // النموذج المحلي على الجهاز (LiteRT-LM — الاسم الحالي لـ MediaPipe LLM Inference).
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
 }

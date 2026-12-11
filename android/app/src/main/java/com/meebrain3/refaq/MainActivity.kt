@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.meebrain3.refaq.assistant.AssistantBridge
 import org.json.JSONObject
 import java.io.File
 
@@ -50,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var loader: WebViewAssetLoader? = null
     private var signInInFlight = false
+    private var assistantBridge: AssistantBridge? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -128,6 +130,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // المساعد المحلي: النموذج بيشتغل جوه التطبيق، والواجهة بتنادي BaraemNative.
+        val bridge = AssistantBridge(this, webView)
+        assistantBridge = bridge
+        webView.addJavascriptInterface(bridge, AssistantBridge.JS_NAME)
+
         webView.webChromeClient = WebChromeClient()
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
     }
@@ -184,6 +191,12 @@ class MainActivity : AppCompatActivity() {
             webView.loadUrl("about:blank")
             webView.destroy()
         }
+        super.onDestroy()
+    }
+
+    override fun onDestroy() {
+        assistantBridge?.shutdown()
+        assistantBridge = null
         super.onDestroy()
     }
 }

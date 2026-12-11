@@ -14,6 +14,10 @@
         android:hardwareAccelerated="true"
         android:theme="@style/Theme.Refaq">
 
+        <!-- مكتبات GPU اللي LiteRT-LM بيستخدمها لو الجهاز بيدعمها. -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
