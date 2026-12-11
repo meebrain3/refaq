@@ -30,15 +30,17 @@ beforeEach(() => {
 import App from '../src/App';
 
 describe('App', () => {
-  it('بيرسم الرئيسية وقايمة المراحل من غير كراش', async () => {
+  it('بيرسم الرئيسية الجديدة (المداخل + شريط الأيقونات) من غير كراش', async () => {
     let tree: ReactTestRenderer.ReactTestRenderer | null = null;
     await ReactTestRenderer.act(async () => {
       tree = ReactTestRenderer.create(<App />);
     });
     const json = JSON.stringify(tree!.toJSON());
     expect(json).toContain('براعم');
+    expect(json).toContain('ابدأ من هنا');
     expect(json).toContain('المراحل');
-    expect(json).toContain('من الولادة إلى سنتين');
+    expect(json).toContain('فيديوهات توعوية');
+    expect(json).toContain('المفضلة');
 
     await ReactTestRenderer.act(async () => {
       tree!.unmount();
