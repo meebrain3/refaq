@@ -1,0 +1,1567 @@
+{
+ "0-2": [
+  {
+   "file": "food-weight",
+   "name": "الأكل والوزن",
+   "link": "الأكل والوزن",
+   "w": 643,
+   "h": 77,
+   "icon": "stages/html/0-2/food-weight-icon.webp",
+   "photo": "stages/html/0-2/food-weight-photo.webp",
+   "bg": [
+    "#fef2ea",
+    "#fbf2ec"
+   ]
+  },
+  {
+   "file": "fear-anxiety",
+   "name": "الخوف والقلق",
+   "link": "الخوف والقلق",
+   "w": 643,
+   "h": 75,
+   "icon": "stages/html/0-2/fear-anxiety-icon.webp",
+   "photo": "stages/html/0-2/fear-anxiety-photo.webp",
+   "bg": [
+    "#fdf1f0",
+    "#f9f1f0"
+   ]
+  },
+  {
+   "file": "sleep",
+   "name": "النوم",
+   "link": "النوم",
+   "w": 643,
+   "h": 75,
+   "icon": "stages/html/0-2/sleep-icon.webp",
+   "photo": "stages/html/0-2/sleep-photo.webp",
+   "bg": [
+    "#fbf2f2",
+    "#faf2f2"
+   ]
+  },
+  {
+   "file": "crying-colic",
+   "name": "البكاء والمغص",
+   "link": "البكاء والمغص",
+   "w": 643,
+   "h": 72,
+   "icon": "stages/html/0-2/crying-colic-icon.webp",
+   "photo": "stages/html/0-2/crying-colic-photo.webp",
+   "bg": [
+    "#fef0ee",
+    "#f9efee"
+   ]
+  },
+  {
+   "file": "potty-toilet",
+   "name": "الحمام والتبول",
+   "link": "الحمام والتبول",
+   "w": 643,
+   "h": 73,
+   "icon": "stages/html/0-2/potty-toilet-icon.webp",
+   "photo": "stages/html/0-2/potty-toilet-photo.webp",
+   "bg": [
+    "#fef1ee",
+    "#fbf1ee"
+   ]
+  },
+  {
+   "file": "teething",
+   "name": "التسنين",
+   "link": "التسنين",
+   "w": 643,
+   "h": 71,
+   "icon": "stages/html/0-2/teething-icon.webp",
+   "photo": "stages/html/0-2/teething-photo.webp",
+   "bg": [
+    "#fdf2f0",
+    "#faf2f0"
+   ]
+  },
+  {
+   "file": "hitting-aggression",
+   "name": "الضرب والعدوان",
+   "link": "الضرب والعدوان",
+   "w": 643,
+   "h": 72,
+   "icon": "stages/html/0-2/hitting-aggression-icon.webp",
+   "photo": "stages/html/0-2/hitting-aggression-photo.webp",
+   "bg": [
+    "#fdf3e8",
+    "#fbf2e8"
+   ]
+  },
+  {
+   "file": "tantrums",
+   "name": "العناد ونوبات الغضب",
+   "link": "العناد ونوبات الغضب",
+   "w": 643,
+   "h": 72,
+   "icon": "stages/html/0-2/tantrums-icon.webp",
+   "photo": "stages/html/0-2/tantrums-photo.webp",
+   "bg": [
+    "#faf0f1",
+    "#f9f0f1"
+   ]
+  },
+  {
+   "file": "jealousy",
+   "name": "الغيرة",
+   "link": "الغيرة",
+   "w": 643,
+   "h": 71,
+   "icon": "stages/html/0-2/jealousy-icon.webp",
+   "photo": "stages/html/0-2/jealousy-photo.webp",
+   "bg": [
+    "#fef0ee",
+    "#faf0ee"
+   ]
+  },
+  {
+   "file": "speech-delay",
+   "name": "تأخر الكلام والنطق",
+   "link": "تأخر الكلام والنطق",
+   "w": 643,
+   "h": 67,
+   "icon": "stages/html/0-2/speech-delay-icon.webp",
+   "photo": "stages/html/0-2/speech-delay-photo.webp",
+   "bg": [
+    "#fdf1f0",
+    "#f8f1f0"
+   ]
+  },
+  {
+   "file": "screens",
+   "name": "الشاشات والموبايل",
+   "link": "الشاشات والموبايل",
+   "w": 643,
+   "h": 69,
+   "icon": "stages/html/0-2/screens-icon.webp",
+   "photo": "stages/html/0-2/screens-photo.webp",
+   "bg": [
+    "#f9eff2",
+    "#f5eff2"
+   ]
+  },
+  {
+   "file": "friendships-bullying",
+   "name": "الصداقات والتنمر",
+   "link": "العقاب من الأهل",
+   "w": 643,
+   "h": 67,
+   "icon": "stages/html/0-2/friendships-bullying-icon.webp",
+   "photo": "stages/html/0-2/friendships-bullying-photo.webp",
+   "bg": [
+    "#fbf0ef",
+    "#f9f1ef"
+   ]
+  },
+  {
+   "file": "parental-punishment",
+   "name": "العقاب من الأهل",
+   "link": "الاستقلال والمسؤولية",
+   "w": 643,
+   "h": 65,
+   "icon": "stages/html/0-2/parental-punishment-icon.webp",
+   "photo": "stages/html/0-2/parental-punishment-photo.webp",
+   "bg": [
+    "#fbf0ed",
+    "#f7efec"
+   ]
+  },
+  {
+   "file": "independence",
+   "name": "الاستقلال والمسؤولية",
+   "link": "التوحد والتأخر النمائي",
+   "w": 643,
+   "h": 61,
+   "icon": "stages/html/0-2/independence-icon.webp",
+   "photo": "stages/html/0-2/independence-photo.webp",
+   "bg": [
+    "#fcf5ea",
+    "#f9f3e8"
+   ]
+  },
+  {
+   "file": "autism-developmental-delay",
+   "name": "التوحد والتأخر النمائي",
+   "link": "الخجل والانطواء",
+   "w": 643,
+   "h": 61,
+   "icon": "stages/html/0-2/autism-developmental-delay-icon.webp",
+   "photo": "stages/html/0-2/autism-developmental-delay-photo.webp",
+   "bg": [
+    "#f7f3eb",
+    "#f5f1eb"
+   ]
+  },
+  {
+   "file": "imagination-withdrawal",
+   "name": "الخيال والانطواء",
+   "link": "الصداقات والتنمر",
+   "w": 643,
+   "h": 61,
+   "icon": "stages/html/0-2/imagination-withdrawal-icon.webp",
+   "photo": "stages/html/0-2/imagination-withdrawal-photo.webp",
+   "bg": [
+    "#f9edf1",
+    "#f7edf1"
+   ]
+  },
+  {
+   "file": "lying",
+   "name": "الكذب",
+   "link": "الكذب",
+   "w": 643,
+   "h": 58,
+   "icon": "stages/html/0-2/lying-icon.webp",
+   "photo": "stages/html/0-2/lying-photo.webp",
+   "bg": [
+    "#fceeec",
+    "#faefed"
+   ]
+  }
+ ],
+ "9-11": [
+  {
+   "file": "homework",
+   "name": "الواجبات والمذاكرة",
+   "link": "الواجبات والمذاكرة",
+   "w": 723,
+   "h": 68,
+   "icon": "stages/html/9-11/homework-icon.webp",
+   "photo": "stages/html/9-11/homework-photo.webp",
+   "bg": [
+    "#fdf2ea",
+    "#fbf1eb"
+   ]
+  },
+  {
+   "file": "fear-anxiety",
+   "name": "الخوف والقلق",
+   "link": "الخوف والقلق",
+   "w": 723,
+   "h": 67,
+   "icon": "stages/html/9-11/fear-anxiety-icon.webp",
+   "photo": "stages/html/9-11/fear-anxiety-photo.webp",
+   "bg": [
+    "#f9edef",
+    "#f9edef"
+   ]
+  },
+  {
+   "file": "food-weight",
+   "name": "الأكل والوزن",
+   "link": "الأكل والوزن",
+   "w": 723,
+   "h": 66,
+   "icon": "stages/html/9-11/food-weight-icon.webp",
+   "photo": "stages/html/9-11/food-weight-photo.webp",
+   "bg": [
+    "#fdf2ea",
+    "#fbf2ed"
+   ]
+  },
+  {
+   "file": "puberty",
+   "name": "المراهقة والبلوغ",
+   "link": "المراهقة والبلوغ",
+   "w": 723,
+   "h": 65,
+   "icon": "stages/html/9-11/puberty-icon.webp",
+   "photo": "stages/html/9-11/puberty-photo.webp",
+   "bg": [
+    "#fceced",
+    "#fbedeb"
+   ]
+  },
+  {
+   "file": "tantrums",
+   "name": "العناد ونوبات الغضب",
+   "link": "العناد ونوبات الغضب",
+   "w": 723,
+   "h": 65,
+   "icon": "stages/html/9-11/tantrums-icon.webp",
+   "photo": "stages/html/9-11/tantrums-photo.webp",
+   "bg": [
+    "#f9e9ed",
+    "#f9ecf1"
+   ]
+  },
+  {
+   "file": "sleep",
+   "name": "النوم",
+   "link": "النوم",
+   "w": 723,
+   "h": 64,
+   "icon": "stages/html/9-11/sleep-icon.webp",
+   "photo": "stages/html/9-11/sleep-photo.webp",
+   "bg": [
+    "#fceced",
+    "#fcf0ed"
+   ]
+  },
+  {
+   "file": "hitting-aggression",
+   "name": "الضرب والعدوان",
+   "link": "الضرب والعدوان",
+   "w": 723,
+   "h": 64,
+   "icon": "stages/html/9-11/hitting-aggression-icon.webp",
+   "photo": "stages/html/9-11/hitting-aggression-photo.webp",
+   "bg": [
+    "#f9edef",
+    "#f9edef"
+   ]
+  },
+  {
+   "file": "potty-toilet",
+   "name": "الحمام والتبول",
+   "link": "الحمام والتبول",
+   "w": 723,
+   "h": 63,
+   "icon": "stages/html/9-11/potty-toilet-icon.webp",
+   "photo": "stages/html/9-11/potty-toilet-photo.webp",
+   "bg": [
+    "#f5f1ee",
+    "#f7f2ef"
+   ]
+  },
+  {
+   "file": "speech-delay",
+   "name": "تأخر الكلام والنطق",
+   "link": "تأخر الكلام والنطق",
+   "w": 723,
+   "h": 62,
+   "icon": "stages/html/9-11/speech-delay-icon.webp",
+   "photo": "stages/html/9-11/speech-delay-photo.webp",
+   "bg": [
+    "#fceeec",
+    "#fcf0ed"
+   ]
+  },
+  {
+   "file": "parental-punishment",
+   "name": "العقاب من الأهل",
+   "link": "العقاب من الأهل",
+   "w": 723,
+   "h": 64,
+   "icon": "stages/html/9-11/parental-punishment-icon.webp",
+   "photo": "stages/html/9-11/parental-punishment-photo.webp",
+   "bg": [
+    "#fcefef",
+    "#fbf0ef"
+   ]
+  },
+  {
+   "file": "screens",
+   "name": "الشاشات والموبايل",
+   "link": "الشاشات والموبايل",
+   "w": 723,
+   "h": 63,
+   "icon": "stages/html/9-11/screens-icon.webp",
+   "photo": "stages/html/9-11/screens-photo.webp",
+   "bg": [
+    "#f9f0ee",
+    "#f8f1ef"
+   ]
+  },
+  {
+   "file": "jealousy",
+   "name": "الغيرة",
+   "link": "الغيرة",
+   "w": 723,
+   "h": 62,
+   "icon": "stages/html/9-11/jealousy-icon.webp",
+   "photo": "stages/html/9-11/jealousy-photo.webp",
+   "bg": [
+    "#fbeded",
+    "#fbeeec"
+   ]
+  },
+  {
+   "file": "imagination-dreams",
+   "name": "التخيل والأحلام",
+   "link": "الخجل والانطواء",
+   "w": 723,
+   "h": 61,
+   "icon": "stages/html/9-11/imagination-dreams-icon.webp",
+   "photo": "stages/html/9-11/imagination-dreams-photo.webp",
+   "bg": [
+    "#f7eef1",
+    "#f7eef1"
+   ]
+  },
+  {
+   "file": "lying",
+   "name": "الكذب",
+   "link": "الكذب",
+   "w": 723,
+   "h": 61,
+   "icon": "stages/html/9-11/lying-icon.webp",
+   "photo": "stages/html/9-11/lying-photo.webp",
+   "bg": [
+    "#fdf2ec",
+    "#fbf3ec"
+   ]
+  },
+  {
+   "file": "hyperactivity",
+   "name": "فرط الحركة والتشتت",
+   "link": "فرط الحركة والتشتت",
+   "w": 723,
+   "h": 60,
+   "icon": "stages/html/9-11/hyperactivity-icon.webp",
+   "photo": "stages/html/9-11/hyperactivity-photo.webp",
+   "bg": [
+    "#f5f2ea",
+    "#f5f2ec"
+   ]
+  },
+  {
+   "file": "friendships-bullying",
+   "name": "الصداقة والتنمر",
+   "link": "الصداقات والتنمر",
+   "w": 723,
+   "h": 61,
+   "icon": "stages/html/9-11/friendships-bullying-icon.webp",
+   "photo": "stages/html/9-11/friendships-bullying-photo.webp",
+   "bg": [
+    "#fdf0e9",
+    "#fbf0ed"
+   ]
+  },
+  {
+   "file": "autism-developmental-delay",
+   "name": "التوحد والتأخر النمائي",
+   "link": "التوحد والتأخر النمائي",
+   "w": 723,
+   "h": 53,
+   "icon": "stages/html/9-11/autism-developmental-delay-icon.webp",
+   "photo": "stages/html/9-11/autism-developmental-delay-photo.webp",
+   "bg": [
+    "#f5f2ea",
+    "#f6f3eb"
+   ]
+  },
+  {
+   "file": "sex-education",
+   "name": "التربية الجنسية",
+   "link": "التربية الجنسية",
+   "w": 723,
+   "h": 47,
+   "icon": "stages/html/9-11/sex-education-icon.webp",
+   "photo": "stages/html/9-11/sex-education-photo.webp",
+   "bg": [
+    "#fdf0ea",
+    "#faf0ec"
+   ]
+  },
+  {
+   "file": "exam-stress",
+   "name": "الضغط والامتحانات",
+   "link": "الضغط والامتحانات",
+   "w": 723,
+   "h": 39,
+   "icon": "stages/html/9-11/exam-stress-icon.webp",
+   "photo": "stages/html/9-11/exam-stress-photo.webp",
+   "bg": [
+    "#fceced",
+    "#f9eded"
+   ]
+  },
+  {
+   "file": "independence",
+   "name": "الاستقلال والمسؤولية",
+   "link": "الاستقلال والمسؤولية",
+   "w": 723,
+   "h": 36,
+   "icon": "stages/html/9-11/independence-icon.webp",
+   "photo": "stages/html/9-11/independence-photo.webp",
+   "bg": [
+    "#fcefea",
+    "#faf0e9"
+   ]
+  },
+  {
+   "file": "self-confidence",
+   "name": "الثقة بالنفس",
+   "link": "الثقة بالنفس",
+   "w": 723,
+   "h": 35,
+   "icon": "stages/html/9-11/self-confidence-icon.webp",
+   "photo": "stages/html/9-11/self-confidence-photo.webp",
+   "bg": [
+    "#f5f2ea",
+    "#f7f3eb"
+   ]
+  },
+  {
+   "file": "theft",
+   "name": "السرقة",
+   "link": "السرقة",
+   "w": 723,
+   "h": 34,
+   "icon": "stages/html/9-11/theft-icon.webp",
+   "photo": "stages/html/9-11/theft-photo.webp",
+   "bg": [
+    "#fbf2e9",
+    "#faf1eb"
+   ]
+  },
+  {
+   "file": "disrespect-relationship",
+   "name": "قلة الاحترام والعلاقة",
+   "link": "قلة الاحترام والعلاقة",
+   "w": 723,
+   "h": 39,
+   "icon": "stages/html/9-11/disrespect-relationship-icon.webp",
+   "photo": "stages/html/9-11/disrespect-relationship-photo.webp",
+   "bg": [
+    "#fbf1eb",
+    "#f7f0eb"
+   ]
+  }
+ ],
+ "12-14": [
+  {
+   "file": "homework",
+   "name": "الواجبات والمذاكرة",
+   "link": "الواجبات والمذاكرة",
+   "w": 736,
+   "h": 79,
+   "icon": "stages/html/12-14/homework-icon.webp",
+   "photo": "stages/html/12-14/homework-photo.webp",
+   "bg": [
+    "#ffefeb",
+    "#fdf1ee"
+   ]
+  },
+  {
+   "file": "puberty",
+   "name": "المراهقة والبلوغ",
+   "link": "المراهقة والبلوغ",
+   "w": 736,
+   "h": 75,
+   "icon": "stages/html/12-14/puberty-icon.webp",
+   "photo": "stages/html/12-14/puberty-photo.webp",
+   "bg": [
+    "#fdeeea",
+    "#fdf1ee"
+   ]
+  },
+  {
+   "file": "fear-anxiety",
+   "name": "الخوف والقلق",
+   "link": "الخوف والقلق",
+   "w": 736,
+   "h": 75,
+   "icon": "stages/html/12-14/fear-anxiety-icon.webp",
+   "photo": "stages/html/12-14/fear-anxiety-photo.webp",
+   "bg": [
+    "#fbedef",
+    "#faedef"
+   ]
+  },
+  {
+   "file": "sleep",
+   "name": "النوم",
+   "link": "النوم",
+   "w": 736,
+   "h": 74,
+   "icon": "stages/html/12-14/sleep-icon.webp",
+   "photo": "stages/html/12-14/sleep-photo.webp",
+   "bg": [
+    "#fbeded",
+    "#fbeeee"
+   ]
+  },
+  {
+   "file": "food-weight",
+   "name": "الأكل والوزن",
+   "link": "الأكل والوزن",
+   "w": 736,
+   "h": 75,
+   "icon": "stages/html/12-14/food-weight-icon.webp",
+   "photo": "stages/html/12-14/food-weight-photo.webp",
+   "bg": [
+    "#fcedea",
+    "#fbf0ed"
+   ]
+  },
+  {
+   "file": "screens",
+   "name": "الشاشات والموبايل",
+   "link": "الشاشات والموبايل",
+   "w": 736,
+   "h": 75,
+   "icon": "stages/html/12-14/screens-icon.webp",
+   "photo": "stages/html/12-14/screens-photo.webp",
+   "bg": [
+    "#fbedef",
+    "#f9edef"
+   ]
+  },
+  {
+   "file": "potty-toilet",
+   "name": "الحمام والتبول",
+   "link": "الحمام والتبول",
+   "w": 736,
+   "h": 73,
+   "icon": "stages/html/12-14/potty-toilet-icon.webp",
+   "photo": "stages/html/12-14/potty-toilet-photo.webp",
+   "bg": [
+    "#f9eded",
+    "#faedef"
+   ]
+  },
+  {
+   "file": "sex-education",
+   "name": "التربية الجنسية",
+   "link": "التربية الجنسية",
+   "w": 736,
+   "h": 74,
+   "icon": "stages/html/12-14/sex-education-icon.webp",
+   "photo": "stages/html/12-14/sex-education-photo.webp",
+   "bg": [
+    "#fceced",
+    "#fcedee"
+   ]
+  },
+  {
+   "file": "friendships-bullying",
+   "name": "الصداقة والتنمر",
+   "link": "الصداقات والتنمر",
+   "w": 736,
+   "h": 73,
+   "icon": "stages/html/12-14/friendships-bullying-icon.webp",
+   "photo": "stages/html/12-14/friendships-bullying-photo.webp",
+   "bg": [
+    "#f8edef",
+    "#f7eeef"
+   ]
+  },
+  {
+   "file": "tantrums",
+   "name": "العناد ونوبات الغضب",
+   "link": "العناد ونوبات الغضب",
+   "w": 736,
+   "h": 72,
+   "icon": "stages/html/12-14/tantrums-icon.webp",
+   "photo": "stages/html/12-14/tantrums-photo.webp",
+   "bg": [
+    "#f7eeef",
+    "#f7eeef"
+   ]
+  },
+  {
+   "file": "parental-punishment",
+   "name": "العقاب من الأهل",
+   "link": "العقاب من الأهل",
+   "w": 736,
+   "h": 71,
+   "icon": "stages/html/12-14/parental-punishment-icon.webp",
+   "photo": "stages/html/12-14/parental-punishment-photo.webp",
+   "bg": [
+    "#fdeeea",
+    "#fceeeb"
+   ]
+  },
+  {
+   "file": "jealousy",
+   "name": "الغيرة",
+   "link": "الغيرة",
+   "w": 736,
+   "h": 68,
+   "icon": "stages/html/12-14/jealousy-icon.webp",
+   "photo": "stages/html/12-14/jealousy-photo.webp",
+   "bg": [
+    "#fdeeea",
+    "#fdf0ed"
+   ]
+  },
+  {
+   "file": "beauty-femininity",
+   "name": "التجمل والأنوثة",
+   "link": null,
+   "w": 736,
+   "h": 65,
+   "icon": "stages/html/12-14/beauty-femininity-icon.webp",
+   "photo": "stages/html/12-14/beauty-femininity-photo.webp",
+   "bg": [
+    "#fbedef",
+    "#f9edef"
+   ]
+  },
+  {
+   "file": "hitting-aggression",
+   "name": "الضرب والعدوان",
+   "link": "الضرب والعدوان",
+   "w": 736,
+   "h": 65,
+   "icon": "stages/html/12-14/hitting-aggression-icon.webp",
+   "photo": "stages/html/12-14/hitting-aggression-photo.webp",
+   "bg": [
+    "#fbeded",
+    "#fbeded"
+   ]
+  },
+  {
+   "file": "disrespect-relationship",
+   "name": "قلة الاحترام والعلاقة",
+   "link": "قلة الاحترام والعلاقة",
+   "w": 736,
+   "h": 64,
+   "icon": "stages/html/12-14/disrespect-relationship-icon.webp",
+   "photo": "stages/html/12-14/disrespect-relationship-photo.webp",
+   "bg": [
+    "#f7eeef",
+    "#f8efee"
+   ]
+  },
+  {
+   "file": "independence",
+   "name": "الاستقلال والمسؤولية",
+   "link": "الاستقلال والمسؤولية",
+   "w": 736,
+   "h": 63,
+   "icon": "stages/html/12-14/independence-icon.webp",
+   "photo": "stages/html/12-14/independence-photo.webp",
+   "bg": [
+    "#fdeeea",
+    "#fcf0ed"
+   ]
+  },
+  {
+   "file": "lying",
+   "name": "الكذب",
+   "link": "الكذب",
+   "w": 736,
+   "h": 60,
+   "icon": "stages/html/12-14/lying-icon.webp",
+   "photo": "stages/html/12-14/lying-photo.webp",
+   "bg": [
+    "#fceced",
+    "#fbedeb"
+   ]
+  },
+  {
+   "file": "speech-delay",
+   "name": "تأخر الكلام والنطق",
+   "link": "تأخر الكلام والنطق",
+   "w": 736,
+   "h": 60,
+   "icon": "stages/html/12-14/speech-delay-icon.webp",
+   "photo": "stages/html/12-14/speech-delay-photo.webp",
+   "bg": [
+    "#fbedef",
+    "#f9edef"
+   ]
+  }
+ ],
+ "15-18": [
+  {
+   "file": "homework",
+   "name": "الواجبات والمذاكرة",
+   "link": "الواجبات والمذاكرة",
+   "w": 721,
+   "h": 73,
+   "icon": "stages/html/15-18/homework-icon.webp",
+   "photo": "stages/html/15-18/homework-photo.webp",
+   "bg": [
+    "#fdf5ef",
+    "#fdf5ef"
+   ]
+  },
+  {
+   "file": "exam-stress",
+   "name": "الضغط والامتحانات",
+   "link": "الضغط والامتحانات",
+   "w": 721,
+   "h": 68,
+   "icon": "stages/html/15-18/exam-stress-icon.webp",
+   "photo": "stages/html/15-18/exam-stress-photo.webp",
+   "bg": [
+    "#fdf5ef",
+    "#fcf5ef"
+   ]
+  },
+  {
+   "file": "fear-anxiety",
+   "name": "الخوف والقلق",
+   "link": "الخوف والقلق",
+   "w": 721,
+   "h": 66,
+   "icon": "stages/html/15-18/fear-anxiety-icon.webp",
+   "photo": "stages/html/15-18/fear-anxiety-photo.webp",
+   "bg": [
+    "#fbf2f2",
+    "#fcf1f0"
+   ]
+  },
+  {
+   "file": "puberty",
+   "name": "المراهقة والبلوغ",
+   "link": "المراهقة والبلوغ",
+   "w": 721,
+   "h": 65,
+   "icon": "stages/html/15-18/puberty-icon.webp",
+   "photo": "stages/html/15-18/puberty-photo.webp",
+   "bg": [
+    "#fdf2ee",
+    "#fcf2ee"
+   ]
+  },
+  {
+   "file": "screens",
+   "name": "الشاشات والموبايل",
+   "link": "الشاشات والموبايل",
+   "w": 721,
+   "h": 65,
+   "icon": "stages/html/15-18/screens-icon.webp",
+   "photo": "stages/html/15-18/screens-photo.webp",
+   "bg": [
+    "#fdedee",
+    "#fdeeef"
+   ]
+  },
+  {
+   "file": "sex-education",
+   "name": "التربية الجنسية",
+   "link": "التربية الجنسية",
+   "w": 721,
+   "h": 64,
+   "icon": "stages/html/15-18/sex-education-icon.webp",
+   "photo": "stages/html/15-18/sex-education-photo.webp",
+   "bg": [
+    "#fbf0ef",
+    "#fbefef"
+   ]
+  },
+  {
+   "file": "sleep",
+   "name": "النوم",
+   "link": "النوم",
+   "w": 721,
+   "h": 64,
+   "icon": "stages/html/15-18/sleep-icon.webp",
+   "photo": "stages/html/15-18/sleep-photo.webp",
+   "bg": [
+    "#faf0f1",
+    "#fbeff3"
+   ]
+  },
+  {
+   "file": "food-weight",
+   "name": "الأكل والوزن",
+   "link": "الأكل والوزن",
+   "w": 721,
+   "h": 64,
+   "icon": "stages/html/15-18/food-weight-icon.webp",
+   "photo": "stages/html/15-18/food-weight-photo.webp",
+   "bg": [
+    "#fdf5ef",
+    "#fcf5ef"
+   ]
+  },
+  {
+   "file": "tantrums",
+   "name": "العناد ونوبات الغضب",
+   "link": "العناد ونوبات الغضب",
+   "w": 721,
+   "h": 64,
+   "icon": "stages/html/15-18/tantrums-icon.webp",
+   "photo": "stages/html/15-18/tantrums-photo.webp",
+   "bg": [
+    "#faeef2",
+    "#faeef2"
+   ]
+  },
+  {
+   "file": "jealousy",
+   "name": "الغيرة",
+   "link": "الغيرة",
+   "w": 721,
+   "h": 64,
+   "icon": "stages/html/15-18/jealousy-icon.webp",
+   "photo": "stages/html/15-18/jealousy-photo.webp",
+   "bg": [
+    "#fdf2ee",
+    "#fdf2ee"
+   ]
+  },
+  {
+   "file": "speech-delay",
+   "name": "تأخر الكلام والنطق",
+   "link": "تأخر الكلام والنطق",
+   "w": 721,
+   "h": 63,
+   "icon": "stages/html/15-18/speech-delay-icon.webp",
+   "photo": "stages/html/15-18/speech-delay-photo.webp",
+   "bg": [
+    "#fbf0f1",
+    "#fbf0f1"
+   ]
+  },
+  {
+   "file": "hitting-aggression",
+   "name": "الضرب والعدوان",
+   "link": "الضرب والعدوان",
+   "w": 721,
+   "h": 63,
+   "icon": "stages/html/15-18/hitting-aggression-icon.webp",
+   "photo": "stages/html/15-18/hitting-aggression-photo.webp",
+   "bg": [
+    "#faf0f1",
+    "#faf0f1"
+   ]
+  },
+  {
+   "file": "lying",
+   "name": "الكذب",
+   "link": "الكذب",
+   "w": 721,
+   "h": 63,
+   "icon": "stages/html/15-18/lying-icon.webp",
+   "photo": "stages/html/15-18/lying-photo.webp",
+   "bg": [
+    "#fdf2ee",
+    "#fdf2ee"
+   ]
+  },
+  {
+   "file": "disrespect-relationship",
+   "name": "قلة الاحترام والعلاقة",
+   "link": "قلة الاحترام والعلاقة",
+   "w": 721,
+   "h": 63,
+   "icon": "stages/html/15-18/disrespect-relationship-icon.webp",
+   "photo": "stages/html/15-18/disrespect-relationship-photo.webp",
+   "bg": [
+    "#fdf2ee",
+    "#fcf2ee"
+   ]
+  },
+  {
+   "file": "shyness-withdrawal",
+   "name": "الخجل والانطواء",
+   "link": "الخجل والانطواء",
+   "w": 721,
+   "h": 62,
+   "icon": "stages/html/15-18/shyness-withdrawal-icon.webp",
+   "photo": "stages/html/15-18/shyness-withdrawal-photo.webp",
+   "bg": [
+    "#fdeff1",
+    "#fdeff1"
+   ]
+  },
+  {
+   "file": "hyperactivity",
+   "name": "فرط الحركة والتشتت",
+   "link": "فرط الحركة والتشتت",
+   "w": 721,
+   "h": 62,
+   "icon": "stages/html/15-18/hyperactivity-icon.webp",
+   "photo": "stages/html/15-18/hyperactivity-photo.webp",
+   "bg": [
+    "#f8f4ee",
+    "#f7f3ee"
+   ]
+  },
+  {
+   "file": "friendships-bullying",
+   "name": "الصداقات والتنمر",
+   "link": "الصداقات والتنمر",
+   "w": 721,
+   "h": 60,
+   "icon": "stages/html/15-18/friendships-bullying-icon.webp",
+   "photo": "stages/html/15-18/friendships-bullying-photo.webp",
+   "bg": [
+    "#fdf2ee",
+    "#fbf2ee"
+   ]
+  },
+  {
+   "file": "autism-developmental-delay",
+   "name": "التوحد والتأخر النمائي",
+   "link": "التوحد والتأخر النمائي",
+   "w": 721,
+   "h": 54,
+   "icon": "stages/html/15-18/autism-developmental-delay-icon.webp",
+   "photo": "stages/html/15-18/autism-developmental-delay-photo.webp",
+   "bg": [
+    "#f4f1e9",
+    "#cbc0af"
+   ]
+  },
+  {
+   "file": "independence",
+   "name": "الاستقلال والمسؤولية",
+   "link": "الاستقلال والمسؤولية",
+   "w": 721,
+   "h": 52,
+   "icon": "stages/html/15-18/independence-icon.webp",
+   "photo": "stages/html/15-18/independence-photo.webp",
+   "bg": [
+    "#fbf1e9",
+    "#faf2e7"
+   ]
+  },
+  {
+   "file": "potty-toilet",
+   "name": "الحمام والتبول",
+   "link": "الحمام والتبول",
+   "w": 721,
+   "h": 53,
+   "icon": "stages/html/15-18/potty-toilet-icon.webp",
+   "photo": "stages/html/15-18/potty-toilet-photo.webp",
+   "bg": [
+    "#faefe8",
+    "#faf0e8"
+   ]
+  }
+ ],
+ "6-8": [
+  {
+   "file": "fear-anxiety",
+   "name": "الخوف والقلق",
+   "w": 728,
+   "h": 70,
+   "link": "الخوف والقلق",
+   "icon": "stages/html/6-8/fear-anxiety-icon.webp",
+   "photo": "stages/html/6-8/fear-anxiety-photo.webp",
+   "bg": [
+    "#fcedef",
+    "#fcecef"
+   ]
+  },
+  {
+   "file": "homework",
+   "name": "الواجبات والمذاكرة",
+   "w": 728,
+   "h": 70,
+   "link": "الواجبات والمذاكرة",
+   "icon": "stages/html/6-8/homework-icon.webp",
+   "photo": "stages/html/6-8/homework-photo.webp",
+   "bg": [
+    "#fdefef",
+    "#fdefef"
+   ]
+  },
+  {
+   "file": "food-weight",
+   "name": "الأكل والوزن",
+   "w": 728,
+   "h": 70,
+   "link": "الأكل والوزن",
+   "icon": "stages/html/6-8/food-weight-icon.webp",
+   "photo": "stages/html/6-8/food-weight-photo.webp",
+   "bg": [
+    "#fceeec",
+    "#fdefef"
+   ]
+  },
+  {
+   "file": "sleep",
+   "name": "النوم",
+   "w": 728,
+   "h": 69,
+   "link": "النوم",
+   "icon": "stages/html/6-8/sleep-icon.webp",
+   "photo": "stages/html/6-8/sleep-photo.webp",
+   "bg": [
+    "#fbeef0",
+    "#fceef0"
+   ]
+  },
+  {
+   "file": "potty-toilet",
+   "name": "الحمام والتبول",
+   "w": 728,
+   "h": 69,
+   "link": "الحمام والتبول",
+   "icon": "stages/html/6-8/potty-toilet-icon.webp",
+   "photo": "stages/html/6-8/potty-toilet-photo.webp",
+   "bg": [
+    "#f9ecf0",
+    "#fbecf1"
+   ]
+  },
+  {
+   "file": "hitting-aggression",
+   "name": "الضرب والعدوان",
+   "w": 728,
+   "h": 69,
+   "link": "الضرب والعدوان",
+   "icon": "stages/html/6-8/hitting-aggression-icon.webp",
+   "photo": "stages/html/6-8/hitting-aggression-photo.webp",
+   "bg": [
+    "#fceef0",
+    "#fcecef"
+   ]
+  },
+  {
+   "file": "tantrums",
+   "name": "العناد ونوبات الغضب",
+   "w": 728,
+   "h": 69,
+   "link": "العناد ونوبات الغضب",
+   "icon": "stages/html/6-8/tantrums-icon.webp",
+   "photo": "stages/html/6-8/tantrums-photo.webp",
+   "bg": [
+    "#f8ecf0",
+    "#f8ecf0"
+   ]
+  },
+  {
+   "file": "screens",
+   "name": "الشاشات والموبايل",
+   "w": 728,
+   "h": 68,
+   "link": "الشاشات والموبايل",
+   "icon": "stages/html/6-8/screens-icon.webp",
+   "photo": "stages/html/6-8/screens-photo.webp",
+   "bg": [
+    "#f9edf1",
+    "#f9edf1"
+   ]
+  },
+  {
+   "file": "sex-education",
+   "name": "التربية الجنسية",
+   "w": 728,
+   "h": 64,
+   "link": "التربية الجنسية",
+   "icon": "stages/html/6-8/sex-education-icon.webp",
+   "photo": "stages/html/6-8/sex-education-photo.webp",
+   "bg": [
+    "#f9edf1",
+    "#f9edf1"
+   ]
+  },
+  {
+   "file": "speech-delay",
+   "name": "تأخر الكلام والنطق",
+   "w": 728,
+   "h": 59,
+   "link": "تأخر الكلام والنطق",
+   "icon": "stages/html/6-8/speech-delay-icon.webp",
+   "photo": "stages/html/6-8/speech-delay-photo.webp",
+   "bg": [
+    "#fceeec",
+    "#fceeec"
+   ]
+  },
+  {
+   "file": "parental-punishment",
+   "name": "العقاب من الأهل",
+   "w": 728,
+   "h": 59,
+   "link": "العقاب من الأهل",
+   "icon": "stages/html/6-8/parental-punishment-icon.webp",
+   "photo": "stages/html/6-8/parental-punishment-photo.webp",
+   "bg": [
+    "#f9ecef",
+    "#fbedef"
+   ]
+  },
+  {
+   "file": "jealousy",
+   "name": "الغيرة",
+   "w": 728,
+   "h": 58,
+   "link": "الغيرة",
+   "icon": "stages/html/6-8/jealousy-icon.webp",
+   "photo": "stages/html/6-8/jealousy-photo.webp",
+   "bg": [
+    "#fcede9",
+    "#fceeea"
+   ]
+  },
+  {
+   "file": "hyperactivity",
+   "name": "فرط الحركة والتشتت",
+   "w": 728,
+   "h": 56,
+   "link": "فرط الحركة والتشتت",
+   "icon": "stages/html/6-8/hyperactivity-icon.webp",
+   "photo": "stages/html/6-8/hyperactivity-photo.webp",
+   "bg": [
+    "#f1eff0",
+    "#f1eff0"
+   ]
+  },
+  {
+   "file": "lying",
+   "name": "الكذب",
+   "w": 728,
+   "h": 58,
+   "link": "الكذب",
+   "icon": "stages/html/6-8/lying-icon.webp",
+   "photo": "stages/html/6-8/lying-photo.webp",
+   "bg": [
+    "#f7ecf0",
+    "#f9edf1"
+   ]
+  },
+  {
+   "file": "independence",
+   "name": "الاستقلال والمسؤولية",
+   "w": 728,
+   "h": 55,
+   "link": "الاستقلال والمسؤولية",
+   "icon": "stages/html/6-8/independence-icon.webp",
+   "photo": "stages/html/6-8/independence-photo.webp",
+   "bg": [
+    "#fcede9",
+    "#fbede9"
+   ]
+  },
+  {
+   "file": "exam-stress",
+   "name": "الضغط والامتحانات",
+   "w": 728,
+   "h": 53,
+   "link": "الضغط والامتحانات",
+   "icon": "stages/html/6-8/exam-stress-icon.webp",
+   "photo": "stages/html/6-8/exam-stress-photo.webp",
+   "bg": [
+    "#fceced",
+    "#fceced"
+   ]
+  },
+  {
+   "file": "imagination-withdrawal",
+   "name": "التخيل والانطواء",
+   "w": 728,
+   "h": 53,
+   "link": "الخجل والانطواء",
+   "icon": "stages/html/6-8/imagination-withdrawal-icon.webp",
+   "photo": "stages/html/6-8/imagination-withdrawal-photo.webp",
+   "bg": [
+    "#f2eeeb",
+    "#f3efec"
+   ]
+  },
+  {
+   "file": "friendships-bullying",
+   "name": "الصداقة والتنمر",
+   "w": 728,
+   "h": 52,
+   "link": "الصداقات والتنمر",
+   "icon": "stages/html/6-8/friendships-bullying-icon.webp",
+   "photo": "stages/html/6-8/friendships-bullying-photo.webp",
+   "bg": [
+    "#fcede9",
+    "#fcede9"
+   ]
+  },
+  {
+   "file": "disrespect-relationship",
+   "name": "قلة الاحترام والعلاقة",
+   "w": 728,
+   "h": 52,
+   "link": "قلة الاحترام والعلاقة",
+   "icon": "stages/html/6-8/disrespect-relationship-icon.webp",
+   "photo": "stages/html/6-8/disrespect-relationship-photo.webp",
+   "bg": [
+    "#fcede9",
+    "#fcede9"
+   ]
+  },
+  {
+   "file": "theft",
+   "name": "السرقة",
+   "w": 728,
+   "h": 50,
+   "link": "السرعة",
+   "icon": "stages/html/6-8/theft-icon.webp",
+   "photo": "stages/html/6-8/theft-photo.webp",
+   "bg": [
+    "#fbedeb",
+    "#fcede9"
+   ]
+  },
+  {
+   "file": "confidence-or-autism",
+   "name": "الثقة بالنفس + التوحد والتأخر النمائي",
+   "w": 728,
+   "h": 54,
+   "links": [
+    "الثقة بالنفس",
+    "التوحد والتأخر النمائي"
+   ],
+   "icon": "stages/html/6-8/confidence-or-autism-icon.webp",
+   "photo": "stages/html/6-8/confidence-or-autism-photo.webp",
+   "bg": [
+    "#f2eee9",
+    "#f3efea"
+   ]
+  }
+ ],
+ "3-5": [
+  {
+   "file": "fear-anxiety",
+   "name": "الخوف والقلق",
+   "w": 774,
+   "h": 76,
+   "link": "الخوف والقلق",
+   "icon": "stages/html/3-5/fear-anxiety-icon.webp",
+   "photo": "stages/html/3-5/fear-anxiety-photo.webp",
+   "bg": [
+    "#fbecea",
+    "#fcede9"
+   ]
+  },
+  {
+   "file": "homework",
+   "name": "الواجبات والمذاكرة",
+   "w": 774,
+   "h": 74,
+   "link": "الواجبات والمذاكرة",
+   "icon": "stages/html/3-5/homework-icon.webp",
+   "photo": "stages/html/3-5/homework-photo.webp",
+   "bg": [
+    "#f5eaf0",
+    "#f5ebf1"
+   ]
+  },
+  {
+   "file": "food-weight",
+   "name": "الأكل والوزن",
+   "w": 774,
+   "h": 74,
+   "link": "الأكل والوزن",
+   "icon": "stages/html/3-5/food-weight-icon.webp",
+   "photo": "stages/html/3-5/food-weight-photo.webp",
+   "bg": [
+    "#fcede9",
+    "#fcede9"
+   ]
+  },
+  {
+   "file": "sleep",
+   "name": "النوم",
+   "w": 774,
+   "h": 73,
+   "link": "النوم",
+   "icon": "stages/html/3-5/sleep-icon.webp",
+   "photo": "stages/html/3-5/sleep-photo.webp",
+   "bg": [
+    "#fdebea",
+    "#fdebea"
+   ]
+  },
+  {
+   "file": "potty-toilet",
+   "name": "الحمام والتبول",
+   "w": 774,
+   "h": 73,
+   "link": "الحمام والتبول",
+   "icon": "stages/html/3-5/potty-toilet-icon.webp",
+   "photo": "stages/html/3-5/potty-toilet-photo.webp",
+   "bg": [
+    "#f5ebed",
+    "#f6edf0"
+   ]
+  },
+  {
+   "file": "hitting-aggression",
+   "name": "الضرب والعدوان",
+   "w": 774,
+   "h": 72,
+   "link": "الضرب والعدوان",
+   "icon": "stages/html/3-5/hitting-aggression-icon.webp",
+   "photo": "stages/html/3-5/hitting-aggression-photo.webp",
+   "bg": [
+    "#fdebea",
+    "#feecea"
+   ]
+  },
+  {
+   "file": "tantrums",
+   "name": "العناد ونوبات الغضب",
+   "w": 774,
+   "h": 72,
+   "link": "العناد ونوبات الغضب",
+   "icon": "stages/html/3-5/tantrums-icon.webp",
+   "photo": "stages/html/3-5/tantrums-photo.webp",
+   "bg": [
+    "#f6ebef",
+    "#f6edee"
+   ]
+  },
+  {
+   "file": "screens",
+   "name": "الشاشات والموبايل",
+   "w": 774,
+   "h": 71,
+   "link": "الشاشات والموبايل",
+   "icon": "stages/html/3-5/screens-icon.webp",
+   "photo": "stages/html/3-5/screens-photo.webp",
+   "bg": [
+    "#f7ebef",
+    "#f7ebef"
+   ]
+  },
+  {
+   "file": "sex-education",
+   "name": "التربية الجنسية",
+   "w": 774,
+   "h": 69,
+   "link": "التربية الجنسية",
+   "icon": "stages/html/3-5/sex-education-icon.webp",
+   "photo": "stages/html/3-5/sex-education-photo.webp",
+   "bg": [
+    "#f7ebef",
+    "#f7ebef"
+   ]
+  },
+  {
+   "file": "speech-delay",
+   "name": "تأخر الكلام والنطق",
+   "w": 774,
+   "h": 68,
+   "link": "تأخر الكلام والنطق",
+   "icon": "stages/html/3-5/speech-delay-icon.webp",
+   "photo": "stages/html/3-5/speech-delay-photo.webp",
+   "bg": [
+    "#fdf0e9",
+    "#fdf0e9"
+   ]
+  },
+  {
+   "file": "parental-punishment",
+   "name": "العقاب من الأهل",
+   "w": 774,
+   "h": 67,
+   "link": "العقاب من الأهل",
+   "icon": "stages/html/3-5/parental-punishment-icon.webp",
+   "photo": "stages/html/3-5/parental-punishment-photo.webp",
+   "bg": [
+    "#fdebea",
+    "#fdebea"
+   ]
+  },
+  {
+   "file": "jealousy",
+   "name": "الغيرة",
+   "w": 774,
+   "h": 69,
+   "link": "الغيرة",
+   "icon": "stages/html/3-5/jealousy-icon.webp",
+   "photo": "stages/html/3-5/jealousy-photo.webp",
+   "bg": [
+    "#fcece4",
+    "#fdece4"
+   ]
+  },
+  {
+   "file": "hyperactivity",
+   "name": "فرط الحركة والتشتت",
+   "w": 774,
+   "h": 66,
+   "link": "فرط الحركة والتشتت",
+   "icon": "stages/html/3-5/hyperactivity-icon.webp",
+   "photo": "stages/html/3-5/hyperactivity-photo.webp",
+   "bg": [
+    "#f3efed",
+    "#f3eded"
+   ]
+  },
+  {
+   "file": "independence",
+   "name": "الاستقلال والمسؤولية",
+   "w": 774,
+   "h": 66,
+   "link": "الاستقلال والمسؤولية",
+   "icon": "stages/html/3-5/independence-icon.webp",
+   "photo": "stages/html/3-5/independence-photo.webp",
+   "bg": [
+    "#f8eaed",
+    "#f8eaed"
+   ]
+  },
+  {
+   "file": "exam-stress",
+   "name": "الضغط والامتحانات",
+   "w": 774,
+   "h": 61,
+   "link": null,
+   "icon": "stages/html/3-5/exam-stress-icon.webp",
+   "photo": "stages/html/3-5/exam-stress-photo.webp",
+   "bg": [
+    "#fbede9",
+    "#fcede9"
+   ]
+  },
+  {
+   "file": "imagination-withdrawal",
+   "name": "التخيل والانطواء",
+   "w": 774,
+   "h": 58,
+   "link": "الخجل والانطواء",
+   "icon": "stages/html/3-5/imagination-withdrawal-icon.webp",
+   "photo": "stages/html/3-5/imagination-withdrawal-photo.webp",
+   "bg": [
+    "#f2eee9",
+    "#f2eee9"
+   ]
+  },
+  {
+   "file": "friendships-bullying",
+   "name": "الصداقة والتنمر",
+   "w": 774,
+   "h": 50,
+   "link": "الصداقات والتنمر",
+   "icon": "stages/html/3-5/friendships-bullying-icon.webp",
+   "photo": "stages/html/3-5/friendships-bullying-photo.webp",
+   "bg": [
+    "#fdeeea",
+    "#fdeeea"
+   ]
+  },
+  {
+   "file": "disrespect-relationship",
+   "name": "قلة الاحترام والعلاقة",
+   "w": 774,
+   "h": 46,
+   "link": "قلة الاحترام والعلاقة",
+   "icon": "stages/html/3-5/disrespect-relationship-icon.webp",
+   "photo": "stages/html/3-5/disrespect-relationship-photo.webp",
+   "bg": [
+    "#fdebe6",
+    "#fdece4"
+   ]
+  },
+  {
+   "file": "theft",
+   "name": "السرقة",
+   "w": 774,
+   "h": 47,
+   "link": "السرعة",
+   "icon": "stages/html/3-5/theft-icon.webp",
+   "photo": "stages/html/3-5/theft-photo.webp",
+   "bg": [
+    "#fceee9",
+    "#fdeeea"
+   ]
+  },
+  {
+   "file": "confidence-or-autism",
+   "name": "الثقة بالنفس + التوحد والتأخر النمائي",
+   "w": 774,
+   "h": 52,
+   "links": [
+    "الثقة بالنفس",
+    "التوحد والتأخر النمائي"
+   ],
+   "icon": "stages/html/3-5/confidence-or-autism-icon.webp",
+   "photo": "stages/html/3-5/confidence-or-autism-photo.webp",
+   "bg": [
+    "#f9eeed",
+    "#f4f0ed"
+   ]
+  }
+ ]
+}

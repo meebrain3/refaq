@@ -1,0 +1,55 @@
+name: UI bundle (OTA)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - '.github/scripts/ota-manifest.py'
+      - '.github/workflows/ota.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ota-bundle
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build UI (base /)
+        run: npm run build
+
+      - name: Build OTA manifest + zip
+        run: python3 .github/scripts/ota-manifest.py
+
+      - name: Show manifest head
+        run: head -20 ota-manifest.json
+
+      - name: Publish OTA assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release view ota >/dev/null 2>&1 \
+            || gh release create ota --title "براعم — تحديث الواجهة (OTA)" \
+                 --notes "manifest النسخة + ملفات الواجهة المنشورة. التطبيق بيقراها ويحدّث نفسه."
+          gh release upload ota ui.zip ota-manifest.json --clobber

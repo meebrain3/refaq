@@ -1,0 +1,157 @@
+{
+ "id": "3-5",
+ "title": "من ثلاث إلى خمس سنوات",
+ "cases": 3327,
+ "categoryCount": 21,
+ "readyCount": 0,
+ "routine": [],
+ "categories": [
+  {
+   "rank": 1,
+   "name": "الخوف والقلق",
+   "count": 593,
+   "pct": 18,
+   "card": null
+  },
+  {
+   "rank": 2,
+   "name": "الأكل والوزن",
+   "count": 466,
+   "pct": 14,
+   "card": null
+  },
+  {
+   "rank": 3,
+   "name": "الحمام والتبول",
+   "count": 419,
+   "pct": 13,
+   "card": null
+  },
+  {
+   "rank": 4,
+   "name": "الواجبات والمذاكرة",
+   "count": 387,
+   "pct": 12,
+   "card": null
+  },
+  {
+   "rank": 5,
+   "name": "النوم",
+   "count": 350,
+   "pct": 11,
+   "card": null
+  },
+  {
+   "rank": 6,
+   "name": "العناد ونوبات الغضب",
+   "count": 248,
+   "pct": 7,
+   "card": null
+  },
+  {
+   "rank": 7,
+   "name": "الضرب والعدوان",
+   "count": 234,
+   "pct": 7,
+   "card": null
+  },
+  {
+   "rank": 8,
+   "name": "الغيرة",
+   "count": 133,
+   "pct": 4,
+   "card": null
+  },
+  {
+   "rank": 9,
+   "name": "تأخر الكلام والنطق",
+   "count": 98,
+   "pct": 3,
+   "card": null
+  },
+  {
+   "rank": 10,
+   "name": "الشاشات والموبايل",
+   "count": 79,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 11,
+   "name": "العقاب من الأهل",
+   "count": 60,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 12,
+   "name": "فرط الحركة والتشتت",
+   "count": 56,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 13,
+   "name": "الخجل والانطواء",
+   "count": 35,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 14,
+   "name": "التربية الجنسية",
+   "count": 35,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 15,
+   "name": "التوحد والتأخر النمائي",
+   "count": 34,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 16,
+   "name": "الاستقلال والمسؤولية",
+   "count": 26,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 17,
+   "name": "الكذب",
+   "count": 22,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 18,
+   "name": "الصداقات والتنمر",
+   "count": 20,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 19,
+   "name": "قلة الاحترام والعلاقة",
+   "count": 18,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 20,
+   "name": "السرقة",
+   "count": 10,
+   "pct": 0,
+   "card": null
+  },
+  {
+   "rank": 21,
+   "name": "الثقة بالنفس",
+   "count": 4,
+   "pct": 0,
+   "card": null
+  }
+ ]
+}

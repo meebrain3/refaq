@@ -1,0 +1,150 @@
+{
+ "id": "15-18",
+ "title": "من خمس عشرة إلى ثماني عشرة سنة",
+ "cases": 803,
+ "categoryCount": 20,
+ "readyCount": 0,
+ "routine": [],
+ "categories": [
+  {
+   "rank": 1,
+   "name": "الواجبات والمذاكرة",
+   "count": 444,
+   "pct": 55,
+   "card": null
+  },
+  {
+   "rank": 2,
+   "name": "الضغط والامتحانات",
+   "count": 116,
+   "pct": 14,
+   "card": null
+  },
+  {
+   "rank": 3,
+   "name": "الخوف والقلق",
+   "count": 74,
+   "pct": 9,
+   "card": null
+  },
+  {
+   "rank": 4,
+   "name": "المراهقة والبلوغ",
+   "count": 53,
+   "pct": 7,
+   "card": null
+  },
+  {
+   "rank": 5,
+   "name": "الشاشات والموبايل",
+   "count": 19,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 6,
+   "name": "التربية الجنسية",
+   "count": 19,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 7,
+   "name": "النوم",
+   "count": 17,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 8,
+   "name": "الأكل والوزن",
+   "count": 13,
+   "pct": 2,
+   "card": null
+  },
+  {
+   "rank": 9,
+   "name": "العناد ونوبات الغضب",
+   "count": 8,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 10,
+   "name": "الغيرة",
+   "count": 7,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 11,
+   "name": "تأخر الكلام والنطق",
+   "count": 6,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 12,
+   "name": "الضرب والعدوان",
+   "count": 5,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 13,
+   "name": "الكذب",
+   "count": 5,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 14,
+   "name": "قلة الاحترام والعلاقة",
+   "count": 5,
+   "pct": 1,
+   "card": null
+  },
+  {
+   "rank": 15,
+   "name": "الخجل والانطواء",
+   "count": 4,
+   "pct": 0,
+   "card": null
+  },
+  {
+   "rank": 16,
+   "name": "فرط الحركة والتشتت",
+   "count": 3,
+   "pct": 0,
+   "card": null
+  },
+  {
+   "rank": 17,
+   "name": "الصداقات والتنمر",
+   "count": 2,
+   "pct": 0,
+   "card": null
+  },
+  {
+   "rank": 18,
+   "name": "التوحد والتأخر النمائي",
+   "count": 1,
+   "pct": 0,
+   "card": null
+  },
+  {
+   "rank": 19,
+   "name": "الاستقلال والمسؤولية",
+   "count": 1,
+   "pct": 0,
+   "card": null
+  },
+  {
+   "rank": 20,
+   "name": "الحمام والتبول",
+   "count": 1,
+   "pct": 0,
+   "card": null
+  }
+ ]
+}
