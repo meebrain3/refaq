@@ -24,12 +24,20 @@ export function CategoryRow({
   // أفاتار متحرك (WebP) لو البيانات فيها ملف — ولو لسه ما نزّلش أو فشل، بنرجع للـ PNG الثابت
   const motion = row.motion ? assetUrl(row.motion) : null;
   const [motionFailed, setMotionFailed] = useState(false);
-  const showMotion = !!motion && !motionFailed;
+  // أول 6 صفوف بتشتغل على طول، والباقي بعد لحظة عشان الشاشة تفتح بسرعة على النت الضعيف
+  const [motionReady, setMotionReady] = useState(index < 6);
+  const showMotion = !!motion && !motionFailed && motionReady;
 
   useEffect(() => {
-    // تحميل مسبق في كاش الصور على القرص (Fresco) — مش جوّه الـ bundle
-    if (motion) Image.prefetch(motion).catch(() => {});
-  }, [motion]);
+    if (!motion) return undefined;
+    if (index < 6) {
+      // تحميل مسبق في كاش الصور على القرص (Fresco) — مش جوّه الـ bundle
+      Image.prefetch(motion).catch(() => {});
+      return undefined;
+    }
+    const t = setTimeout(() => setMotionReady(true), 1200 + index * 120);
+    return () => clearTimeout(t);
+  }, [motion, index]);
 
   // لمعة بتمرّ على الأفاتار كل 6 ثواني
   const sheen = useRef(new Animated.Value(0)).current;
