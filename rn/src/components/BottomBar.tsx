@@ -59,14 +59,10 @@ export function BottomBar({
 
   return (
     <View style={styles.bar}>
-      <Pressable onPress={onOpenAll} style={styles.allSlot} accessibilityLabel="كل الفئات">
-        <View style={styles.allIcon}>
-          <Text style={styles.allPlus}>+</Text>
-        </View>
-        <Text style={styles.allLabel}>الكل</Text>
-      </Pressable>
+      {/* مسافة مساوية لـ«الكل» على الطرف التاني عشان «المراحل» تفضل في النص بالظبط */}
+      <View style={styles.sideSpacer} />
 
-      <View style={styles.row}>{right.map(item)}</View>
+      <View style={styles.group}>{right.map(item)}</View>
 
       <Pressable onPress={onOpenStages} style={styles.center} accessibilityLabel="المراحل">
         <View style={[styles.centerBtn, activeTab === 'stages' && styles.centerBtnOn]}>
@@ -75,7 +71,14 @@ export function BottomBar({
         <Text style={[styles.centerLabel, activeTab === 'stages' && { color: colors.accent }]}>المراحل</Text>
       </Pressable>
 
-      <View style={styles.row}>{left.map(item)}</View>
+      <View style={styles.group}>{left.map(item)}</View>
+
+      <Pressable onPress={onOpenAll} style={styles.allSlot} accessibilityLabel="كل الفئات">
+        <View style={styles.allIcon}>
+          <Text style={styles.allPlus}>+</Text>
+        </View>
+        <Text style={styles.allLabel}>الكل</Text>
+      </Pressable>
     </View>
   );
 }
@@ -84,22 +87,22 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row-reverse',
     alignItems: 'flex-end',
-    justifyContent: 'center',
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    paddingHorizontal: 4,
     paddingTop: 6,
-    paddingBottom: 6,
-    overflow: 'hidden',
+    paddingBottom: 8,
+    paddingHorizontal: 2,
     width: '100%',
+    overflow: 'hidden',
   },
-  row: { flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 2 },
-  slot: { width: 44, alignItems: 'center', gap: 2 },
+  // الأيقونات بتتقسم على المساحة الحقيقية — مفيش عرض ثابت يخرج بره الشاشة
+  group: { flex: 1, minWidth: 0, flexDirection: 'row-reverse', alignItems: 'flex-end' },
+  slot: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
   iconWrap: {
     width: 36,
     height: 30,
-    borderRadius: 11,
+    borderRadius: 10,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -108,9 +111,9 @@ const styles = StyleSheet.create({
   },
   iconWrapOn: { borderColor: colors.accent },
   icon: { width: '100%', height: '100%' },
-  label: { fontFamily: fonts.regular, fontSize: 8, color: colors.muted, writingDirection: 'rtl', maxWidth: 44 },
+  label: { fontFamily: fonts.regular, fontSize: 8, color: colors.muted, writingDirection: 'rtl', maxWidth: '100%' },
   labelOn: { color: colors.accent, fontFamily: fonts.semi },
-  center: { alignItems: 'center', gap: 2, width: 58 },
+  center: { width: 56, alignItems: 'center', gap: 2 },
   centerBtn: {
     width: 50,
     height: 50,
@@ -124,11 +127,12 @@ const styles = StyleSheet.create({
   },
   centerBtnOn: { backgroundColor: colors.accent },
   centerLabel: { fontFamily: fonts.semi, fontSize: 9.5, color: colors.muted, writingDirection: 'rtl' },
-  allSlot: { position: 'absolute', left: 2, bottom: 4, width: 34, alignItems: 'center', gap: 2 },
+  sideSpacer: { width: 30 },
+  allSlot: { width: 30, alignItems: 'center', gap: 2 },
   allIcon: {
     width: 26,
     height: 26,
-    borderRadius: 15,
+    borderRadius: 13,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: 'center',
