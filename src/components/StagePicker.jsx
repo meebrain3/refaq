@@ -178,8 +178,8 @@ function LeadCard() {
         src={`${base}hero/lead-card.webp`}
         alt=""
         aria-hidden="true"
-        width="1450"
-        height="945"
+        width="1460"
+        height="950"
         decoding="async"
       />
       <div className="lead-art__text" aria-hidden="true">
@@ -200,6 +200,15 @@ function LeadCard() {
           </p>
         ))}
       </div>
+      <img
+        className={`lead-squiggle${typed > LEAD_TITLE.length ? ' lead-squiggle--on' : ''}`}
+        src={`${base}hero/lead-squiggle.png`}
+        alt=""
+        aria-hidden="true"
+        width="207"
+        height="21"
+        decoding="async"
+      />
       <p className="lead-sr">{`${LEAD_TITLE} ${LEAD_LINES.map((l) => l.map(([t]) => t).join('')).join(' ')}`}</p>
     </div>
   )

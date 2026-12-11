@@ -149,6 +149,13 @@ p {
   margin-top: 14px;
 }
 
+/* على الموبايل الكارت بياخد عرض الشاشة كله عشان يبان أكبر وأوضح */
+@media (max-width: 519px) {
+  .lead-art {
+    margin-inline: -18px;
+  }
+}
+
 .lead-art__img {
   display: block;
   width: 100%;
@@ -165,32 +172,49 @@ p {
   position: absolute;
   margin: 0;
   white-space: nowrap;
-  font-size: 3.36cqw;
-  font-weight: 600;
+  font-size: 3.49cqw;
+  font-weight: 700;
   line-height: 1;
   color: #33272a;
 }
 
 .lead-line--0 {
-  right: 8.97%;
-  top: 32.4%;
-  font-size: 4.86cqw;
+  right: 9.25%;
+  top: 30.3%;
+  font-size: 6.2cqw;
   font-weight: 700;
 }
 
 .lead-line--1 {
-  right: 20.69%;
-  top: 51.64%;
+  right: 20.62%;
+  top: 51.89%;
 }
 
 .lead-line--2 {
-  right: 20.07%;
-  top: 64.23%;
+  right: 19.66%;
+  top: 64.95%;
 }
 
 .lead-line--3 {
-  right: 20.07%;
-  top: 76.61%;
+  right: 19.66%;
+  top: 78.63%;
+}
+
+/* الخط الوردي اللي تحت العنوان: بيتكشف من اليمين للشمال مع الكتابة */
+.lead-squiggle {
+  position: absolute;
+  right: 9.93%;
+  top: 43.8%;
+  width: 14.18%;
+  height: auto;
+  clip-path: inset(0 0 0 100%);
+  opacity: 0;
+  transition: clip-path 520ms ease-out;
+}
+
+.lead-squiggle--on {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
 }
 
 .lead-tone-ink {
