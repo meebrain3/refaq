@@ -11,7 +11,9 @@
    "bg": [
     "#fef2ea",
     "#fbf2ec"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/food-weight.png",
+   "avatarAspect": 2.1798
   },
   {
    "file": "fear-anxiety",
@@ -24,7 +26,9 @@
    "bg": [
     "#fdf1f0",
     "#f9f1f0"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/fear-anxiety.png",
+   "avatarAspect": 2.2409
   },
   {
    "file": "sleep",
@@ -37,7 +41,9 @@
    "bg": [
     "#fbf2f2",
     "#faf2f2"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/sleep.png",
+   "avatarAspect": 2.2409
   },
   {
    "file": "crying-colic",
@@ -50,7 +56,9 @@
    "bg": [
     "#fef0ee",
     "#f9efee"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/crying-colic.png",
+   "avatarAspect": 2.3324
   },
   {
    "file": "potty-toilet",
@@ -63,7 +71,9 @@
    "bg": [
     "#fef1ee",
     "#fbf1ee"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/potty-toilet.png",
+   "avatarAspect": 2.2989
   },
   {
    "file": "teething",
@@ -76,7 +86,9 @@
    "bg": [
     "#fdf2f0",
     "#faf2f0"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/teething.png",
+   "avatarAspect": 2.3669
   },
   {
    "file": "hitting-aggression",
@@ -89,7 +101,9 @@
    "bg": [
     "#fdf3e8",
     "#fbf2e8"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/hitting-aggression.png",
+   "avatarAspect": 2.3324
   },
   {
    "file": "tantrums",
@@ -102,7 +116,9 @@
    "bg": [
     "#faf0f1",
     "#f9f0f1"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/tantrums.png",
+   "avatarAspect": 2.3324
   },
   {
    "file": "jealousy",
@@ -115,7 +131,9 @@
    "bg": [
     "#fef0ee",
     "#faf0ee"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/jealousy.png",
+   "avatarAspect": 2.3669
   },
   {
    "file": "speech-delay",
@@ -128,7 +146,9 @@
    "bg": [
     "#fdf1f0",
     "#f8f1f0"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/speech-delay.png",
+   "avatarAspect": 2.4922
   },
   {
    "file": "screens",
@@ -141,7 +161,9 @@
    "bg": [
     "#f9eff2",
     "#f5eff2"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/screens.png",
+   "avatarAspect": 2.4316
   },
   {
    "file": "friendships-bullying",
@@ -154,7 +176,9 @@
    "bg": [
     "#fbf0ef",
     "#f9f1ef"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/friendships-bullying.png",
+   "avatarAspect": 2.5078
   },
   {
    "file": "parental-punishment",
@@ -167,7 +191,9 @@
    "bg": [
     "#fbf0ed",
     "#f7efec"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/parental-punishment.png",
+   "avatarAspect": 2.5806
   },
   {
    "file": "independence",
@@ -180,7 +206,9 @@
    "bg": [
     "#fcf5ea",
     "#f9f3e8"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/independence.png",
+   "avatarAspect": 2.7586
   },
   {
    "file": "autism-developmental-delay",
@@ -193,7 +221,9 @@
    "bg": [
     "#f7f3eb",
     "#f5f1eb"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/autism-developmental-delay.png",
+   "avatarAspect": 2.7586
   },
   {
    "file": "imagination-withdrawal",
@@ -206,7 +236,9 @@
    "bg": [
     "#f9edf1",
     "#f7edf1"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/imagination-withdrawal.png",
+   "avatarAspect": 2.7586
   },
   {
    "file": "lying",
@@ -219,7 +251,9 @@
    "bg": [
     "#fceeec",
     "#faefed"
-   ]
+   ],
+   "avatar": "stages/avatars/0-2/lying.png",
+   "avatarAspect": 2.8986
   }
  ],
  "9-11": [

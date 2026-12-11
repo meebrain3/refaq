@@ -25,14 +25,13 @@ export function CategoryRow({
       onPress={onPress}
       style={({ pressed }) => [styles.card, { backgroundColor: bg }, pressed && styles.pressed]}
     >
-      <View style={[styles.imageWrap, avatar && styles.imageWrapAvatar]}>
-        {avatar ? (
-          <View style={[styles.avatarBox, { width: 112 * avatarAspect }]}>
-            <KenBurns uri={avatar} fallbackUri={assetUrl(row.photo)} index={index} style={styles.fill} />
-          </View>
-        ) : (
-          <KenBurns uri={assetUrl(row.photo)} index={index} style={styles.photo} />
-        )}
+      <View style={styles.imageWrap}>
+        <KenBurns
+          uri={avatar ?? assetUrl(row.photo)}
+          fallbackUri={assetUrl(row.photo)}
+          index={index}
+          style={{ width: '100%', aspectRatio: avatar ? avatarAspect : 168 / 77 }}
+        />
       </View>
 
       <View style={styles.footer}>
@@ -57,11 +56,6 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   imageWrap: { borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  imageWrapAvatar: { paddingVertical: 10 },
-  // صورة الأطفال: 168×77 في الملف الأصلي — بعرض الكارت كامل وبنفس النسبة (contain) عشان تبان كاملة من غير قص
-  photo: { width: '100%', aspectRatio: 168 / 77 },
-  avatarBox: { height: 112, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  fill: { width: '100%', height: '100%' },
   footer: {
     flexDirection: 'row-reverse',
     alignItems: 'center',

@@ -40,7 +40,7 @@ export function StageCard({
       {avatar ? (
         // الأفاتار بدل البانر: الصورة الشفافة + عنوان المرحلة كنص (البانر كان حاطط النص جواه)
         <View style={styles.avatarCard}>
-          <View style={[styles.avatarBox, { width: 104 * avatarAspect }]}>
+          <View style={[styles.avatarBox, { width: 120 * avatarAspect }]}>
             <KenBurns uri={avatar} fallbackUri={banner} index={index} style={styles.avatarImg} />
           </View>
           <View style={styles.avatarBody}>
@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   banner: { width: '100%', backgroundColor: colors.surface },
-  avatarCard: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12, padding: 12, minHeight: 128 },
-  avatarBox: { height: 104, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  avatarCard: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12, padding: 12, minHeight: 144 },
+  avatarBox: { height: 120, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   avatarImg: { width: '100%', height: '100%' },
   avatarBody: { flex: 1 },
   avatarTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.ink, textAlign: 'right', writingDirection: 'rtl' },

@@ -6,7 +6,9 @@
    "title": "من الولادة إلى سنتين",
    "cases": 5787,
    "categoryCount": 17,
-   "readyCount": 0
+   "readyCount": 0,
+   "avatar": "stages/avatars/0-2/stage-poster.png",
+   "avatarAspect": 1.4898
   },
   {
    "id": "3-5",
