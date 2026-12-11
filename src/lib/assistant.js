@@ -86,13 +86,14 @@ export async function loadFoodWeight(stage, category) {
 }
 
 export async function askAssistant({ stage, category, age, question }) {
+  // طول ما التطبيق فيه جسر، سلسلة الأندرويد بتحكم بنفسها:
+  // قواعد → نموذج محلي → Workers AI → رد متجمّع من محتوى الفئة (أوفلاين).
   const bridge = nativeBridge()
-  const status = nativeStatus()
-  if (bridge && status && status.ready) {
+  if (bridge) {
     try {
       return await askNative(bridge, { stage, category, age, question })
     } catch {
-      // النموذج المحلي ما قدرش: نكمل على الشبكة
+      // الجسر ما قدرش: نكمل على الشبكة زي الأول
     }
   }
 

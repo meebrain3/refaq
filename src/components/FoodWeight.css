@@ -776,3 +776,13 @@
     transition: none;
   }
 }
+
+.fw-bubble-source {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--warm, #9a8f7d);
+  opacity: 0.85;
+}

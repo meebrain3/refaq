@@ -25,6 +25,18 @@ const SUGGESTIONS = [
   'إيه أفكار وجبات سهلة للعشاء؟'
 ]
 
+// مصدر الرد زي ما التطبيق بيرجّعه: محلي (نموذج على الجهاز) / كلاود / محتوى / قاعدة.
+const SOURCE_LABELS = {
+  local: 'محلي',
+  'workers-ai': 'كلاود',
+  content: 'محتوى',
+  rule: 'قاعدة'
+}
+
+function sourceLabel(source) {
+  return SOURCE_LABELS[source] || ''
+}
+
 function readLocal(key, fallback) {
   try {
     const raw = localStorage.getItem(key)
@@ -188,6 +200,7 @@ function AssistantChat({ age, ageLabel }) {
           id: `a-${Date.now()}`,
           role: 'assistant',
           kind: reply.kind,
+          source: reply.source || 'workers-ai',
           text: reply.answer || 'مفيش رد واضح، جربي تسألي بطريقة تانية.',
           animate: true
         }
@@ -239,6 +252,9 @@ function AssistantChat({ age, ageLabel }) {
             <p>
               <TypedText text={message.text} animate={Boolean(message.animate)} />
             </p>
+            {message.role === 'assistant' && sourceLabel(message.source) && (
+              <span className="fw-bubble-source">{sourceLabel(message.source)}</span>
+            )}
           </div>
         ))}
 
