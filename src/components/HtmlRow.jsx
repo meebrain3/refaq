@@ -17,7 +17,21 @@ export default function HtmlRow({ row, base }) {
     <>
       {row.avatar ? (
         <span className="avatar-live hrow-avatar-live">
-          <img className="hrow-avatar" src={`${base}${row.motion || row.avatar}`} alt="" loading="lazy" decoding="async" />
+          <img
+            className="hrow-avatar"
+            src={`${base}${row.motion || row.avatar}`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            // لو الـ WebP المتحرك لسه ما اترفعش أو النت واقف، نرجع للـ PNG الثابت مرة واحدة
+            onError={(e) => {
+              const img = e.currentTarget
+              if (row.motion && !img.dataset.fallback) {
+                img.dataset.fallback = '1'
+                img.src = `${base}${row.avatar}`
+              }
+            }}
+          />
         </span>
       ) : (
         <img className="hrow-photo" src={`${base}${row.photo}`} alt="" loading="lazy" decoding="async" />
