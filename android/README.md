@@ -74,38 +74,29 @@ rm -rf android/app/src/main/assets/ui
 cp -r dist/. android/app/src/main/assets/ui/
 ```
 
-## المساعد المحلي (نموذج على الجهاز)
+## المساعد (بدون نموذج على الجهاز)
 
-المساعد بيرد من نموذج لغوي شغال جوه التطبيق نفسه، من غير نت. Workers AI بقى خطة احتياطية.
+المساعد بيرد من غير أي نموذج لغوي محلي — النموذج المحلي اتشال بقرار صاحب المشروع
+(كان بياخد ~30 ميجا مكتبات أصلية و977 م.ب تنزيل).
 
-- النموذج: **Qwen3-1.7B int4** بصيغة `.litertlm`، 977 م.ب — المقارنة والقياسات في
-  [`docs/model-choice.md`](../docs/model-choice.md)، ونص تجربة أوفلاين في
-  [`docs/offline-test.md`](../docs/offline-test.md).
-- الملف مش جوه الـ APK: بيتحمّل أول مرة من Hugging Face (مفتوح، من غير كارت) مع
-  استكمال تنزيل وفحص SHA-256، وبعدها بيشتغل أوفلاين.
-- المحرّك: LiteRT-LM (الاسم الحالي لـ MediaPipe LLM Inference) — بيجرب GPU الأول
-  وبعدين CPU.
+الترتيب اللي بيحصل في `AssistantRepository`:
+
+1. **قواعد** — سؤال طبي → تحويل لدكتور، سؤال بره الفئة → تنبيه. من غير شبكة.
+2. **Workers AI** — لو فيه نت، نفس مسار الـ worker بتاع الموقع.
+3. **رد متجمّع من محتوى الفئة** — أوفلاين دايمًا (`AnswerComposer`).
+
+الواجهة بتعرض مصدر الرد تحت كل رد: قاعدة / كلاود / محتوى.
 
 ```
 android/app/src/main/java/com/meebrain3/refaq/
   assistant/
-    AssistantBridge.kt       جسر JS (BaraemNative: status / prepare / ask / cancel)
-    AssistantRepository.kt   الترتيب: قواعد → نموذج محلي → Workers AI → رد من المحتوى
-    PromptBuilder.kt         طلب مختصر (الدرس الأقرب للسؤال + أفكار وجبات)
+    AssistantBridge.kt       جسر JS (BaraemNative: ask)
+    AssistantRepository.kt   الترتيب: قواعد → Workers AI → رد من المحتوى
     Rules.kt                 قواعد السؤال الطبي وخارج الفئة (منقولة من الـ Worker)
-    AnswerComposer.kt        رد من غير نموذج خالص (أوفلاين مضمون)
+    AnswerComposer.kt        رد من غير شبكة (أوفلاين مضمون)
     ContentStore.kt          محتوى الفئة: محفوظ → شبكة
     RemoteAssistant.kt       Workers AI
-  llm/
-    LocalLlm.kt              المحرّك (GPU ثم CPU)
-    ModelInstaller.kt        تنزيل النموذج أول مرة
 ```
 
 الواجهة ما اتغيرتش: `src/lib/assistant.js` بينده `window.BaraemNative` لو موجود،
 وإلا بيكمل على الشبكة زي الأول.
-
-النموذج الافتراضي في `android/app/build.gradle.kts`، وتقدر تغيّره وقت البناء:
-
-```bash
-BARAEM_MODEL_URL=… BARAEM_MODEL_SHA256=… gradle :app:assembleRelease
-```
