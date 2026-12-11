@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { loadRows } from '../api';
+import { num } from '../format';
 import { BackBar } from '../components/BackBar';
 import { CategoryRow } from '../components/CategoryRow';
 import { colors, fonts } from '../theme';
@@ -33,7 +34,7 @@ export function StageScreen({
       <BackBar title={stage.title} onBack={onBack} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.meta}>
-          {stage.cases.toLocaleString('ar-EG')} موقف · {stage.categoryCount} فئة
+          {num(stage.cases)} موقف · {num(stage.categoryCount)} فئة
         </Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!rows.length && !error ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : null}

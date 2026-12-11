@@ -1,17 +1,33 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { assetUrl } from '../api';
+import { num } from '../format';
 import { colors, fonts, radius, shadow } from '../theme';
 import type { Stage } from '../types';
 
+// مقاسات بانرات المراحل في public/stages (العرض 800 في كل الصور) — نفس أرقام الويب
+const BANNER: Record<string, [number, number]> = {
+  '0-2': [800, 228],
+  '3-5': [800, 214],
+  '6-8': [800, 198],
+  '9-11': [800, 195],
+  '12-14': [800, 189],
+  '15-18': [800, 180],
+};
+
 export function StageCard({ stage, onPress }: { stage: Stage; onPress: () => void }) {
+  const [w, h] = BANNER[stage.id] ?? [800, 200];
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <Image source={{ uri: assetUrl(`stages/${stage.id}.webp`) }} style={styles.photo} resizeMode="cover" />
+      <Image
+        source={{ uri: assetUrl(`stages/${stage.id}.webp`) }}
+        style={[styles.banner, { aspectRatio: w / h }]}
+        resizeMode="contain"
+      />
       <View style={styles.body}>
         <Text style={styles.title}>{stage.title}</Text>
         <Text style={styles.meta}>
-          {stage.cases.toLocaleString('ar-EG')} موقف · {stage.categoryCount} فئة
+          {num(stage.cases)} موقف · {num(stage.categoryCount)} فئة
         </Text>
       </View>
     </Pressable>
@@ -20,8 +36,6 @@ export function StageCard({ stage, onPress }: { stage: Stage; onPress: () => voi
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: radius.card,
     borderWidth: 1,
@@ -30,9 +44,16 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     ...shadow,
   },
-  pressed: { opacity: 0.85 },
-  photo: { width: 104, height: 96 },
-  body: { flex: 1, paddingHorizontal: 14, paddingVertical: 12 },
-  title: { fontFamily: fonts.semi, fontSize: 16, color: colors.ink, textAlign: 'right', writingDirection: 'rtl' },
-  meta: { fontFamily: fonts.regular, fontSize: 12.5, color: colors.muted, marginTop: 4, textAlign: 'right', writingDirection: 'rtl' },
+  pressed: { opacity: 0.9 },
+  banner: { width: '100%', backgroundColor: colors.surface },
+  body: { paddingHorizontal: 14, paddingVertical: 10 },
+  title: { fontFamily: fonts.semi, fontSize: 15.5, color: colors.ink, textAlign: 'right', writingDirection: 'rtl' },
+  meta: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    color: colors.muted,
+    marginTop: 3,
+    textAlign: 'right',
+    writingDirection: 'rtl',
+  },
 });

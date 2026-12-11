@@ -8,11 +8,13 @@ export function CategoryRow({ row, onPress }: { row: StageRow; onPress: () => vo
   const bg = row.bg?.[0] || colors.surface;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, { backgroundColor: bg }, pressed && styles.pressed]}>
-      <Image source={{ uri: assetUrl(row.icon) }} style={styles.icon} resizeMode="contain" />
+      <View style={styles.iconBox}>
+        <Image source={{ uri: assetUrl(row.icon) }} style={styles.icon} resizeMode="contain" />
+      </View>
       <View style={styles.body}>
         <Text style={styles.title}>{row.name}</Text>
       </View>
-      <Image source={{ uri: assetUrl(row.photo) }} style={styles.photo} resizeMode="cover" />
+      <Image source={{ uri: assetUrl(row.photo) }} style={styles.photo} resizeMode="contain" />
     </Pressable>
   );
 }
@@ -30,8 +32,10 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   pressed: { opacity: 0.85 },
-  icon: { width: 46, height: 46, marginHorizontal: 12 },
+  iconBox: { width: 62, height: 52, marginHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: '100%', height: '100%' },
   body: { flex: 1, paddingVertical: 10 },
   title: { fontFamily: fonts.semi, fontSize: 15.5, color: colors.ink, textAlign: 'right', writingDirection: 'rtl' },
-  photo: { width: 92, height: 84 },
+  // 168×77 في الملف الأصلي — بنسيب النسبة زي ما هي عشان الصورة تبان كاملة
+  photo: { width: 96, height: 96 * (77 / 168) },
 });
