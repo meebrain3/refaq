@@ -27,6 +27,7 @@ export default function BottomNav() {
 
   return (
     <nav className="bnav" aria-label="تنقل سريع">
+      <div className="bnav-inner">
       <Link className="bnav-all" to={`/stage/${stageId}`} aria-label="كل الفئات">
         <span className="bnav-all-icon">+</span>
         <span className="bnav-label">الكل</span>
@@ -46,6 +47,7 @@ export default function BottomNav() {
       </Link>
 
       <div className="bnav-row">{rows.slice(3, 6).map(item)}</div>
+      </div>
     </nav>
   )
 }
