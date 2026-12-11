@@ -16,7 +16,9 @@ export default function HtmlRow({ row, base }) {
   return (
     <>
       {row.avatar ? (
-        <img className="hrow-avatar" src={`${base}${row.avatar}`} alt="" loading="lazy" decoding="async" />
+        <span className="avatar-live hrow-avatar-live">
+          <img className="hrow-avatar" src={`${base}${row.avatar}`} alt="" loading="lazy" decoding="async" />
+        </span>
       ) : (
         <img className="hrow-photo" src={`${base}${row.photo}`} alt="" loading="lazy" decoding="async" />
       )}

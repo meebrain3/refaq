@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing } from 'react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { assetUrl } from '../api';
 import { colors, fonts, radius, shadow } from '../theme';
@@ -21,13 +22,28 @@ export function CategoryRow({
   const avatar = row.avatar ? assetUrl(row.avatar) : null;
   const avatarAspect = row.avatarAspect || 1;
 
+  // لمعة بتمرّ على الأفاتار كل 6 ثواني
+  const sheen = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1800 + index * 600),
+        Animated.timing(sheen, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(sheen, { toValue: 0, duration: 0, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [index, sheen]);
+  const sheenX = sheen.interpolate({ inputRange: [0, 1], outputRange: [-140, 320] });
+
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [styles.card, { backgroundColor: bg }, pressed && styles.pressed]}
     >
       <View style={styles.imageWrap}>
-        <Breathe index={index} amount={3} style={{ width: '100%' }}>
+        <Breathe index={index} amount={4} style={{ width: '100%' }}>
           <KenBurns
             uri={avatar ?? assetUrl(row.photo)}
             fallbackUri={assetUrl(row.photo)}
@@ -35,6 +51,7 @@ export function CategoryRow({
             style={{ width: '100%', aspectRatio: avatar ? avatarAspect : 168 / 77 }}
           />
         </Breathe>
+        <Animated.View pointerEvents="none" style={[styles.sheen, { transform: [{ translateX: sheenX }, { rotate: '14deg' }] }]} />
       </View>
 
       <View style={styles.footer}>
@@ -59,6 +76,14 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.9 },
   imageWrap: { borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  sheen: {
+    position: 'absolute',
+    top: -20,
+    bottom: -20,
+    width: 46,
+    backgroundColor: 'rgba(255,255,255,0.35)',
+    borderRadius: 24,
+  },
   footer: {
     flexDirection: 'row-reverse',
     alignItems: 'center',

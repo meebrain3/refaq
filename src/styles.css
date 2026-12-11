@@ -1150,52 +1150,223 @@ p {
   margin: 18px 0 4px;
 }
 
-/* ---------- حركة خفيفة على الأفاتار والأيقونات ---------- */
-/* تنفّس: رفعة 2.5px + تكبير 2% على 3.4 ثانية، ذهاب وعودة. كل عنصر متأخر عن اللي قبله
-   عشان ميتحركوش مع بعض. لو الجهاز طالب تقليل الحركة كل ده بيتقفل. */
-@keyframes avatar-breathe {
-  from { transform: translateY(0) scale(1); }
-  to { transform: translateY(-2.5px) scale(1.02); }
+/* ---------- حركة الأفاتار: تنفّس + ميل + لمعة ---------- */
+/* التنفّس والميل في أنيميشن واحد (مفيش طريقتين بيكتبوا فوق بعض على transform):
+   scale 1 → 1.045 مع رفعة 4px، وميل من -2° لـ +2°، 5.2 ثانية، ease-in-out، بلا توقف. */
+@keyframes avatar-live {
+  0%   { transform: translateY(0) scale(1) rotate(-2deg); }
+  25%  { transform: translateY(-4px) scale(1.045) rotate(0deg); }
+  50%  { transform: translateY(0) scale(1) rotate(2deg); }
+  75%  { transform: translateY(-4px) scale(1.045) rotate(0deg); }
+  100% { transform: translateY(0) scale(1) rotate(-2deg); }
 }
 
-@keyframes icon-breathe {
-  from { transform: translateY(0) scale(1); }
-  to { transform: translateY(-1.5px) scale(1.03); }
+@keyframes icon-live {
+  0%   { transform: translateY(0) scale(1) rotate(-2deg); }
+  25%  { transform: translateY(-2px) scale(1.03) rotate(0deg); }
+  50%  { transform: translateY(0) scale(1) rotate(2deg); }
+  75%  { transform: translateY(-2px) scale(1.03) rotate(0deg); }
+  100% { transform: translateY(0) scale(1) rotate(-2deg); }
 }
 
-.hrow-avatar,
-.asst-avatar img,
-.sp-avatar {
-  animation: avatar-breathe 3.4s ease-in-out infinite alternate;
+/* لمعة بتمرّ على الأفاتار كل 6 ثواني */
+@keyframes avatar-sheen {
+  0%, 68% { transform: translateX(-130%) skewX(-12deg); opacity: 0; }
+  72%     { opacity: 1; }
+  100%    { transform: translateX(130%) skewX(-12deg); opacity: 0; }
+}
+
+.avatar-live {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  border-radius: inherit;
+  animation: avatar-live 5.2s ease-in-out infinite;
   will-change: transform;
+  transform-origin: 50% 85%;
+}
+
+.avatar-live::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.55) 50%, transparent 58%);
+  animation: avatar-sheen 6s ease-in-out infinite;
 }
 
 .bnav-slot-icon,
 .bnav-center-btn {
-  animation: icon-breathe 3.4s ease-in-out infinite alternate;
+  animation: icon-live 5.2s ease-in-out infinite;
   will-change: transform;
+  transform-origin: 50% 80%;
 }
 
-/* تأخير مختلف لكل عنصر (0.2s × الترتيب) */
-li:nth-child(4n + 2) .hrow-avatar,
-li:nth-child(4n + 2) .asst-avatar img { animation-delay: 0.2s; }
-li:nth-child(4n + 3) .hrow-avatar,
-li:nth-child(4n + 3) .asst-avatar img { animation-delay: 0.4s; }
-li:nth-child(4n) .hrow-avatar,
-li:nth-child(4n) .asst-avatar img { animation-delay: 0.6s; }
+/* تأخير متدرّج 0.35s لكل عنصر عشان ميتحركوش مع بعض */
+li:nth-child(3n + 2) .avatar-live { animation-delay: 0.35s; }
+li:nth-child(3n + 2) .avatar-live::after { animation-delay: 0.9s; }
+li:nth-child(3n) .avatar-live { animation-delay: 0.7s; }
+li:nth-child(3n) .avatar-live::after { animation-delay: 1.8s; }
 
 .bnav-inner > .bnav-slot:nth-child(1) .bnav-slot-icon { animation-delay: 0s; }
-.bnav-inner > .bnav-slot:nth-child(2) .bnav-slot-icon { animation-delay: 0.2s; }
-.bnav-inner > .bnav-center .bnav-center-btn { animation-delay: 0.4s; }
-.bnav-inner > .bnav-slot:nth-child(4) .bnav-slot-icon { animation-delay: 0.6s; }
-.bnav-inner > .bnav-slot:nth-child(5) .bnav-slot-icon { animation-delay: 0.8s; }
+.bnav-inner > .bnav-slot:nth-child(2) .bnav-slot-icon { animation-delay: 0.35s; }
+.bnav-inner > .bnav-center .bnav-center-btn { animation-delay: 0.7s; }
+.bnav-inner > .bnav-slot:nth-child(4) .bnav-slot-icon { animation-delay: 1.05s; }
+.bnav-inner > .bnav-slot:nth-child(5) .bnav-slot-icon { animation-delay: 1.4s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hrow-avatar,
-  .asst-avatar img,
-  .sp-avatar,
+  .avatar-live,
+  .avatar-live::after,
   .bnav-slot-icon,
   .bnav-center-btn {
     animation: none;
   }
 }
+
+/* ---------- استايلات صفحات الشريط الجديدة ---------- */
+.page-sub {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 6px 0 16px;
+  line-height: 1.7;
+}
+
+.empty-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px 20px;
+  text-align: center;
+}
+
+.empty-card-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+  background: #EAF2EF;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.empty-card-icon--heart { background: #FBE7EA; color: #B4596B; }
+
+.empty-card-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.empty-card-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; line-height: 1.8; }
+
+.vid-list, .asst-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.vid-card, .asst-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.vid-thumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #FBF1E7;
+  color: #B48A6E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.vid-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.vid-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.vid-meta { font-size: 11.5px; color: var(--muted); }
+
+.stage-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; }
+
+.stage-chip {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.stage-chip.is-on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+
+.asst-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.asst-avatar img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.asst-name { font-size: 14px; font-weight: 600; color: var(--ink); flex: 1; }
+
+.sp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 20px;
+  text-align: center;
+}
+
+.sp-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  background: #EAF2EF;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.sp-name { font-size: 16px; font-weight: 700; color: var(--ink); }
+.sp-spec { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+
+.sp-hours { margin: 16px 0 0; text-align: right; }
+.sp-hours-title { font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.sp-hours-line { font-size: 12.5px; color: var(--ink-soft); line-height: 1.8; }
+
+.sp-actions { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+
+.sp-btn {
+  flex: 1;
+  max-width: 160px;
+  padding: 11px 0;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #fff;
+}
+
+.sp-btn--call { background: var(--accent); }
+.sp-btn--wa { background: #3FAE63; }
+
+/* غلاف الأفاتار المتحرك — بيحافظ على مقاس الصورة زي ما كان */
+.hrow-avatar-live {
+  display: flex;
+  flex: 0 0 auto;
+  height: 100%;
+  max-width: 44%;
+  align-items: center;
+  border-radius: 14px;
+}
+
+.hrow-avatar-live .hrow-avatar { max-width: 100%; }
+.asst-avatar .avatar-live { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }

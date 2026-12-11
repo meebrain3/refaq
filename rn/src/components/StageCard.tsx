@@ -41,7 +41,7 @@ export function StageCard({
       {avatar ? (
         // الأفاتار بدل البانر: الصورة الشفافة + عنوان المرحلة كنص (البانر كان حاطط النص جواه)
         <View style={styles.avatarCard}>
-          <Breathe index={index} amount={2.5} style={[styles.avatarBox, { width: 120 * avatarAspect }]}>
+          <Breathe index={index} amount={3} style={[styles.avatarBox, { width: 120 * avatarAspect }]}>
             <KenBurns uri={avatar} fallbackUri={banner} index={index} style={styles.avatarImg} />
           </Breathe>
           <View style={styles.avatarBody}>

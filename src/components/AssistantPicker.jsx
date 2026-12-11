@@ -44,7 +44,9 @@ export default function AssistantPicker() {
             <li key={row.file}>
               <Link className="asst-row" to={`/stage/${stageId}/card/${encodeURIComponent(row.name)}?tab=assistant`}>
                 <span className="asst-avatar" style={{ background: row.bg?.[0] }}>
-                  <img src={`${base}${row.avatar || row.photo}`} alt="" loading="lazy" decoding="async" />
+                  <span className="avatar-live">
+                    <img src={`${base}${row.avatar || row.photo}`} alt="" loading="lazy" decoding="async" />
+                  </span>
                 </span>
                 <span className="asst-name">{row.name}</span>
               </Link>
