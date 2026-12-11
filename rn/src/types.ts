@@ -23,6 +23,8 @@ export type StageRow = {
   // أفاتار الفئة (PNG بخلفية شفافة) — اختياري، ولو مش موجود بنرجع لصورة الأطفال
   avatar?: string;
   avatarAspect?: number;
+  // أفاتار متحرك (WebP متحرك بشفافية) — اختياري، ولو مش موجود أو فشل تحميله بنرجع للـ PNG
+  motion?: string;
 };
 
 export type RowsData = Record<string, StageRow[]>;

@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing } from 'react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { assetUrl } from '../api';
 import { colors, fonts, radius, shadow } from '../theme';
 import { Breathe } from './Breathe';
@@ -21,6 +21,15 @@ export function CategoryRow({
   // الأفاتار (PNG شفاف) لو موجود في البيانات، وإلا صورة الأطفال الأصلية
   const avatar = row.avatar ? assetUrl(row.avatar) : null;
   const avatarAspect = row.avatarAspect || 1;
+  // أفاتار متحرك (WebP) لو البيانات فيها ملف — ولو لسه ما نزّلش أو فشل، بنرجع للـ PNG الثابت
+  const motion = row.motion ? assetUrl(row.motion) : null;
+  const [motionFailed, setMotionFailed] = useState(false);
+  const showMotion = !!motion && !motionFailed;
+
+  useEffect(() => {
+    // تحميل مسبق في كاش الصور على القرص (Fresco) — مش جوّه الـ bundle
+    if (motion) Image.prefetch(motion).catch(() => {});
+  }, [motion]);
 
   // لمعة بتمرّ على الأفاتار كل 6 ثواني
   const sheen = useRef(new Animated.Value(0)).current;
@@ -44,12 +53,21 @@ export function CategoryRow({
     >
       <View style={styles.imageWrap}>
         <Breathe index={index} amount={4} style={{ width: '100%' }}>
-          <KenBurns
-            uri={avatar ?? assetUrl(row.photo)}
-            fallbackUri={assetUrl(row.photo)}
-            index={index}
-            style={{ width: '100%', aspectRatio: avatar ? avatarAspect : 168 / 77 }}
-          />
+          {showMotion ? (
+            <Image
+              source={{ uri: motion as string }}
+              resizeMode="contain"
+              onError={() => setMotionFailed(true)}
+              style={{ width: '100%', aspectRatio: avatarAspect }}
+            />
+          ) : (
+            <KenBurns
+              uri={avatar ?? assetUrl(row.photo)}
+              fallbackUri={assetUrl(row.photo)}
+              index={index}
+              style={{ width: '100%', aspectRatio: avatar ? avatarAspect : 168 / 77 }}
+            />
+          )}
         </Breathe>
         <Animated.View pointerEvents="none" style={[styles.sheen, { transform: [{ translateX: sheenX }, { rotate: '14deg' }] }]} />
       </View>
