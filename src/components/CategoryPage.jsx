@@ -408,11 +408,11 @@ function Tracker({ entries, onAdd, onDelete }) {
   )
 }
 
-export default function CategoryPage({ stageId, slug, category, stageTitle }) {
+export default function CategoryPage({ stageId, slug, category, stageTitle, initialTab }) {
   const [status, setStatus] = useState('loading')
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [tab, setTab] = useState('home')
+  const [tab, setTab] = useState(() => (['home', 'lessons', 'scenarios', 'tracker', 'assistant'].includes(initialTab) ? initialTab : 'home'))
   const [age, setAge] = useState(() => readLocal(`baraem-cat-${slug}-age`, '0-6'))
   const [lessonId, setLessonId] = useState(null)
   const [completed, setCompleted] = useState(() => readLocal(`baraem-cat-${slug}-done`, []))

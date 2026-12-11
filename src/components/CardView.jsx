@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { useJson } from '../lib/data'
 import { useCard } from '../lib/cards'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
@@ -15,6 +15,7 @@ function Line({ width = '100%' }) {
 
 export default function CardView() {
   const { stageId, name } = useParams()
+  const initialTab = new URLSearchParams(useLocation().search).get('tab') || undefined
   const { status, data, error } = useJson(`stage-${stageId}.json`)
   const category = data?.categories.find((c) => c.name === name)
   const live = useCard(stageId, name)
@@ -37,6 +38,7 @@ export default function CardView() {
         slug={slug}
         category={name}
         stageTitle={data?.title}
+        initialTab={initialTab}
       />
     )
   }

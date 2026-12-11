@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useJson } from '../lib/data'
 import { NextIcon } from './Icons.jsx'
 import AuthChip from './AuthChip.jsx'
+import StagesBanner from './StagesBanner.jsx'
 
 // مقاسات بانرات المراحل في public/stages — العرض ثابت 800 في كل الصور
 const BANNER = {
@@ -239,9 +240,7 @@ export default function StagePicker() {
   return (
     <main className="screen">
       <div className="wrap">
-        <div className="hero">
-          <LeadCard />
-        </div>
+        {status === 'ready' && <StagesBanner stages={data.stages} />}
 
         <AuthChip />
 

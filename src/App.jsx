@@ -7,6 +7,10 @@ import StageRoutine from './components/StageRoutine.jsx'
 import AuthLanding from './components/AuthLanding.jsx'
 import Privacy from './components/Privacy.jsx'
 import BottomNav from './components/BottomNav.jsx'
+import SpecialistPage from './components/SpecialistPage.jsx'
+import VideosPage from './components/VideosPage.jsx'
+import FavoritesPage from './components/FavoritesPage.jsx'
+import AssistantPicker from './components/AssistantPicker.jsx'
 import SignIn from './components/SignIn.jsx'
 import { useSession } from './lib/api'
 
@@ -80,6 +84,38 @@ export default function App() {
           element={
             <Gate>
               <StageRoutine />
+            </Gate>
+          }
+        />
+        <Route
+          path="/specialist"
+          element={
+            <Gate>
+              <SpecialistPage />
+            </Gate>
+          }
+        />
+        <Route
+          path="/videos"
+          element={
+            <Gate>
+              <VideosPage />
+            </Gate>
+          }
+        />
+        <Route
+          path="/favorites"
+          element={
+            <Gate>
+              <FavoritesPage />
+            </Gate>
+          }
+        />
+        <Route
+          path="/assistant"
+          element={
+            <Gate>
+              <AssistantPicker />
             </Gate>
           }
         />
