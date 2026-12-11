@@ -4,6 +4,9 @@ export type Stage = {
   cases: number;
   categoryCount: number;
   readyCount: number;
+  // أفاتار المرحلة (PNG بخلفية شفافة) — اختياري، ولو مش موجود بنرجع للبانر
+  avatar?: string;
+  avatarAspect?: number;
 };
 
 export type IndexData = { source?: string; stages: Stage[] };
@@ -17,6 +20,9 @@ export type StageRow = {
   icon: string;
   photo: string;
   bg: [string, string];
+  // أفاتار الفئة (PNG بخلفية شفافة) — اختياري، ولو مش موجود بنرجع لصورة الأطفال
+  avatar?: string;
+  avatarAspect?: number;
 };
 
 export type RowsData = Record<string, StageRow[]>;

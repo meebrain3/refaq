@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { loadCategoryContent } from '../api';
+import { assetUrl, loadCategoryContent } from '../api';
 import { BackBar } from '../components/BackBar';
+import { KenBurns } from '../components/KenBurns';
 import { colors, fonts, radius } from '../theme';
 import type { CategoryContent, StageRow } from '../types';
 import { AssistantTab } from './AssistantTab';
@@ -36,6 +37,11 @@ export function CategoryScreen({ stageId, row, onBack }: { stageId: string; row:
   return (
     <View style={styles.screen}>
       <BackBar title={row.name} onBack={onBack} />
+
+      {/* صورة الفئة كبيرة وكاملة بنسبتها (168×77) — نفس صورة الأطفال اللي في صف الفئة */}
+      <View style={[styles.hero, { backgroundColor: row.bg?.[0] ?? colors.surface }]}>
+        <KenBurns uri={assetUrl(row.photo)} index={0} style={styles.heroImg} />
+      </View>
 
       <View style={styles.head}>
         <Text style={styles.title}>{row.name}</Text>
@@ -167,6 +173,15 @@ function Section({ title, items, danger }: { title: string; items: string[]; dan
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  hero: {
+    marginHorizontal: 16,
+    marginTop: 6,
+    borderRadius: 18,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.lineSoft,
+  },
+  heroImg: { width: '100%', aspectRatio: 168 / 77 },
   head: { paddingHorizontal: 16, paddingTop: 14, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: fonts.bold, fontSize: 21, color: colors.ink, textAlign: 'right', writingDirection: 'rtl' },
   offline: {

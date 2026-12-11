@@ -42,8 +42,8 @@ export function HomeScreen({ onOpenStage }: { onOpenStage: (stage: Stage) => voi
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!stages.length && !error ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : null}
 
-      {stages.map((stage) => (
-        <StageCard key={stage.id} stage={stage} onPress={() => onOpenStage(stage)} />
+      {stages.map((stage, i) => (
+        <StageCard key={stage.id} stage={stage} index={i} onPress={() => onOpenStage(stage)} />
       ))}
     </ScrollView>
   );

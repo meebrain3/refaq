@@ -38,8 +38,8 @@ export function StageScreen({
         </Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {!rows.length && !error ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : null}
-        {rows.map((row) => (
-          <CategoryRow key={row.file} row={row} onPress={() => onOpenCategory(row)} />
+        {rows.map((row, i) => (
+          <CategoryRow key={row.file} row={row} index={i} onPress={() => onOpenCategory(row)} />
         ))}
       </ScrollView>
     </View>

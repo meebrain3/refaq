@@ -10,6 +10,15 @@ export function assetUrl(path: string): string {
   return `${SITE}/${path.replace(/^\/+/, '')}`;
 }
 
+/**
+ * الأفاتار: PNG بخلفية شفافة بيجي من مصدر البيانات (حقل avatar).
+ * لو الحقل مش موجود → بنستخدم الصورة الأصلية على طول (من غير طلب فاشل).
+ * ولو الحقل موجود والملف نفسه مش موجود → KenBurns بيرجع للصورة الأصلية عند أول onError.
+ */
+export function avatarUri(avatar?: string): string | null {
+  return avatar ? assetUrl(avatar) : null;
+}
+
 async function getJson<T>(url: string, timeoutMs = 15000): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
