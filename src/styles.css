@@ -1094,7 +1094,7 @@ p {
 
 .bnav-all {
   position: absolute;
-  inset-inline-start: 4px;
+  inset-inline-end: 4px;
   bottom: 4px;
   display: flex;
   flex-direction: column;
