@@ -81,9 +81,31 @@ function useReducedMotion() {
   return reduced
 }
 
-// سطر التعريف في أول الصفحة: بيتكتب حرف حرف كأن إيد بتكتبه.
-const LEAD_TEXT =
-  'اختار عمر الطفل، وبعدها الموقف اللي بتمر بيه. البطاقة بتقولك إيه الطبيعي في السن ده، وجمل تقولها، وإيه اللي ما تعملهوش، وخطة عملية.'
+// كارت الترحيب في أول الصفحة: صورة التصميم اللي صاحب المشروع بعتها،
+// والنص اللي على الكارت بيتكتب حرف حرف فوق الصورة (النص الأصلي في الصورة
+// متمسوح، فالمكتوب هو اللي بيبان). الكتابة بتحصل مرة واحدة في الجلسة.
+const LEAD_TITLE = 'دليل بسيط للأهل:'
+
+// كل سطر: أجزاء بلونها، زي تصميم الكارت بالظبط
+const LEAD_LINES = [
+  [['اختار ', 'ink'], ['عمر طفلك،', 'rose']],
+  [['والموقف ', 'violet'], ['اللي بتمر بيه،', 'ink']],
+  [['وخد ', 'ink'], ['خطة عملية ', 'gold'], ['بهدوء.', 'ink']],
+]
+
+const LEAD_PARTS = (() => {
+  const parts = []
+  let at = 0
+  const push = (text, tone, line) => {
+    parts.push({ text, tone, line, start: at })
+    at += text.length
+  }
+  push(LEAD_TITLE, 'ink', 0)
+  LEAD_LINES.forEach((line, i) => {
+    line.forEach(([text, tone]) => push(text, tone, i + 1))
+  })
+  return { parts, total: at }
+})()
 
 // الكتابة بتحصل مرة واحدة في الجلسة: بعد كده النص بيبان كامل على طول
 const LEAD_SEEN_KEY = 'refaq.lead.seen'
@@ -96,15 +118,24 @@ function leadSeen() {
   }
 }
 
-// الكتابة: النص كله موجود في الصفحة من أول لحظة (عشان السطور متتزحلقش
-// والكارت ميترعش)، والجزء اللي لسه ما اتكتبش مخفي بـ visibility.
-function useTyping(text, speed = 11, jitter = 6, delay = 400) {
+// مدة كل حرف: سرعة هادية + وقفة صغيرة عند علامات الترقيم وآخر كل سطر
+function charDelay(text, i) {
+  const ch = text[i]
+  const base = 34 + Math.random() * 16
+  if (i === text.length - 1) return base + 300
+  if (ch === '،' || ch === '.' || ch === ':') return base + 150
+  return base
+}
+
+// النص كله موجود في الصفحة من أول لحظة (عشان الكارت ميترعش)، والجزء اللي
+// لسه ما اتكتبش مخفي بـ visibility.
+function useTyping(count) {
   const reduced = useReducedMotion()
-  const [count, setCount] = useState(() => (leadSeen() ? text.length : 0))
+  const [typed, setTyped] = useState(() => (leadSeen() ? count : 0))
 
   useEffect(() => {
     if (reduced || leadSeen()) {
-      setCount(text.length)
+      setTyped(count)
       return undefined
     }
     try {
@@ -112,35 +143,64 @@ function useTyping(text, speed = 11, jitter = 6, delay = 400) {
     } catch (e) {
       /* المتصفح قافل التخزين: بنكتب عادي */
     }
-    setCount(0)
+    setTyped(0)
     let n = 0
     let timer = 0
     const step = () => {
-      const ch = text[n]
+      const part = LEAD_PARTS.parts.find((p) => n < p.start + p.text.length) || null
       n += 1
-      setCount(n)
-      if (n < text.length) {
-        const breathe = ch === '،' || ch === '.' || ch === '؟' ? 110 : 0
-        timer = setTimeout(step, speed + Math.random() * jitter + breathe)
+      setTyped(n)
+      if (part && n < count) {
+        timer = setTimeout(step, charDelay(part.text, n - 1 - part.start))
       }
     }
-    timer = setTimeout(step, delay)
+    timer = setTimeout(step, 420)
     return () => clearTimeout(timer)
-  }, [text, reduced, speed, jitter, delay])
+  }, [count, reduced])
 
-  return count
+  return typed
 }
 
 function LeadCard() {
-  const count = useTyping(LEAD_TEXT)
-  const done = count >= LEAD_TEXT.length
+  const typed = useTyping(LEAD_PARTS.total)
+  const base = import.meta.env.BASE_URL
+  const done = typed >= LEAD_PARTS.total
+  const lines = [0, 1, 2, 3].map((line) => {
+    const parts = LEAD_PARTS.parts.filter((p) => p.line === line)
+    return { line, parts, from: parts[0].start, to: parts[0].start + parts.reduce((n, p) => n + p.text.length, 0) }
+  })
+  const typingLine = lines.find((l) => typed >= l.from && typed < l.to)
+
   return (
-    <div className="lead-card">
-      <p className={done ? 'lead lead--typed' : 'lead lead--typed is-typing'} aria-hidden="true">
-        <span className="lead-typed">{LEAD_TEXT.slice(0, count)}</span>
-        <span className="lead-rest">{LEAD_TEXT.slice(count)}</span>
-      </p>
-      <p className="lead-sr">{LEAD_TEXT}</p>
+    <div className="lead-art">
+      <img
+        className="lead-art__img"
+        src={`${base}hero/lead-card.webp`}
+        alt=""
+        aria-hidden="true"
+        width="1450"
+        height="945"
+        decoding="async"
+      />
+      <div className="lead-art__text" aria-hidden="true">
+        {lines.map(({ line, parts, from }) => (
+          <p key={line} className={`lead-line lead-line--${line}`}>
+            {parts.map((p) => {
+              const shown = Math.max(0, Math.min(p.text.length, typed - p.start))
+              const isTypingHere = typingLine && typingLine.line === line && shown > 0 && shown < p.text.length
+              return (
+                <span key={p.start} className={`lead-tone-${p.tone}`}>
+                  {p.text.slice(0, shown)}
+                  {isTypingHere && <span className="lead-caret" />}
+                  <span className="lead-rest">{p.text.slice(shown)}</span>
+                </span>
+              )
+            })}
+            {!done && typingLine && typingLine.line === line && typed === from && <span className="lead-caret" />}
+          </p>
+        ))}
+      </div>
+      <p className="lead-sr">{`${LEAD_TITLE} ${LEAD_LINES.map((l) => l.map(([t]) => t).join('')).join(' ')}`}</p>
     </div>
   )
 }

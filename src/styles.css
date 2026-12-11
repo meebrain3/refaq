@@ -141,21 +141,72 @@ p {
   color: var(--ink-soft);
 }
 
-/* كارت سطر التعريف في أول الصفحة: النص بيتكتب حرف حرف زي إيد بتكتبه.
-   نفس عائلة كروت الصفوف: نفس الزوايا والظل والتلوين الباستيل ولون الاسم. */
-.lead-card {
+/* كارت الترحيب: صورة تصميم صاحب المشروع، والنص اللي عليها بيتكتب حرف حرف.
+   كل المقاسات بنسبة من عرض الكارت (cqw) عشان تفضل زي التصميم على أي شاشة. */
+.lead-art {
   position: relative;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: linear-gradient(90deg, #fef2ea, #fbf2ec);
-  box-shadow: 0 6px 14px -6px rgba(52, 36, 20, 0.22);
+  container-type: inline-size;
+  margin-top: 14px;
 }
 
-.lead-card .lead {
-  margin-top: 0;
-  color: #3a2a22;
+.lead-art__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lead-art__text {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.lead-line {
+  position: absolute;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 3.36cqw;
+  font-weight: 600;
+  line-height: 1;
+  color: #33272a;
+}
+
+.lead-line--0 {
+  right: 8.97%;
+  top: 32.4%;
+  font-size: 4.86cqw;
+  font-weight: 700;
+}
+
+.lead-line--1 {
+  right: 20.69%;
+  top: 51.64%;
+}
+
+.lead-line--2 {
+  right: 20.07%;
+  top: 64.23%;
+}
+
+.lead-line--3 {
+  right: 20.07%;
+  top: 76.61%;
+}
+
+.lead-tone-ink {
+  color: #33272a;
+}
+
+.lead-tone-rose {
+  color: #bd6f7c;
+}
+
+.lead-tone-violet {
+  color: #96709b;
+}
+
+.lead-tone-gold {
+  color: #b48a6e;
 }
 
 /* الجزء اللي لسه ما اتكتبش بياخد مكانه في السطر بس مش بيبان */
@@ -163,17 +214,16 @@ p {
   visibility: hidden;
 }
 
-/* الشرطة اللي بتتحرك مع الكتابة: عرضها صفر صافي عشان السطور متتزحلقش */
-.lead--typed.is-typing .lead-typed::after {
-  content: '';
+/* الشرطة اللي بتتحرك مع الكتابة */
+.lead-caret {
   display: inline-block;
-  width: 2px;
-  height: 0.92em;
-  margin-inline-start: -2px;
+  width: 0.055em;
+  height: 0.9em;
+  margin-inline-start: 0.02em;
   vertical-align: -0.1em;
   border-radius: 1px;
-  background: var(--accent);
-  animation: lead-caret 860ms steps(1, end) infinite;
+  background: #c98d8d;
+  animation: lead-caret 900ms steps(1, end) infinite;
 }
 
 @keyframes lead-caret {
