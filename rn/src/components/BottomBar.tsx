@@ -1,0 +1,136 @@
+import React, { useEffect, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { assetUrl, loadRows } from '../api';
+import { colors, fonts } from '../theme';
+import { ListIcon } from './Icons';
+import type { StageRow } from '../types';
+
+export type Tab = 'stages' | 'category' | 'all';
+
+// شريط تحت: أيقونات أهم الفئات، وأيقونة «المراحل» في النص بالظبط ومرتفعة شوية.
+// الـ17 فئة كتير على شريط واحد، فبنعرض 3 من كل ناحية + «الكل» في الطرف.
+export function BottomBar({
+  stageId,
+  activeTab,
+  activeFile,
+  onOpenStages,
+  onOpenCategory,
+  onOpenAll,
+}: {
+  stageId: string;
+  activeTab: Tab;
+  activeFile?: string;
+  onOpenStages: () => void;
+  onOpenCategory: (row: StageRow) => void;
+  onOpenAll: () => void;
+}) {
+  const [rows, setRows] = useState<StageRow[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    loadRows(stageId)
+      .then(({ data }) => alive && setRows((data[stageId] ?? []).slice(0, 6)))
+      .catch(() => alive && setRows([]));
+    return () => {
+      alive = false;
+    };
+  }, [stageId]);
+
+  const right = rows.slice(0, 3);
+  const left = rows.slice(3, 6);
+
+  const item = (row: StageRow) => {
+    const on = activeTab === 'category' && activeFile === row.file;
+    return (
+      <Pressable key={row.file} onPress={() => onOpenCategory(row)} style={styles.slot} accessibilityLabel={row.name}>
+        <View style={[styles.iconWrap, { backgroundColor: row.bg?.[0] ?? colors.surface }, on && styles.iconWrapOn]}>
+          <Image
+            source={{ uri: assetUrl(row.avatar ?? row.photo) }}
+            style={styles.icon}
+            resizeMode="contain"
+          />
+        </View>
+        <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>
+          {row.name}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  return (
+    <View style={styles.bar}>
+      <Pressable onPress={onOpenAll} style={styles.allSlot} accessibilityLabel="كل الفئات">
+        <View style={styles.allIcon}>
+          <Text style={styles.allPlus}>+</Text>
+        </View>
+        <Text style={styles.label}>الكل</Text>
+      </Pressable>
+
+      <View style={styles.row}>{right.map(item)}</View>
+
+      <Pressable onPress={onOpenStages} style={styles.center} accessibilityLabel="المراحل">
+        <View style={[styles.centerBtn, activeTab === 'stages' && styles.centerBtnOn]}>
+          <ListIcon color="#fff" />
+        </View>
+        <Text style={[styles.centerLabel, activeTab === 'stages' && { color: colors.accent }]}>المراحل</Text>
+      </Pressable>
+
+      <View style={styles.row}>{left.map(item)}</View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row-reverse',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    paddingHorizontal: 6,
+    paddingTop: 6,
+    paddingBottom: 6,
+  },
+  row: { flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 2 },
+  slot: { width: 52, alignItems: 'center', gap: 2 },
+  iconWrap: {
+    width: 40,
+    height: 34,
+    borderRadius: 11,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  iconWrapOn: { borderColor: colors.accent },
+  icon: { width: '100%', height: '100%' },
+  label: { fontFamily: fonts.regular, fontSize: 8.5, color: colors.muted, writingDirection: 'rtl' },
+  labelOn: { color: colors.accent, fontFamily: fonts.semi },
+  center: { alignItems: 'center', gap: 2, width: 62 },
+  centerBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -18,
+    borderWidth: 3,
+    borderColor: colors.surface,
+  },
+  centerBtnOn: { backgroundColor: colors.accent },
+  centerLabel: { fontFamily: fonts.semi, fontSize: 9.5, color: colors.muted, writingDirection: 'rtl' },
+  allSlot: { position: 'absolute', left: 4, bottom: 4, width: 38, alignItems: 'center', gap: 2 },
+  allIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  allPlus: { fontFamily: fonts.bold, fontSize: 16, color: colors.inkSoft, marginTop: -2 },
+});
