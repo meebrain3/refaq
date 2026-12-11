@@ -61,7 +61,7 @@ jobs:
           printf '%s' "$SIGNING_KEY_B64" | base64 -d > "$RUNNER_TEMP/refaq-release.jks"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/refaq-release.jks" >> "$GITHUB_ENV"
 
-      - name: Build signed APK + AAB
+      - name: Build signed APK + AAB (كل المعالجات)
         working-directory: android
         env:
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
@@ -72,17 +72,25 @@ jobs:
         run: |
           set -euo pipefail
           echo "بناء refaq $VERSION_NAME ($VERSION_CODE)"
+          mkdir -p out
           gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/*.apk "out/refaq-${VERSION_NAME}.apk"
+          cp app/build/outputs/bundle/release/*.aab "out/refaq-${VERSION_NAME}.aab"
+          ls -lh out
 
-      - name: Collect outputs
+      - name: Build light APK (arm64 فقط)
         working-directory: android
         env:
+          ABI_FILTER: arm64-v8a
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ inputs.version_code || github.run_number }}
           VERSION_NAME: ${{ inputs.version_name || format('1.0.{0}', github.run_number) }}
         run: |
           set -euo pipefail
-          mkdir -p out
-          cp app/build/outputs/apk/release/*.apk "out/refaq-${VERSION_NAME}.apk"
-          cp app/build/outputs/bundle/release/*.aab "out/refaq-${VERSION_NAME}.aab"
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/*.apk "out/refaq-${VERSION_NAME}-arm64.apk"
           ls -lh out
           sha256sum out/* | tee out/SHA256SUMS.txt
 

@@ -27,6 +27,14 @@ android {
         buildConfigField("String", "MODEL_URL", "\"${System.getenv("BARAEM_MODEL_URL") ?: DEFAULT_MODEL_URL}\"")
         buildConfigField("String", "MODEL_SHA256", "\"${System.getenv("BARAEM_MODEL_SHA256") ?: DEFAULT_MODEL_SHA}\"")
         buildConfigField("String", "MODEL_FILE_NAME", "\"qwen3-1.7b-int4.litertlm\"")
+
+        // بناء نسخة خفيفة: نحط أسماء الـ ABI اللي عايزينها في ABI_FILTER (مثلاً arm64-v8a)
+        val abiFilter = (System.getenv("ABI_FILTER") ?: "").trim()
+        if (abiFilter.isNotEmpty()) {
+            ndk {
+                abiFilters += abiFilter.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            }
+        }
     }
 
     signingConfigs {
