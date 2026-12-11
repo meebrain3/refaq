@@ -130,9 +130,9 @@ jobs:
         run: |
           set -euo pipefail
           APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$APKSIGNER" verify --verbose --print-certs rn/out/refaq-rn-1.0.0.apk
+          "$APKSIGNER" verify --verbose --print-certs rn/out/refaq-rn-1.0.1.apk
           AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
-          "$AAPT" dump badging rn/out/refaq-rn-1.0.0.apk | head -3
+          "$AAPT" dump badging rn/out/refaq-rn-1.0.1.apk | head -3
 
       - name: Job summary
         run: |
