@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { loadIndex } from '../api';
-import { StagesBanner } from '../components/StagesBanner';
+import { LeadCard } from '../components/LeadCard';
 import { StageCard } from '../components/StageCard';
 import { colors, fonts } from '../theme';
 import type { Stage } from '../types';
@@ -38,9 +38,11 @@ export function StagesListScreen({
 
   return (
     <ScrollView contentContainerStyle={styles.content} style={styles.screen}>
+      <LeadCard />
+
       <View style={styles.inner}>
-        <StagesBanner stages={stages} onOpen={onOpenStage} />
       <Text style={styles.title}>المراحل</Text>
+      <Text style={styles.sub}>اختار عمر الطفل عشان تشوف المواقف والفئات المناسبة</Text>
       {offline ? <Text style={styles.offline}>بتشوف نسخة محفوظة على التليفون</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!stages.length && !error ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : null}
