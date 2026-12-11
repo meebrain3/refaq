@@ -531,6 +531,15 @@ p {
   touch-action: manipulation;
 }
 
+.hrow-avatar {
+  display: block;
+  flex: 0 0 auto;
+  height: 100%;
+  width: auto;
+  max-width: 44%;
+  object-fit: contain;
+}
+
 .hrow-photo {
   display: block;
   flex: 0 0 auto;

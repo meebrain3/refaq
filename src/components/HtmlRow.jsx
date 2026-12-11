@@ -15,7 +15,11 @@ export const STAGE_CARD_RATIO = {
 export default function HtmlRow({ row, base }) {
   return (
     <>
-      <img className="hrow-photo" src={`${base}${row.photo}`} alt="" loading="lazy" decoding="async" />
+      {row.avatar ? (
+        <img className="hrow-avatar" src={`${base}${row.avatar}`} alt="" loading="lazy" decoding="async" />
+      ) : (
+        <img className="hrow-photo" src={`${base}${row.photo}`} alt="" loading="lazy" decoding="async" />
+      )}
       <span className={row.name.length > 20 ? 'hrow-name hrow-name--long' : 'hrow-name'}>{row.name}</span>
       <img className="hrow-icon" src={`${base}${row.icon}`} alt="" loading="lazy" decoding="async" />
       <span className="hrow-chev">

@@ -240,9 +240,6 @@ export default function StagePicker() {
     <main className="screen">
       <div className="wrap">
         <div className="hero">
-          <h1 className="brand">
-            براعم<span className="brand-dot">.</span>
-          </h1>
           <LeadCard />
         </div>
 

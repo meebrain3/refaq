@@ -1,7 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { num } from '../format';
-import { Brand } from '../components/Brand';
 import { EntryCard } from '../components/EntryCard';
 import { DoctorIcon, HeartIcon, ListIcon, ChatIcon, VideoIcon } from '../components/Icons';
 import { LeadCard } from '../components/LeadCard';
@@ -25,10 +24,6 @@ export function HomeScreen({
 }) {
   return (
     <ScrollView contentContainerStyle={styles.content} style={styles.screen}>
-      <View style={styles.pad}>
-        <Brand size={38} />
-      </View>
-
       {/* كارت الترحيب: بعرض الشاشة كله زي الويب على الموبايل */}
       <LeadCard />
 
