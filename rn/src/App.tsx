@@ -12,75 +12,78 @@ import { VideosScreen } from './screens/VideosScreen';
 import { colors } from './theme';
 import type { Stage, StageRow } from './types';
 
-type Extra = { name: 'videos' } | { name: 'specialist' } | { name: 'about' };
-
 export default function App() {
   // التطبيق بيفتح على المراحل
   const [tab, setTab] = useState<Tab>('stages');
   const [stage, setStage] = useState<Stage | null>(null);
   const [row, setRow] = useState<StageRow | null>(null);
-  const [extra, setExtra] = useState<Extra | null>(null);
+  const [about, setAbout] = useState(false);
 
   // زرار الرجوع: يرجع للفئات، وبعدين للمراحل، وبعد كده يخرج من التطبيق
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (extra) {
-        setExtra(null);
+      if (about) {
+        setAbout(false);
         return true;
       }
-      if (tab === 'category') {
-        setTab('all');
+      if (row) {
         setRow(null);
         return true;
       }
-      if (tab === 'all' && stage) {
+      if (stage) {
+        setStage(null);
+        return true;
+      }
+      if (tab !== 'stages') {
         setTab('stages');
         return true;
       }
       return false;
     });
-    return () => sub.remove();
-  }, [extra, stage, tab]);
+  }, [about, stage, tab]);
 
   let content: React.ReactNode;
-  if (extra?.name === 'videos') {
-    content = <VideosScreen onBack={() => setExtra(null)} />;
-  } else if (extra?.name === 'specialist') {
-    content = <SpecialistScreen onBack={() => setExtra(null)} />;
-  } else if (extra?.name === 'about') {
-    content = <AboutScreen onBack={() => setExtra(null)} />;
-  } else if (tab === 'category' && row) {
+  if (about) {
+    content = <AboutScreen onBack={() => setAbout(false)} />;
+  } else if (row && tab === 'stages') {
     content = (
       <CategoryScreen
         stageId={stage?.id ?? '0-2'}
         row={row}
-        onBack={() => {
-          setTab('all');
-          setRow(null);
-        }}
+        onBack={() => setRow(null)}
       />
     );
-  } else if (tab === 'all' && stage) {
+  } else if (tab === 'stages' && stage) {
     content = (
       <StageScreen
         stage={stage}
-        onBack={() => setTab('stages')}
-        onOpenCategory={(r) => {
-          setRow(r);
-          setTab('category');
-        }}
+        onBack={() => setStage(null)}
+        onOpenCategory={(r) => setRow(r)}
       />
     );
-  } else {
+  } else if (tab === 'stages') {
     content = (
       <StagesListScreen
-        onOpenStage={(s) => {
+        onOpenStage={(s) => setStage(s)}
+        onOpenVideos={() => setTab('videos')}
+        onOpenSpecialist={() => setTab('specialist')}
+        onOpenAbout={() => setAbout(true)}
+      />
+    );
+  } else if (tab === 'specialist') {
+    content = <SpecialistScreen onBack={() => setTab('stages')} />;
+  } else if (tab === 'videos') {
+    content = <VideosScreen onBack={() => setTab('stages')} />;
+  } else if (tab === 'saved') {
+    content = <FavoritesScreen />;
+  } else {
+    content = (
+      <AssistantHomeScreen
+        onOpenCategory={(s, r) => {
           setStage(s);
-          setTab('all');
+          setRow(r);
+          setTab('stages');
         }}
-        onOpenVideos={() => setExtra({ name: 'videos' })}
-        onOpenSpecialist={() => setExtra({ name: 'specialist' })}
-        onOpenAbout={() => setExtra({ name: 'about' })}
       />
     );
   }
@@ -91,20 +94,14 @@ export default function App() {
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
         <View style={{ flex: 1 }}>{content}</View>
         <BottomBar
-          stageId={stage?.id ?? '0-2'}
           activeTab={tab}
-          activeFile={row?.file}
-          onOpenStages={() => {
-            setTab('stages');
-            setRow(null);
-          }}
-          onOpenCategory={(r) => {
-            setRow(r);
-            setTab('category');
-          }}
-          onOpenAll={() => {
-            if (stage) setTab('all');
-            else setTab('stages');
+          onSelect={(next) => {
+            setAbout(false);
+            if (next === 'stages') {
+              setRow(null);
+              setStage(null);
+            }
+            setTab(next);
           }}
         />
       </SafeAreaView>

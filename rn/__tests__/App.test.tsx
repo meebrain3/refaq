@@ -38,8 +38,8 @@ describe('App', () => {
     const json = JSON.stringify(tree!.toJSON());
     expect(json).toContain('دليل بسيط للأهل');
     expect(json).toContain('المراحل');
-    expect(json).toContain('فيديوهات توعوية');
-    expect(json).toContain('الكل');
+    expect(json).toContain('المفضلة');
+    expect(json).toContain('متخصص');
 
     await ReactTestRenderer.act(async () => {
       tree!.unmount();

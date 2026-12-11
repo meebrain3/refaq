@@ -1,84 +1,68 @@
-import React, { useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { assetUrl, loadRows } from '../api';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '../theme';
-import { ListIcon } from './Icons';
-import type { StageRow } from '../types';
+import { ChatIcon, DoctorIcon, HeartIcon, ListIcon, VideoIcon } from './Icons';
 
-export type Tab = 'stages' | 'category' | 'all';
+export type Tab = 'stages' | 'specialist' | 'videos' | 'saved' | 'assistant';
 
-// شريط تحت: أيقونات أهم الفئات، وأيقونة «المراحل» في النص بالظبط ومرتفعة شوية.
-// الـ17 فئة كتير على شريط واحد، فبنعرض 3 من كل ناحية + «الكل» في الطرف.
+const RIGHT: { key: Tab; label: string; Icon: (p: { color: string }) => React.JSX.Element }[] = [
+  { key: 'specialist', label: 'متخصص', Icon: DoctorIcon },
+  { key: 'videos', label: 'فيديوهات', Icon: VideoIcon },
+];
+
+const LEFT: { key: Tab; label: string; Icon: (p: { color: string }) => React.JSX.Element }[] = [
+  { key: 'saved', label: 'المفضلة', Icon: HeartIcon },
+  { key: 'assistant', label: 'المساعد', Icon: ChatIcon },
+];
+
+// شريط التنقل: المراحل في النص بالظبط، وعلى يمينها المتخصص والفيديوهات، وعلى شمالها المفضلة والمساعد.
+// كل الأيقونات بتتقسم بالـflex على المساحة الحقيقية (minWidth: 0) فمفيش حاجة تخرج بره الشاشة على أي مقاس.
 export function BottomBar({
-  stageId,
   activeTab,
-  activeFile,
-  onOpenStages,
-  onOpenCategory,
-  onOpenAll,
+  onSelect,
 }: {
-  stageId: string;
   activeTab: Tab;
-  activeFile?: string;
-  onOpenStages: () => void;
-  onOpenCategory: (row: StageRow) => void;
-  onOpenAll: () => void;
+  onSelect: (tab: Tab) => void;
 }) {
-  const [rows, setRows] = useState<StageRow[]>([]);
-
-  useEffect(() => {
-    let alive = true;
-    loadRows(stageId)
-      .then(({ data }) => alive && setRows((data[stageId] ?? []).slice(0, 6)))
-      .catch(() => alive && setRows([]));
-    return () => {
-      alive = false;
-    };
-  }, [stageId]);
-
-  const right = rows.slice(0, 3);
-  const left = rows.slice(3, 6);
-
-  const item = (row: StageRow) => {
-    const on = activeTab === 'category' && activeFile === row.file;
+  const item = ({ key, label, Icon }: { key: Tab; label: string; Icon: (p: { color: string }) => React.JSX.Element }) => {
+    const on = activeTab === key;
+    const color = on ? colors.accent : '#A99F90';
     return (
-      <Pressable key={row.file} onPress={() => onOpenCategory(row)} style={styles.slot} accessibilityLabel={row.name}>
-        <View style={[styles.iconWrap, { backgroundColor: row.bg?.[0] ?? colors.surface }, on && styles.iconWrapOn]}>
-          <Image
-            source={{ uri: assetUrl(row.avatar ?? row.photo) }}
-            style={styles.icon}
-            resizeMode="contain"
-          />
-        </View>
-        <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1} ellipsizeMode="tail">
-          {row.name}
+      <Pressable
+        key={key}
+        onPress={() => onSelect(key)}
+        style={styles.slot}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={label}
+      >
+        <Icon color={color} />
+        <Text style={[styles.label, { color }, on && styles.labelOn]} numberOfLines={1} ellipsizeMode="tail">
+          {label}
         </Text>
+        <View style={[styles.dot, on && { backgroundColor: colors.accent }]} />
       </Pressable>
     );
   };
 
   return (
     <View style={styles.bar}>
-      {/* مسافة مساوية لـ«الكل» على الطرف التاني عشان «المراحل» تفضل في النص بالظبط */}
-      <View style={styles.sideSpacer} />
+      {RIGHT.map(item)}
 
-      <View style={styles.group}>{right.map(item)}</View>
-
-      <Pressable onPress={onOpenStages} style={styles.center} accessibilityLabel="المراحل">
-        <View style={[styles.centerBtn, activeTab === 'stages' && styles.centerBtnOn]}>
+      <Pressable
+        onPress={() => onSelect('stages')}
+        style={styles.center}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: activeTab === 'stages' }}
+        accessibilityLabel="المراحل"
+      >
+        <View style={styles.centerBtn}>
           <ListIcon color="#fff" />
         </View>
         <Text style={[styles.centerLabel, activeTab === 'stages' && { color: colors.accent }]}>المراحل</Text>
       </Pressable>
 
-      <View style={styles.group}>{left.map(item)}</View>
-
-      <Pressable onPress={onOpenAll} style={styles.allSlot} accessibilityLabel="كل الفئات">
-        <View style={styles.allIcon}>
-          <Text style={styles.allPlus}>+</Text>
-        </View>
-        <Text style={styles.allLabel}>الكل</Text>
-      </Pressable>
+      {LEFT.map(item)}
     </View>
   );
 }
@@ -90,54 +74,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    paddingTop: 6,
-    paddingBottom: 8,
-    paddingHorizontal: 2,
+    paddingTop: 8,
+    paddingBottom: 10,
+    paddingHorizontal: 4,
     width: '100%',
     overflow: 'hidden',
   },
-  // الأيقونات بتتقسم على المساحة الحقيقية — مفيش عرض ثابت يخرج بره الشاشة
-  group: { flex: 1, minWidth: 0, flexDirection: 'row-reverse', alignItems: 'flex-end' },
-  slot: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
-  iconWrap: {
-    width: 36,
-    height: 30,
-    borderRadius: 10,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  iconWrapOn: { borderColor: colors.accent },
-  icon: { width: '100%', height: '100%' },
-  label: { fontFamily: fonts.regular, fontSize: 8, color: colors.muted, writingDirection: 'rtl', maxWidth: '100%' },
-  labelOn: { color: colors.accent, fontFamily: fonts.semi },
-  center: { width: 56, alignItems: 'center', gap: 2 },
+  slot: { flex: 1, minWidth: 0, alignItems: 'center', gap: 3 },
+  label: { fontFamily: fonts.medium, fontSize: 10, maxWidth: '100%', writingDirection: 'rtl' },
+  labelOn: { fontFamily: fonts.semi },
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent', marginTop: 1 },
+  center: { width: 64, alignItems: 'center', gap: 2 },
   centerBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -18,
+    marginTop: -20,
     borderWidth: 3,
     borderColor: colors.surface,
   },
-  centerBtnOn: { backgroundColor: colors.accent },
-  centerLabel: { fontFamily: fonts.semi, fontSize: 9.5, color: colors.muted, writingDirection: 'rtl' },
-  sideSpacer: { width: 30 },
-  allSlot: { width: 30, alignItems: 'center', gap: 2 },
-  allIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  allPlus: { fontFamily: fonts.bold, fontSize: 14, color: colors.inkSoft, marginTop: -2 },
-  allLabel: { fontFamily: fonts.regular, fontSize: 8, color: colors.muted, writingDirection: 'rtl' },
+  centerLabel: { fontFamily: fonts.semi, fontSize: 10, color: colors.muted, writingDirection: 'rtl' },
 });
