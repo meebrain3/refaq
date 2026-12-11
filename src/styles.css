@@ -1137,3 +1137,11 @@ p {
 
 /* مساحة تحت عشان الشريط ميغطيش آخر المحتوى */
 .screen { padding-bottom: 92px; }
+
+/* عنوان «المراحل» في الصفحة الرئيسية — نفس مقاس التطبيق */
+.section-label--lg {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 18px 0 4px;
+}

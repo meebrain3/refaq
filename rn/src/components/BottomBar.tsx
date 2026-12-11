@@ -50,7 +50,7 @@ export function BottomBar({
             resizeMode="contain"
           />
         </View>
-        <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1}>
+        <Text style={[styles.label, on && styles.labelOn]} numberOfLines={1} ellipsizeMode="tail">
           {row.name}
         </Text>
       </Pressable>
@@ -63,7 +63,7 @@ export function BottomBar({
         <View style={styles.allIcon}>
           <Text style={styles.allPlus}>+</Text>
         </View>
-        <Text style={styles.label}>الكل</Text>
+        <Text style={styles.allLabel}>الكل</Text>
       </Pressable>
 
       <View style={styles.row}>{right.map(item)}</View>
@@ -88,15 +88,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    paddingHorizontal: 6,
+    paddingHorizontal: 4,
     paddingTop: 6,
     paddingBottom: 6,
+    overflow: 'hidden',
+    width: '100%',
   },
   row: { flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 2 },
-  slot: { width: 52, alignItems: 'center', gap: 2 },
+  slot: { width: 44, alignItems: 'center', gap: 2 },
   iconWrap: {
-    width: 40,
-    height: 34,
+    width: 36,
+    height: 30,
     borderRadius: 11,
     overflow: 'hidden',
     alignItems: 'center',
@@ -106,13 +108,13 @@ const styles = StyleSheet.create({
   },
   iconWrapOn: { borderColor: colors.accent },
   icon: { width: '100%', height: '100%' },
-  label: { fontFamily: fonts.regular, fontSize: 8.5, color: colors.muted, writingDirection: 'rtl' },
+  label: { fontFamily: fonts.regular, fontSize: 8, color: colors.muted, writingDirection: 'rtl', maxWidth: 44 },
   labelOn: { color: colors.accent, fontFamily: fonts.semi },
-  center: { alignItems: 'center', gap: 2, width: 62 },
+  center: { alignItems: 'center', gap: 2, width: 58 },
   centerBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
@@ -122,15 +124,16 @@ const styles = StyleSheet.create({
   },
   centerBtnOn: { backgroundColor: colors.accent },
   centerLabel: { fontFamily: fonts.semi, fontSize: 9.5, color: colors.muted, writingDirection: 'rtl' },
-  allSlot: { position: 'absolute', left: 4, bottom: 4, width: 38, alignItems: 'center', gap: 2 },
+  allSlot: { position: 'absolute', left: 2, bottom: 4, width: 34, alignItems: 'center', gap: 2 },
   allIcon: {
-    width: 30,
-    height: 30,
+    width: 26,
+    height: 26,
     borderRadius: 15,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  allPlus: { fontFamily: fonts.bold, fontSize: 16, color: colors.inkSoft, marginTop: -2 },
+  allPlus: { fontFamily: fonts.bold, fontSize: 14, color: colors.inkSoft, marginTop: -2 },
+  allLabel: { fontFamily: fonts.regular, fontSize: 8, color: colors.muted, writingDirection: 'rtl' },
 });

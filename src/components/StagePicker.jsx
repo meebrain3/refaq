@@ -245,7 +245,7 @@ export default function StagePicker() {
 
         <AuthChip />
 
-        <h2 className="section-label">المراحل</h2>
+        <h2 className="section-label section-label--lg">المراحل</h2>
 
         {status === 'loading' && <p className="hint">بيحمّل…</p>}
         {status === 'error' && <p className="hint hint--error">{error}</p>}
