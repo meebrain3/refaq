@@ -53,6 +53,10 @@ android {
         jvmTarget = "17"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     packaging {
         resources.excludes += setOf("META-INF/*.kotlin_module")
     }
