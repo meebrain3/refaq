@@ -1,7 +1,6 @@
 # براعم — نسخة أندرويد
 
-شل Kotlin بسيط حوالين واجهة براعم (React). الواجهة نفسها ما اتلمستش: التطبيق بيخدمها من نسخة
-محلية جوه التطبيق، وبيحدّثها OTA من غير ما حد يعيد تثبيت APK.
+تطبيق Android أصلي بغلاف Kotlin يعرض واجهة براعم المبنية بـ React/Vite داخل WebView محلي. تبقى React مصدر الشاشات والأيقونات والكروت، بينما Kotlin يتولى تكاملات Android وتسجيل الدخول والمساعد وتحديث واجهة الويب OTA.
 
 ## إيه اللي جوه
 
@@ -9,7 +8,7 @@
 | --- | --- |
 | `app/src/main/java/com/meebrain3/refaq/MainActivity.kt` | الـ WebView، شاشة التحميل، اعتراض طلبات الدومين والـ API |
 | `UiStore.kt` | نسخة الواجهة المحلية (seed من `assets/ui` + النسخ اللي بتيجي OTA) |
-| `OtaUpdater.kt` | يقرا `ota-manifest.json` من GitHub Releases، ينزّل `ui.zip`، يتأكد من SHA-256، يفكّه |
+| `OtaUpdater.kt` | يتحقق من manifest والحجم وSHA-256 وحدود ZIP، ثم يجهز النسخة في مجلد مرحلي قبل التفعيل |
 | `ApiCache.kt` | كاش طلبات الـ API: نت الأول، وآخر نسخة محفوظة لو النت قطع |
 | `NativeSignIn.kt` | تسجيل الدخول بجوجل عن طريق Credential Manager (مش جوه WebView) |
 | `app/src/main/assets/ui/` | سنابشوت الواجهة المبنية (تفتح offline من أول تشغيل) |
@@ -19,7 +18,7 @@
 1. التطبيق بيفتح `https://refaq.pages.dev/` لكن الطلبات بتتخدم من ملفات محلية
    (`WebViewAssetLoader` على نفس الدومين)، فالجلسة والـ origin زي الموقع بالظبط، والواجهة بتفتح offline.
 2. في الخلفية بيبص على `https://github.com/meebrain3/refaq/releases/download/ota/ota-manifest.json`.
-   لو النسخة مختلفة: بينزّل `ui.zip`، بيتأكد من الهاش، بيفكّه في مجلد جديد، وبيخليه الحالي — يشتغل من الفتحة الجاية.
+   لو النسخة مختلفة: يتحقق من الحزمة ويفكها بأمان إلى مجلد مرحلي ثم يبدّل الإصدار الحالي بعد نجاح التحقق؛ تعمل النسخة الجديدة عند الفتح التالي. عند تعذر تحميل الصفحة الجديدة يحاول الرجوع للإصدار السابق.
 3. طلبات `GET` على `refaq-api.meebrain3.workers.dev` بتتخزن، فلو النت قطع التطبيق بيفضل شغال بآخر بيانات.
 4. زرار «تسجيل الدخول بجوجل» في الواجهة بيوقّف التنقّل ويشغّل تسجيل الدخول الأصلي:
    Google ID token → `POST /api/auth/google` → جلسة → بتتحط في `localStorage` بتاع الواجهة.
@@ -62,9 +61,7 @@ gradle :app:assembleRelease :app:bundleRelease
 
 ## تحديث الواجهة (OTA)
 
-`.github/workflows/ota.yml` بيبني الواجهة على كل تعديل في `src/` أو `public/` أو `index.html`،
-وبينشر `ui.zip` + `ota-manifest.json` في Release اسمه `ota`. التطبيق بيقرا الـ manifest
-وبينزّل النسخة الجديدة لوحدها.
+`.github/workflows/ota.yml` يبني React/Vite مع `BASE=/` المناسب لمسارات WebView المحلية، ثم ينشر `ui.zip` و`ota-manifest.json` في Release اسمه `ota`. يتحقق التطبيق من SHA-256 والحجم وحدود الاستخراج ويستخدم مسار staging قبل تغيير النسخة الحالية. التحديث يخص HTML/CSS/JS والأصول فقط؛ لا يحدّث Kotlin أو كودًا أصليًا. يبقى كود Android بحاجة إلى APK/AAB جديد عبر Google Play. SHA-256 يكشف تلف الملف لكنه ليس توقيعًا مستقلًا للـ manifest؛ للمستوى الإنتاجي الحساس أضيفوا توقيع Ed25519 للـ manifest.
 
 ## تحديث السنابشوت المدمج
 

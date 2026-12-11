@@ -14,6 +14,11 @@ import AssistantPicker from './components/AssistantPicker.jsx'
 import SignIn from './components/SignIn.jsx'
 import { useSession } from './lib/api'
 
+function RouteTransition({ children }) {
+  const { pathname } = useLocation()
+  return <div key={pathname} className="route-transition">{children}</div>
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -39,7 +44,7 @@ function Gate({ children }) {
   if (status === 'signed-in') {
     return (
       <>
-        {children}
+        <RouteTransition>{children}</RouteTransition>
         <BottomNav />
       </>
     )

@@ -116,6 +116,7 @@ jobs:
           retention-days: 90
 
       - name: Publish to release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

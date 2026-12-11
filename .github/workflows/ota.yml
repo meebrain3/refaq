@@ -35,8 +35,10 @@ jobs:
 
       - run: npm ci
 
-      - name: Build UI (base /)
+      - name: Build UI (base / for Android WebView)
         run: npm run build
+        env:
+          BASE: "/"
 
       - name: Build OTA manifest + zip
         run: python3 .github/scripts/ota-manifest.py
