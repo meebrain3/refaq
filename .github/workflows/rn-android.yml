@@ -109,7 +109,7 @@ jobs:
             --ks-pass "pass:${KEY_STORE_PASSWORD}" \
             --key-pass "pass:${KEY_PASSWORD:-$KEY_STORE_PASSWORD}" \
             --ks-key-alias "${KEY_ALIAS:-refaq}" \
-            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --min-sdk-version 24 \
             --out out/refaq-rn-1.0.1.apk out/aligned.apk
 
           cp android/app/build/outputs/apk/debug/app-debug.apk out/refaq-rn-debug.apk
@@ -117,8 +117,9 @@ jobs:
 
           # 3) تحقق: التوقيع + الـABIs
           "$APKSIGNER" verify --verbose --print-certs out/refaq-rn-1.0.1.apk | tee /tmp/sig.txt
-          grep -q "Verified using v1 scheme (JAR signing): true" /tmp/sig.txt
+          # v1 (JAR) مش شرط على minSdk 24 — أندرويد 7+ بيستخدم v2/v3. المهم إن v2 وv3 شغالين.
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/sig.txt
+          grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" /tmp/sig.txt
           "$AAPT2" dump badging out/refaq-rn-1.0.1.apk | grep -E "^(package|sdkVersion|targetSdkVersion|native-code)" | tee /tmp/badging.txt
           grep -q "arm64-v8a" /tmp/badging.txt
           grep -q "armeabi-v7a" /tmp/badging.txt
