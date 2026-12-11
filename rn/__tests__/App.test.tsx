@@ -36,7 +36,8 @@ describe('App', () => {
       tree = ReactTestRenderer.create(<App />);
     });
     const json = JSON.stringify(tree!.toJSON());
-    expect(json).toContain('دليل بسيط للأهل');
+    expect(json).toContain('lead-card');
+    expect(json).toContain('من الولادة إلى سنتين');
     expect(json).toContain('المراحل');
     expect(json).toContain('المفضلة');
     expect(json).toContain('متخصص');
