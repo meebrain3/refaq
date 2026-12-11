@@ -3,6 +3,7 @@ import { useJson } from '../lib/data'
 import { useCard } from '../lib/cards'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
+import FoodWeight from './FoodWeight.jsx'
 
 const LINES = ['100%', '96%', '68%']
 
@@ -17,6 +18,12 @@ export default function CardView() {
   const live = useCard(stageId, name)
   // البطاقة من D1 (اللي لوحة الإدارة بتعدّله)، والملف المحلي fallback لو الـ API مش رادّ
   const card = live.card || category?.card || null
+
+  // تجربة المساعد الذكي: صفحة فئة «الأكل والوزن» في مرحلة 0-2 لها واجهة خاصة
+  // (محتوى الفئة + المساعد). باقي الفئات والمراحل زي ما هي.
+  if (stageId === '0-2' && name === 'الأكل والوزن') {
+    return <FoodWeight stageId={stageId} stageTitle={data?.title} />
+  }
 
   return (
     <main className="screen">
