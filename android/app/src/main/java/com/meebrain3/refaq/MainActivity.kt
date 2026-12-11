@@ -187,16 +187,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        assistantBridge?.shutdown()
+        assistantBridge = null
         if (::webView.isInitialized) {
             webView.loadUrl("about:blank")
             webView.destroy()
         }
-        super.onDestroy()
-    }
-
-    override fun onDestroy() {
-        assistantBridge?.shutdown()
-        assistantBridge = null
         super.onDestroy()
     }
 }

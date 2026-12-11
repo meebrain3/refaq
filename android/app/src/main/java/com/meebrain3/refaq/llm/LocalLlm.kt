@@ -47,7 +47,7 @@ class LocalLlm(private val context: Context) {
             val conversation: Conversation = eng.createConversation(
                 ConversationConfig(
                     systemInstruction = Contents.of(system),
-                    samplerConfig = SamplerConfig(topK = 20, topP = 0.95f, temperature = 0.35f),
+                    samplerConfig = SamplerConfig(topK = 20, topP = 0.95, temperature = 0.35),
                 )
             )
             try {
