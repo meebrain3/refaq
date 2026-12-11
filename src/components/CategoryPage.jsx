@@ -1,0 +1,667 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CheckIcon, CrossIcon } from './Icons.jsx'
+import TopBar from './TopBar.jsx'
+import { askAssistant } from '../lib/assistant'
+import { loadCategoryContent } from '../lib/categoryContent'
+import './FoodWeight.css'
+import './CategoryPage.css'
+
+// نفس شكل صفحة «الأكل والوزن» على باقي فئات المرحلة: تبويبات + محتوى الفئة + مساعد.
+// المحتوى نفسه بييجي من /data/assistant/<stage>/<slug>.json، والمساعد بيرد من نفس المحتوى.
+
+const TABS = [
+  ['home', 'الرئيسية'],
+  ['lessons', 'الدروس'],
+  ['scenarios', 'المحاكاة'],
+  ['tracker', 'النمو'],
+  ['assistant', 'المساعد']
+]
+
+const LEVELS = [
+  { id: 1, label: 'أحسن' },
+  { id: 2, label: 'زي ما هو' },
+  { id: 3, label: 'أصعب' }
+]
+
+function readLocal(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? JSON.parse(raw) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function writeLocal(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    /* التخزين مقفول في المتصفح */
+  }
+}
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(mq.matches)
+    const onChange = () => setReduced(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return reduced
+}
+
+function TypedText({ text, animate }) {
+  const reduced = usePrefersReducedMotion()
+  const [shown, setShown] = useState(animate && !reduced ? 0 : text.length)
+
+  useEffect(() => {
+    if (!animate || reduced) {
+      setShown(text.length)
+      return
+    }
+    setShown(0)
+    let i = 0
+    const id = setInterval(() => {
+      i += 3
+      if (i >= text.length) {
+        setShown(text.length)
+        clearInterval(id)
+      } else {
+        setShown(i)
+      }
+    }, 16)
+    return () => clearInterval(id)
+  }, [text, animate, reduced])
+
+  return (
+    <span>
+      {text.slice(0, shown)}
+      {shown < text.length && <span className="fw-caret" aria-hidden="true" />}
+    </span>
+  )
+}
+
+function AgeChips({ ages, value, onChange }) {
+  return (
+    <div className="fw-ages" role="tablist" aria-label="سن الطفل">
+      {ages.map((age) => (
+        <button
+          key={age.id}
+          type="button"
+          role="tab"
+          aria-selected={value === age.id}
+          className={`fw-age${value === age.id ? ' is-active' : ''}`}
+          onClick={() => onChange(age.id)}
+        >
+          {age.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function LessonBody({ lesson, age, done, onDone }) {
+  const keys = Object.keys(lesson.content || {})
+  const band = lesson.content[age] || lesson.content[keys[0]]
+  if (!band) return null
+  return (
+    <section className="fw-panel">
+      <div className="fw-lesson-head">
+        <span className="fw-lesson-icon" aria-hidden="true">{lesson.icon}</span>
+        <div>
+          <h2 className="fw-lesson-title">{lesson.title}</h2>
+          <p className="fw-lesson-intro">{lesson.intro}</p>
+        </div>
+      </div>
+
+      <h3 className="fw-label">الخلفية بسرعة</h3>
+      <p className="fw-text">{band.science}</p>
+
+      <h3 className="fw-label">شكله في السن ده</h3>
+      <p className="fw-text">{band.behavior}</p>
+
+      <h3 className="fw-label">خطوات عملية</h3>
+      <ol className="fw-steps">
+        {(band.actions || []).map((action) => (
+          <li key={action} className="fw-step">
+            <span className="fw-tick"><CheckIcon /></span>
+            <span>{action}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="fw-say">
+        <span className="fw-say-label">جملة تقولها</span>
+        <p>{band.words}</p>
+      </div>
+
+      <h3 className="fw-label fw-label--warn">ما تعملهوش</h3>
+      <ul className="fw-avoid">
+        {(band.avoid || []).map((item) => (
+          <li key={item} className="fw-avoid-item">
+            <span className="fw-cross"><CrossIcon /></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+
+      <button
+        type="button"
+        className={`fw-done${done ? ' is-done' : ''}`}
+        onClick={onDone}
+        disabled={done}
+      >
+        {done ? 'خلصتي الدرس ده' : 'خلصت الدرس'}
+      </button>
+    </section>
+  )
+}
+
+function AssistantChat({ stage, category, age, ageLabel, suggestions }) {
+  const [messages, setMessages] = useState([])
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const listRef = useRef(null)
+
+  useEffect(() => {
+    const node = listRef.current
+    if (node) node.scrollTop = node.scrollHeight
+  }, [messages, busy])
+
+  async function send(question) {
+    const text = String(question || '').trim()
+    if (!text || busy) return
+    setError(null)
+    setBusy(true)
+    setMessages((old) => [...old, { id: `q-${Date.now()}`, role: 'user', text }])
+    setInput('')
+    try {
+      const reply = await askAssistant({ stage, category, age, question: text })
+      setMessages((old) => [
+        ...old,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          kind: reply.kind,
+          text: reply.answer || 'مفيش رد واضح، جربي تسألي بطريقة تانية.',
+          animate: true
+        }
+      ])
+    } catch (err) {
+      setError(err.message || 'الرد ما وصلش، جربي تاني.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="fw-panel fw-chat">
+      <div className="fw-chat-head">
+        <div>
+          <h2 className="fw-lesson-title">اسألي المساعد</h2>
+          <p className="fw-lesson-intro">
+            بيرد من محتوى «{category}» لمرحلة {ageLabel}. مش بديل عن دكتور الأطفال.
+          </p>
+        </div>
+        <span className="fw-ai-badge">تجربة</span>
+      </div>
+
+      <div className="fw-chat-list" ref={listRef}>
+        {messages.length === 0 && (
+          <div className="fw-chat-empty">
+            <p>اكتبي الموقف اللي بتمر بيه، وهنرجعلك بخطة عملية قصيرة.</p>
+            <div className="fw-suggest">
+              {(suggestions || []).map((s) => (
+                <button key={s} type="button" className="fw-chip" onClick={() => send(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={`fw-bubble fw-bubble--${message.role}${message.kind === 'doctor' ? ' is-doctor' : ''}`}
+          >
+            {message.kind === 'doctor' && <span className="fw-bubble-tag">محتاج دكتور</span>}
+            <p>
+              <TypedText text={message.text} animate={Boolean(message.animate)} />
+            </p>
+          </div>
+        ))}
+
+        {busy && (
+          <div className="fw-bubble fw-bubble--assistant fw-bubble--typing">
+            <span className="fw-dot" />
+            <span className="fw-dot" />
+            <span className="fw-dot" />
+          </div>
+        )}
+
+        {error && <p className="fw-chat-error">{error}</p>}
+      </div>
+
+      <form
+        className="fw-chat-form"
+        onSubmit={(event) => {
+          event.preventDefault()
+          send(input)
+        }}
+      >
+        <input
+          className="fw-chat-input"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder="اكتبي سؤالك هنا"
+          maxLength={600}
+          aria-label="سؤالك للمساعد"
+        />
+        <button type="submit" className="fw-send" disabled={busy || !input.trim()}>
+          ابعت
+        </button>
+      </form>
+
+      <p className="fw-chat-note">
+        المساعد مش بيدي تشخيص ولا دوا. لو السؤال طبي بيحوّلك لدكتور أطفال.
+      </p>
+    </section>
+  )
+}
+
+function Tracker({ entries, onAdd, onDelete }) {
+  const [form, setForm] = useState({ date: new Date().toISOString().slice(0, 10), level: 2, note: '' })
+  const [note, setNote] = useState(null)
+
+  const days = useMemo(() => {
+    const out = []
+    const today = new Date()
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = new Date(today)
+      d.setDate(today.getDate() - i)
+      const key = d.toISOString().slice(0, 10)
+      const dayEntries = entries.filter((entry) => entry.date === key)
+      out.push({
+        key,
+        count: dayEntries.length,
+        level: dayEntries.length ? dayEntries[dayEntries.length - 1].level : null
+      })
+    }
+    return out
+  }, [entries])
+
+  const max = Math.max(1, ...days.map((day) => day.count))
+
+  function submit(event) {
+    event.preventDefault()
+    if (!form.date) {
+      setNote('اختاري التاريخ الأول.')
+      return
+    }
+    if (form.note.length > 400) {
+      setNote('الملاحظة طويلة، اختصريها شوية.')
+      return
+    }
+    setNote(null)
+    onAdd({ id: Date.now(), date: form.date, level: Number(form.level), note: form.note.trim() })
+    setForm({ date: new Date().toISOString().slice(0, 10), level: 2, note: '' })
+  }
+
+  const sorted = [...entries].sort((a, b) => String(b.date).localeCompare(String(a.date)))
+
+  return (
+    <>
+      <section className="fw-panel">
+        <h2 className="fw-label">سجلي ملاحظة</h2>
+        <p className="fw-text cp-note">
+          الملاحظة اليومية بتوريك المسار مع الوقت. الملاحظة الواحدة مش تشخيص، والمهم التغيير على أسبوعين.
+        </p>
+        <form className="fw-form" onSubmit={submit}>
+          <label className="fw-field">
+            <span>التاريخ</span>
+            <input
+              type="date"
+              value={form.date}
+              onChange={(event) => setForm({ ...form, date: event.target.value })}
+            />
+          </label>
+          <div className="fw-field">
+            <span>اليوم كان إيه؟</span>
+            <div className="cp-levels">
+              {LEVELS.map((level) => (
+                <button
+                  key={level.id}
+                  type="button"
+                  className={`cp-level${Number(form.level) === level.id ? ' is-active' : ''}`}
+                  onClick={() => setForm({ ...form, level: level.id })}
+                >
+                  {level.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="fw-field">
+            <span>ملاحظة قصيرة (اختياري)</span>
+            <input
+              type="text"
+              value={form.note}
+              maxLength={400}
+              placeholder="مثال: نام من ٨ لـ ١١ وبعدها صحى مرتين"
+              onChange={(event) => setForm({ ...form, note: event.target.value })}
+            />
+          </label>
+          <button type="submit" className="fw-hero-btn">احفظي الملاحظة</button>
+        </form>
+        {note && <p className="fw-hint fw-hint--error">{note}</p>}
+      </section>
+
+      <section className="fw-panel">
+        <h2 className="fw-label">آخر ٧ أيام</h2>
+        <div className="fw-chart" role="img" aria-label="عدد الملاحظات في آخر سبعة أيام">
+          {days.map((day) => (
+            <span
+              key={day.key}
+              className={`fw-bar${day.level === 3 ? ' is-hard' : day.level === 1 ? ' is-good' : ''}`}
+              style={{ height: `${Math.max(8, (day.count / max) * 100)}%` }}
+            >
+              {day.count > 0 && <span className="fw-bar-value">{day.count}</span>}
+            </span>
+          ))}
+        </div>
+        <p className="fw-chart-note">
+          العمود بيمثل اليوم، والرقم عدد الملاحظات. لو الأصعب زاد أسبوعين ورا بعض، اعرضي السجل على دكتور الطفل.
+        </p>
+      </section>
+
+      <section className="fw-panel">
+        <h2 className="fw-label">الملاحظات المحفوظة</h2>
+        {sorted.length === 0 ? (
+          <p className="fw-text">لسه مفيش ملاحظات. أول ملاحظة هي بداية المتابعة.</p>
+        ) : (
+          <ul className="fw-growth-list">
+            {sorted.map((entry) => (
+              <li key={entry.id} className="fw-growth-row">
+                <span className="fw-growth-date">{entry.date}</span>
+                <span className="fw-growth-values">
+                  {(LEVELS.find((l) => l.id === entry.level) || LEVELS[1]).label}
+                  {entry.note ? ` · ${entry.note}` : ''}
+                </span>
+                <button
+                  type="button"
+                  className="fw-growth-del"
+                  onClick={() => onDelete(entry.id)}
+                  aria-label="حذف الملاحظة"
+                >
+                  حذف
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  )
+}
+
+export default function CategoryPage({ stageId, slug, category, stageTitle }) {
+  const [status, setStatus] = useState('loading')
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(null)
+  const [tab, setTab] = useState('home')
+  const [age, setAge] = useState(() => readLocal(`baraem-cat-${slug}-age`, '0-6'))
+  const [lessonId, setLessonId] = useState(null)
+  const [completed, setCompleted] = useState(() => readLocal(`baraem-cat-${slug}-done`, []))
+  const [log, setLog] = useState(() => readLocal(`baraem-cat-${slug}-log`, []))
+  const [scenarioIndex, setScenarioIndex] = useState(0)
+  const [scenarioAnswer, setScenarioAnswer] = useState(null)
+
+  useEffect(() => {
+    let alive = true
+    loadCategoryContent(stageId, slug)
+      .then((content) => {
+        if (!alive) return
+        setData(content)
+        if (content.ages && content.ages[0]) setAge((old) => (content.ages.some((a) => a.id === old) ? old : content.ages[0].id))
+        setStatus('ready')
+      })
+      .catch((err) => {
+        if (!alive) return
+        setError(err.message || 'المحتوى ما وصلش')
+        setStatus('error')
+      })
+    return () => {
+      alive = false
+    }
+  }, [stageId, slug])
+
+  useEffect(() => writeLocal(`baraem-cat-${slug}-age`, age), [slug, age])
+  useEffect(() => writeLocal(`baraem-cat-${slug}-done`, completed), [slug, completed])
+  useEffect(() => writeLocal(`baraem-cat-${slug}-log`, log), [slug, log])
+
+  const ages = data?.ages || []
+  const lessons = data?.lessons || []
+  const scenarios = data?.scenarios || []
+  const ageLabel = (ages.find((a) => a.id === age) || {}).label || ''
+  const ageTitle = (ages.find((a) => a.id === age) || {}).title || ''
+  const currentLesson = lessons.find((lesson) => lesson.id === lessonId) || null
+  const progress = lessons.length ? Math.round((completed.length / lessons.length) * 100) : 0
+  const scenario = scenarios[scenarioIndex] || null
+
+  return (
+    <main className="screen">
+      <TopBar back={`/stage/${stageId}`} title={stageTitle || 'من الولادة إلى سنتين'} />
+
+      <div className="wrap fw-wrap">
+        <div className="fw-head">
+          <p className="fw-kicker">{stageTitle || 'من الولادة إلى سنتين'}</p>
+          <h1 className="fw-title">{category}</h1>
+          <p className="fw-sub">محتوى الفئة مع مساعد ذكي بيرد من نفس المحتوى. اختاري سن الطفل الأول.</p>
+        </div>
+
+        {status === 'loading' && <p className="fw-hint">بيحمّل المحتوى…</p>}
+        {status === 'error' && <p className="fw-hint fw-hint--error">{error}</p>}
+
+        {status === 'ready' && (
+          <>
+            <AgeChips ages={ages} value={age} onChange={setAge} />
+
+            <nav className="fw-tabs" aria-label="أقسام الفئة">
+              {TABS.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`fw-tab${tab === key ? ' is-active' : ''}`}
+                  onClick={() => {
+                    setTab(key)
+                    if (key !== 'lessons') setLessonId(null)
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+
+            {tab === 'home' && (
+              <>
+                <section className="fw-panel fw-hero">
+                  <p className="fw-hero-kicker">{ageLabel}</p>
+                  <h2 className="fw-hero-title">{ageTitle}</h2>
+                  <p className="fw-hero-text">
+                    اسألي المساعد عن أي موقف في «{category}»، وهيرجعلك بخطة عملية من محتوى المرحلة دي.
+                  </p>
+                  <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')}>
+                    اسألي المساعد
+                  </button>
+                </section>
+
+                <section className="fw-panel">
+                  <div className="fw-progress-head">
+                    <h2 className="fw-label">تقدمك في الدروس</h2>
+                    <span className="fw-progress-num">{completed.length} من {lessons.length}</span>
+                  </div>
+                  <div className="fw-progress">
+                    <span style={{ width: `${progress}%` }} />
+                  </div>
+                  <button type="button" className="fw-link" onClick={() => setTab('lessons')}>
+                    افتحي الدروس
+                  </button>
+                </section>
+
+                {Array.isArray(data.quickTips) && data.quickTips.length > 0 && (
+                  <section className="fw-panel">
+                    <h2 className="fw-label">أفكار سريعة</h2>
+                    <ul className="cp-tips">
+                      {data.quickTips.map((tip) => (
+                        <li key={tip} className="cp-tip">
+                          <span className="fw-tick"><CheckIcon /></span>
+                          <span>{tip}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {Array.isArray(data.doctorWhen) && data.doctorWhen.length > 0 && (
+                  <section className="fw-panel cp-doctor">
+                    <h2 className="fw-label fw-label--warn">امتى تشوف دكتور</h2>
+                    <ul className="fw-avoid">
+                      {data.doctorWhen.map((item) => (
+                        <li key={item} className="fw-avoid-item">
+                          <span className="fw-cross"><CrossIcon /></span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="cp-doctor-note">
+                      الكلام ده معلومات عامة مش تشخيص. لو حاجة مقلقاكي، دكتور الأطفال هو اللي يقرر.
+                    </p>
+                  </section>
+                )}
+              </>
+            )}
+
+            {tab === 'lessons' && !currentLesson && (
+              <section className="fw-panel">
+                <h2 className="fw-label">الدروس</h2>
+                <ul className="fw-lesson-list">
+                  {lessons.map((lesson) => (
+                    <li key={lesson.id}>
+                      <button type="button" className="fw-lesson-row" onClick={() => setLessonId(lesson.id)}>
+                        <span className="fw-lesson-icon" aria-hidden="true">{lesson.icon}</span>
+                        <span className="fw-lesson-row-text">
+                          <span className="fw-lesson-row-title">{lesson.title}</span>
+                          <span className="fw-lesson-row-intro">{lesson.intro}</span>
+                        </span>
+                        {completed.includes(lesson.id) && <span className="fw-badge">تم</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {tab === 'lessons' && currentLesson && (
+              <>
+                <button type="button" className="fw-link fw-link--back" onClick={() => setLessonId(null)}>
+                  كل الدروس
+                </button>
+                <LessonBody
+                  lesson={currentLesson}
+                  age={age}
+                  done={completed.includes(currentLesson.id)}
+                  onDone={() => setCompleted((old) => (old.includes(currentLesson.id) ? old : [...old, currentLesson.id]))}
+                />
+              </>
+            )}
+
+            {tab === 'scenarios' && scenario && (
+              <section className="fw-panel">
+                <div className="fw-progress-head">
+                  <h2 className="fw-label">موقف {scenarioIndex + 1} من {scenarios.length}</h2>
+                  <span className="fw-progress-num">{scenario.title}</span>
+                </div>
+                <p className="fw-text">{scenario.text}</p>
+                <ul className="fw-options">
+                  {scenario.options.map((option, index) => {
+                    const chosen = scenarioAnswer === index
+                    const correct = scenario.correct === index
+                    const revealed = scenarioAnswer !== null
+                    const cls = revealed ? (correct ? ' is-correct' : chosen ? ' is-wrong' : '') : ''
+                    return (
+                      <li key={option}>
+                        <button
+                          type="button"
+                          className={`fw-option${cls}`}
+                          onClick={() => scenarioAnswer === null && setScenarioAnswer(index)}
+                          disabled={revealed}
+                        >
+                          {option}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {scenarioAnswer !== null && (
+                  <div className="fw-explain">
+                    <p>{scenario.explain}</p>
+                    <button
+                      type="button"
+                      className="fw-hero-btn"
+                      onClick={() => {
+                        setScenarioAnswer(null)
+                        setScenarioIndex((index) => (index + 1) % scenarios.length)
+                      }}
+                    >
+                      الموقف اللي بعده
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {tab === 'tracker' && (
+              <Tracker
+                entries={log}
+                onAdd={(entry) => setLog((old) => [...old, entry])}
+                onDelete={(id) => setLog((old) => old.filter((entry) => entry.id !== id))}
+              />
+            )}
+
+            {tab === 'assistant' && (
+              <AssistantChat
+                stage={stageId}
+                category={category}
+                age={age}
+                ageLabel={ageLabel}
+                suggestions={data.suggestions}
+              />
+            )}
+
+            {Array.isArray(data.sources) && data.sources.length > 0 && (
+              <section className="fw-panel cp-sources">
+                <h2 className="fw-label">المصادر</h2>
+                <ul className="cp-source-list">
+                  {data.sources.map((source) => (
+                    <li key={source.url}>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        {source.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="cp-source-note">
+                  المحتوى مكتوب من معلومات المصادر دي، و«للمعلومات العامة وليس بديلاً عن الطبيب».
+                </p>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  )
+}

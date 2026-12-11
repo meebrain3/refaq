@@ -4,6 +4,8 @@ import { useCard } from '../lib/cards'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
 import FoodWeight from './FoodWeight.jsx'
+import CategoryPage from './CategoryPage.jsx'
+import { slugFor } from '../lib/categoryContent.js'
 
 const LINES = ['100%', '96%', '68%']
 
@@ -23,6 +25,20 @@ export default function CardView() {
   // (محتوى الفئة + المساعد). باقي الفئات والمراحل زي ما هي.
   if (stageId === '0-2' && name === 'الأكل والوزن') {
     return <FoodWeight stageId={stageId} stageTitle={data?.title} />
+  }
+
+  // باقي فئات المرحلة 0-2: نفس شكل صفحة الأكل والوزن (تبويبات + دروس + محاكاة + متابعة + مساعد)،
+  // وكل فئة بمحتواها من /data/assistant/0-2/<slug>.json. الفئات اللي ملهاش ملف بتفضل على البطاقة القديمة.
+  const slug = slugFor(stageId, name)
+  if (slug) {
+    return (
+      <CategoryPage
+        stageId={stageId}
+        slug={slug}
+        category={name}
+        stageTitle={data?.title}
+      />
+    )
   }
 
   return (
