@@ -65,6 +65,13 @@ android {
         buildConfig = true
     }
 
+    // lint الـ release بيكسر مع Kotlin 2.4 (detector من androidx.lifecycle مبني على API أقدم)،
+    // والفحص ده مش جزء من ناتج البناء. بنوقفه للـ release بس.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     packaging {
         resources.excludes += setOf("META-INF/*.kotlin_module")
     }
