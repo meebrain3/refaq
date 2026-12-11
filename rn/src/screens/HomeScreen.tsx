@@ -1,80 +1,99 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { loadIndex } from '../api';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { num } from '../format';
 import { Brand } from '../components/Brand';
+import { EntryCard } from '../components/EntryCard';
+import { DoctorIcon, HeartIcon, ListIcon, ChatIcon, VideoIcon } from '../components/Icons';
 import { LeadCard } from '../components/LeadCard';
-import { StageCard } from '../components/StageCard';
 import { colors, fonts } from '../theme';
-import type { Stage } from '../types';
 
-export function HomeScreen({ onOpenStage }: { onOpenStage: (stage: Stage) => void }) {
-  const [stages, setStages] = useState<Stage[]>([]);
-  const [offline, setOffline] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    loadIndex()
-      .then(({ data, offline: cached }) => {
-        if (!alive) return;
-        setStages(data.stages ?? []);
-        setOffline(cached);
-      })
-      .catch((e: Error) => alive && setError(e.message));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
+// الرئيسية = مدخل التطبيق: كارت الترحيب فوق، وبعده مداخل كل الأقسام
+export function HomeScreen({
+  onOpenStages,
+  onOpenAssistant,
+  onOpenSaved,
+  onOpenVideos,
+  onOpenSpecialist,
+  onOpenAbout,
+}: {
+  onOpenStages: () => void;
+  onOpenAssistant: () => void;
+  onOpenSaved: () => void;
+  onOpenVideos: () => void;
+  onOpenSpecialist: () => void;
+  onOpenAbout: () => void;
+}) {
   return (
     <ScrollView contentContainerStyle={styles.content} style={styles.screen}>
-      <Brand size={38} />
-
-      {/* كارت الترحيب: بياخد عرض الشاشة كله زي الويب على الموبايل */}
-      <View style={styles.heroWrap}>
-        <LeadCard />
+      <View style={styles.pad}>
+        <Brand size={38} />
       </View>
 
-      {offline ? <Text style={styles.offline}>بتشوف نسخة محفوظة على التليفون</Text> : null}
+      {/* كارت الترحيب: بعرض الشاشة كله زي الويب على الموبايل */}
+      <LeadCard />
 
-      <Text style={styles.section}>المراحل</Text>
+      <View style={styles.pad}>
+        <Text style={styles.section}>ابدأ من هنا</Text>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      {!stages.length && !error ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : null}
-
-      {stages.map((stage, i) => (
-        <StageCard key={stage.id} stage={stage} index={i} onPress={() => onOpenStage(stage)} />
-      ))}
+      <EntryCard
+        title="المراحل"
+        sub={`من الولادة لـ ${num(18)} سنة — اختار عمر طفلك`}
+        tone={colors.accentSoft}
+        icon={<ListIcon color={colors.accent} />}
+        onPress={onOpenStages}
+      />
+      <EntryCard
+        title="المساعد"
+        sub="اسأل عن أي موقف وخد خطة عملية"
+        tone="#EFE7F4"
+        icon={<ChatIcon color="#7A5C86" />}
+        onPress={onOpenAssistant}
+      />
+      <EntryCard
+        title="التواصل مع متخصص"
+        sub="دكتور أطفال — اتصال أو واتساب"
+        tone="#E7F1EC"
+        icon={<DoctorIcon color={colors.accent} />}
+        onPress={onOpenSpecialist}
+      />
+      <EntryCard
+        title="فيديوهات توعوية"
+        sub="فيديوهات قصيرة للأهل"
+        tone={colors.warmSoft}
+        icon={<VideoIcon color={colors.warm} />}
+        onPress={onOpenVideos}
+      />
+      <EntryCard
+        title="المفضلة"
+        sub="المواقف اللي حفظتها للرجوع السريع"
+        tone="#FBE7EA"
+        icon={<HeartIcon color="#B4596B" />}
+        onPress={onOpenSaved}
+      />
+      <EntryCard
+        title="عن التطبيق"
+        sub="براعم — دليل الأهل حسب عمر الطفل"
+        tone="#EDEAE3"
+        icon={<Text style={styles.info}>i</Text>}
+        onPress={onOpenAbout}
+      />
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  heroWrap: { marginHorizontal: -18 },
-  content: { padding: 18, paddingBottom: 40 },
+  content: { paddingBottom: 30 },
+  pad: { paddingHorizontal: 18 },
   section: {
     fontFamily: fonts.semi,
     fontSize: 14,
     color: colors.muted,
     textAlign: 'right',
     writingDirection: 'rtl',
-    marginTop: 26,
-    marginBottom: 12,
+    marginTop: 18,
+    marginBottom: 10,
   },
-  offline: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    color: colors.warm,
-    backgroundColor: colors.warmSoft,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    marginTop: 16,
-    alignSelf: 'flex-end',
-    textAlign: 'right',
-    writingDirection: 'rtl',
-  },
-  error: { fontFamily: fonts.regular, fontSize: 13, color: colors.danger, textAlign: 'right', writingDirection: 'rtl' },
-  loader: { marginTop: 24 },
+  info: { fontFamily: fonts.bold, fontSize: 17, color: colors.inkSoft },
 });

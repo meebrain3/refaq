@@ -1,5 +1,5 @@
 import { cachedFetch } from './cache';
-import type { AssistantReply, CategoryContent, IndexData, RowsData, Stage } from './types';
+import type { AssistantReply, CategoryContent, IndexData, RowsData, Specialist, Stage, VideoItem } from './types';
 
 export const SITE = 'https://refaq.pages.dev';
 export const API = 'https://refaq-api.meebrain3.workers.dev';
@@ -82,4 +82,17 @@ export async function askAssistant(params: {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// الفيديوهات وبيانات المتخصص: نفس worker الـ refaq-api (قراءة عامة)، والكتابة من لوحة الأدمن بس.
+export async function loadVideos(): Promise<VideoItem[]> {
+  const data = await getJson<{ items?: VideoItem[] } | VideoItem[]>(`${API}/api/videos`, 12000);
+  return Array.isArray(data) ? data : data.items ?? [];
+}
+
+export async function loadSpecialist(): Promise<Specialist | null> {
+  const data = await getJson<{ specialist?: Specialist } | Specialist>(`${API}/api/specialist`, 12000);
+  const value = 'specialist' in data ? (data as { specialist?: Specialist }).specialist : (data as Specialist);
+  if (!value || !value.name) return null;
+  return value;
 }

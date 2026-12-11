@@ -115,7 +115,7 @@ export function LeadCard() {
   });
 
   return (
-    <View style={styles.wrap} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View style={styles.wrap} testID="lead-card" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <Image
         source={{ uri: assetUrl('hero/lead-card.webp') }}
         style={styles.img}
@@ -131,10 +131,13 @@ export function LeadCard() {
             return (
               <Text
                 key={line}
+                testID={`lead-line-${line}`}
+                numberOfLines={1}
                 style={[
                   styles.line,
                   {
                     right: `${cfg.right}%`,
+                    left: 0,
                     top: `${cfg.top}%`,
                     fontSize,
                     lineHeight: fontSize * 1.15,
@@ -165,7 +168,7 @@ export function LeadCard() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: '100%', aspectRatio: IMG_W / IMG_H, marginTop: 14 },
+  wrap: { width: '100%', aspectRatio: IMG_W / IMG_H, marginTop: 14, overflow: 'hidden' },
   img: { width: '100%', height: '100%' },
   line: {
     position: 'absolute',

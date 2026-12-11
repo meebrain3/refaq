@@ -10,11 +10,21 @@ import { AssistantTab } from './AssistantTab';
 const TABS = ['الرئيسية', 'الدروس', 'المحاكاة', 'النمو', 'المساعد'] as const;
 type TabName = (typeof TABS)[number];
 
-export function CategoryScreen({ stageId, row, onBack }: { stageId: string; row: StageRow; onBack: () => void }) {
+export function CategoryScreen({
+  stageId,
+  row,
+  onBack,
+  initialTab,
+}: {
+  stageId: string;
+  row: StageRow;
+  onBack: () => void;
+  initialTab?: TabName;
+}) {
   const [content, setContent] = useState<CategoryContent | null>(null);
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabName>('الرئيسية');
+  const [tab, setTab] = useState<TabName>(initialTab ?? 'الرئيسية');
   const [age, setAge] = useState<string>('');
 
   useEffect(() => {

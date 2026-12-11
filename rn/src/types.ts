@@ -63,3 +63,21 @@ export type AssistantReply = {
   source?: string;
   ms?: number;
 };
+
+export type VideoItem = {
+  id: string;
+  title: string;
+  url?: string;
+  thumb?: string;
+  duration?: string;
+  summary?: string;
+};
+
+export type Specialist = {
+  name?: string;
+  specialty?: string;
+  phone?: string;
+  whatsapp?: string;
+  hours?: string[];
+  note?: string;
+};
