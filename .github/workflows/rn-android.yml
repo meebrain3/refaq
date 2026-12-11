@@ -74,7 +74,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+          ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
 
       - name: Build release APK (موقّع)
         working-directory: rn/android
@@ -84,15 +84,44 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --no-daemon --stacktrace
 
-      - name: Collect APKs
+      - name: Collect APKs (universal, موقّع v1+v2+v3)
         working-directory: rn
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
           mkdir -p out
+          BUILD_TOOLS="$(ls "$ANDROID_HOME"/build-tools/* -d | sort -V | tail -1)"
+          ZIPALIGN="$BUILD_TOOLS/zipalign"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          AAPT2="$BUILD_TOOLS/aapt2"
+
+          # 1) محاذاة قبل التوقيع
+          "$ZIPALIGN" -f -p 4 android/app/build/outputs/apk/release/app-release.apk out/aligned.apk
+
+          # 2) توقيع صريح بـ v1 + v2 + v3 (بعض أجهزة الأندرويد بترفض v2 لوحده)
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-pass "pass:${KEY_STORE_PASSWORD}" \
+            --key-pass "pass:${KEY_PASSWORD:-$KEY_STORE_PASSWORD}" \
+            --ks-key-alias "${KEY_ALIAS:-refaq}" \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out out/refaq-rn-1.0.1.apk out/aligned.apk
+
           cp android/app/build/outputs/apk/debug/app-debug.apk out/refaq-rn-debug.apk
-          cp android/app/build/outputs/apk/release/app-release.apk out/refaq-rn-1.0.0.apk
+          rm -f out/aligned.apk
+
+          # 3) تحقق: التوقيع + الـABIs
+          "$APKSIGNER" verify --verbose --print-certs out/refaq-rn-1.0.1.apk | tee /tmp/sig.txt
+          grep -q "Verified using v1 scheme (JAR signing): true" /tmp/sig.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/sig.txt
+          "$AAPT2" dump badging out/refaq-rn-1.0.1.apk | grep -E "^(package|sdkVersion|targetSdkVersion|native-code)" | tee /tmp/badging.txt
+          grep -q "arm64-v8a" /tmp/badging.txt
+          grep -q "armeabi-v7a" /tmp/badging.txt
           ls -lh out
           sha256sum out/*.apk | tee out/SHA256SUMS.txt
 
@@ -134,5 +163,5 @@ jobs:
 
           gh release view rn-release >/dev/null 2>&1 \
             || gh release create rn-release --title "براعم — نسخة React Native (release)" \
-                 --notes "release APK موقّع، Hermes + R8، arm64 فقط."
-          gh release upload rn-release rn/out/refaq-rn-1.0.0.apk --clobber
+                 --notes "release APK موقّع (v1+v2+v3)، Hermes + R8، arm64-v8a + armeabi-v7a."
+          gh release upload rn-release rn/out/refaq-rn-1.0.1.apk --clobber
