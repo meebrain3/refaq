@@ -6,6 +6,7 @@ import CardView from './components/CardView.jsx'
 import StageRoutine from './components/StageRoutine.jsx'
 import AuthLanding from './components/AuthLanding.jsx'
 import Privacy from './components/Privacy.jsx'
+import BottomNav from './components/BottomNav.jsx'
 import SignIn from './components/SignIn.jsx'
 import { useSession } from './lib/api'
 
@@ -31,7 +32,14 @@ function Gate({ children }) {
     )
   }
 
-  if (status === 'signed-in') return children
+  if (status === 'signed-in') {
+    return (
+      <>
+        {children}
+        <BottomNav />
+      </>
+    )
+  }
 
   return <SignIn error={status === 'error' ? error : null} />
 }

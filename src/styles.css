@@ -1028,3 +1028,101 @@ p {
   object-fit: cover;
   border-radius: 14px;
 }
+
+
+/* ---------- شريط التنقل تحت ---------- */
+.bnav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 24px -18px rgba(52, 36, 20, 0.5);
+}
+
+.bnav-row { display: flex; align-items: flex-end; gap: 2px; }
+
+.bnav-item,
+.bnav-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 54px;
+  text-decoration: none;
+}
+
+.bnav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 34px;
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.bnav-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.bnav-label {
+  font-size: 8.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 54px;
+  text-align: center;
+}
+
+.bnav-all {
+  position: absolute;
+  inset-inline-start: 4px;
+  bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 38px;
+  text-decoration: none;
+}
+
+.bnav-all-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bnav-center-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-top: -18px;
+  border-radius: 26px;
+  background: var(--accent);
+  color: #fff;
+  border: 3px solid var(--surface);
+  box-shadow: 0 6px 14px -6px rgba(31, 111, 92, 0.6);
+}
+
+.bnav-center-label { font-size: 9.5px; font-weight: 700; color: var(--muted); }
+
+.bnav-center--on .bnav-center-label { color: var(--accent); }
+
+/* مساحة تحت عشان الشريط ميغطيش آخر المحتوى */
+.screen { padding-bottom: 92px; }
