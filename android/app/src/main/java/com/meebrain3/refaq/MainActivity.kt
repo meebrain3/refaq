@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var loader: WebViewAssetLoader? = null
     private var signInInFlight = false
+    private var otaRollbackAttempted = false
     private var assistantBridge: AssistantBridge? = null
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -125,7 +126,9 @@ class MainActivity : AppCompatActivity() {
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) {
                     hideSplash()
-                    Toast.makeText(this@MainActivity, R.string.offline_hint, Toast.LENGTH_LONG).show()
+                    if (!rollbackBrokenOta()) {
+                        Toast.makeText(this@MainActivity, R.string.offline_hint, Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
@@ -137,6 +140,21 @@ class MainActivity : AppCompatActivity() {
 
         webView.webChromeClient = WebChromeClient()
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
+    }
+
+    /** إذا تعذّر تحميل صفحة OTA الرئيسية، ارجع مرة واحدة إلى آخر نسخة سليمة. */
+    private fun rollbackBrokenOta(): Boolean {
+        if (otaRollbackAttempted) return false
+        val prefs = UiStore.prefs(this)
+        val current = prefs.getString("current_dir", "base") ?: "base"
+        val previous = prefs.getString("previous_dir", "base") ?: "base"
+        if (current == previous || !Regex("[A-Za-z0-9._-]{1,64}").matches(previous)) return false
+        val fallback = File(UiStore.root(this), previous)
+        if (!File(fallback, "index.html").isFile) return false
+        otaRollbackAttempted = true
+        prefs.edit().putString("current_dir", previous).commit()
+        webView.loadUrl(SITE_URL)
+        return true
     }
 
     private fun startSignIn() {

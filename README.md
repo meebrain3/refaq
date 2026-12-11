@@ -38,6 +38,13 @@ npm run data     # python3 scripts/build-data.py /path/to/map.xlsx
 الواجهة بتقرأ الملفات **وقت التشغيل** من `/data/*.json` (مش جوّه الـ bundle)، فتعديل ملف JSON
 على السيرفر بيغيّر المحتوى من غير إعادة بناء.
 
+## التطبيقات النشطة
+
+- الويب: React + Vite.
+- أندرويد: Kotlin shell مع WebView محلي يعرض نفس واجهة React، وتكاملات Android الأصلية لتسجيل الدخول والمساعد.
+- React Native السابق محفوظ في `archive/react-native/` وليس ضمن مسار البناء النشط.
+- OTA يحدّث حزمة واجهة الويب فقط؛ تحديث Kotlin يتطلب APK/AAB جديدًا من Google Play.
+
 ## التقني
 
 - Vite + React، كل المكوّنات `.jsx`، JavaScript عادي من غير TypeScript.
