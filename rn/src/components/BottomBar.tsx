@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '../theme';
+import { Breathe } from './Breathe';
 import { ChatIcon, DoctorIcon, HeartIcon, ListIcon, VideoIcon } from './Icons';
 
 export type Tab = 'stages' | 'specialist' | 'videos' | 'saved' | 'assistant';
@@ -36,7 +37,9 @@ export function BottomBar({
         accessibilityState={{ selected: on }}
         accessibilityLabel={label}
       >
-        <Icon color={color} />
+        <Breathe index={RIGHT.findIndex((r) => r.key === key) >= 0 ? RIGHT.findIndex((r) => r.key === key) : 2 + LEFT.findIndex((r) => r.key === key)} amount={1.5}>
+          <Icon color={color} />
+        </Breathe>
         <Text style={[styles.label, { color }, on && styles.labelOn]} numberOfLines={1} ellipsizeMode="tail">
           {label}
         </Text>
@@ -56,9 +59,11 @@ export function BottomBar({
         accessibilityState={{ selected: activeTab === 'stages' }}
         accessibilityLabel="المراحل"
       >
-        <View style={styles.centerBtn}>
-          <ListIcon color="#fff" />
-        </View>
+        <Breathe index={2} amount={1.5}>
+          <View style={styles.centerBtn}>
+            <ListIcon color="#fff" />
+          </View>
+        </Breathe>
         <Text style={[styles.centerLabel, activeTab === 'stages' && { color: colors.accent }]}>المراحل</Text>
       </Pressable>
 

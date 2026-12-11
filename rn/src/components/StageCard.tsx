@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { assetUrl } from '../api';
 import { num } from '../format';
 import { colors, fonts, radius, shadow } from '../theme';
+import { Breathe } from './Breathe';
 import { KenBurns } from './KenBurns';
 import type { Stage } from '../types';
 
@@ -40,9 +41,9 @@ export function StageCard({
       {avatar ? (
         // الأفاتار بدل البانر: الصورة الشفافة + عنوان المرحلة كنص (البانر كان حاطط النص جواه)
         <View style={styles.avatarCard}>
-          <View style={[styles.avatarBox, { width: 120 * avatarAspect }]}>
+          <Breathe index={index} amount={2.5} style={[styles.avatarBox, { width: 120 * avatarAspect }]}>
             <KenBurns uri={avatar} fallbackUri={banner} index={index} style={styles.avatarImg} />
-          </View>
+          </Breathe>
           <View style={styles.avatarBody}>
             <Text style={styles.avatarTitle}>{stage.title}</Text>
             <Text style={styles.avatarMeta}>

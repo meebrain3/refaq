@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { assetUrl } from '../api';
 import { colors, fonts, radius, shadow } from '../theme';
+import { Breathe } from './Breathe';
 import { KenBurns } from './KenBurns';
 import type { StageRow } from '../types';
 
@@ -26,12 +27,14 @@ export function CategoryRow({
       style={({ pressed }) => [styles.card, { backgroundColor: bg }, pressed && styles.pressed]}
     >
       <View style={styles.imageWrap}>
-        <KenBurns
-          uri={avatar ?? assetUrl(row.photo)}
-          fallbackUri={assetUrl(row.photo)}
-          index={index}
-          style={{ width: '100%', aspectRatio: avatar ? avatarAspect : 168 / 77 }}
-        />
+        <Breathe index={index} amount={3} style={{ width: '100%' }}>
+          <KenBurns
+            uri={avatar ?? assetUrl(row.photo)}
+            fallbackUri={assetUrl(row.photo)}
+            index={index}
+            style={{ width: '100%', aspectRatio: avatar ? avatarAspect : 168 / 77 }}
+          />
+        </Breathe>
       </View>
 
       <View style={styles.footer}>

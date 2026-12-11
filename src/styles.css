@@ -1149,3 +1149,53 @@ p {
   color: var(--ink);
   margin: 18px 0 4px;
 }
+
+/* ---------- حركة خفيفة على الأفاتار والأيقونات ---------- */
+/* تنفّس: رفعة 2.5px + تكبير 2% على 3.4 ثانية، ذهاب وعودة. كل عنصر متأخر عن اللي قبله
+   عشان ميتحركوش مع بعض. لو الجهاز طالب تقليل الحركة كل ده بيتقفل. */
+@keyframes avatar-breathe {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-2.5px) scale(1.02); }
+}
+
+@keyframes icon-breathe {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-1.5px) scale(1.03); }
+}
+
+.hrow-avatar,
+.asst-avatar img,
+.sp-avatar {
+  animation: avatar-breathe 3.4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.bnav-slot-icon,
+.bnav-center-btn {
+  animation: icon-breathe 3.4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* تأخير مختلف لكل عنصر (0.2s × الترتيب) */
+li:nth-child(4n + 2) .hrow-avatar,
+li:nth-child(4n + 2) .asst-avatar img { animation-delay: 0.2s; }
+li:nth-child(4n + 3) .hrow-avatar,
+li:nth-child(4n + 3) .asst-avatar img { animation-delay: 0.4s; }
+li:nth-child(4n) .hrow-avatar,
+li:nth-child(4n) .asst-avatar img { animation-delay: 0.6s; }
+
+.bnav-inner > .bnav-slot:nth-child(1) .bnav-slot-icon { animation-delay: 0s; }
+.bnav-inner > .bnav-slot:nth-child(2) .bnav-slot-icon { animation-delay: 0.2s; }
+.bnav-inner > .bnav-center .bnav-center-btn { animation-delay: 0.4s; }
+.bnav-inner > .bnav-slot:nth-child(4) .bnav-slot-icon { animation-delay: 0.6s; }
+.bnav-inner > .bnav-slot:nth-child(5) .bnav-slot-icon { animation-delay: 0.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hrow-avatar,
+  .asst-avatar img,
+  .sp-avatar,
+  .bnav-slot-icon,
+  .bnav-center-btn {
+    animation: none;
+  }
+}
