@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { loadIndex } from '../api';
 import { Brand } from '../components/Brand';
+import { LeadCard } from '../components/LeadCard';
 import { StageCard } from '../components/StageCard';
 import { colors, fonts } from '../theme';
 import type { Stage } from '../types';
@@ -27,7 +28,12 @@ export function HomeScreen({ onOpenStage }: { onOpenStage: (stage: Stage) => voi
 
   return (
     <ScrollView contentContainerStyle={styles.content} style={styles.screen}>
-      <Brand size={38} tagline="دليل بسيط للأهل: اختار عمر طفلك، والموقف اللي بتمر بيه، وخد خطة عملية بهدوء." />
+      <Brand size={38} />
+
+      {/* كارت الترحيب: بياخد عرض الشاشة كله زي الويب على الموبايل */}
+      <View style={styles.heroWrap}>
+        <LeadCard />
+      </View>
 
       {offline ? <Text style={styles.offline}>بتشوف نسخة محفوظة على التليفون</Text> : null}
 
@@ -45,6 +51,7 @@ export function HomeScreen({ onOpenStage }: { onOpenStage: (stage: Stage) => voi
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  heroWrap: { marginHorizontal: -18 },
   content: { padding: 18, paddingBottom: 40 },
   section: {
     fontFamily: fonts.semi,

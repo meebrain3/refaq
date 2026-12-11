@@ -39,5 +39,9 @@ describe('App', () => {
     expect(json).toContain('براعم');
     expect(json).toContain('المراحل');
     expect(json).toContain('من الولادة إلى سنتين');
+
+    await ReactTestRenderer.act(async () => {
+      tree!.unmount();
+    });
   });
 });
