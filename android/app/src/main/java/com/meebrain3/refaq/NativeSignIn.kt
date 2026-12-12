@@ -14,9 +14,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * تسجيل الدخول بجوجل من داخل التطبيق (Credential Manager) بدل ما نفتح جوجل جوه WebView
- * (جوجل بترفض تسجيل الدخول جوه WebView). بناخد Google ID token، بنبدله بجلسة براعم
- * من الـ API، وبعدها بنحط الجلسة في localStorage بتاع الواجهة.
+ * تسجيل الدخول بجوجل في واجهة Android الأصلية عبر Credential Manager.
+ * يتم تبادل Google ID token بجلسة براعم عبر الـ API، ويحفظ التطبيق الجلسة محليًا.
  */
 object NativeSignIn {
 

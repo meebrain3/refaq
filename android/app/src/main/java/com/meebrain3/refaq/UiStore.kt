@@ -22,9 +22,9 @@ object UiStore {
     fun currentDir(context: Context): File {
         val name = prefs(context).getString(KEY_CURRENT, BASE) ?: BASE
         val dir = File(root(context), name)
-        if (!File(dir, "index.html").exists()) {
+        if (!isUsableContent(dir)) {
             val base = File(root(context), BASE)
-            if (File(base, "index.html").exists()) {
+            if (isUsableContent(base)) {
                 prefs(context).edit().putString(KEY_CURRENT, BASE).apply()
                 return base
             }
@@ -34,9 +34,11 @@ object UiStore {
 
     fun ensureSeeded(context: Context): File {
         val dir = currentDir(context)
-        if (File(dir, "index.html").exists()) return dir
+        if (isUsableContent(dir)) return dir
         return seed(context)
     }
+
+    private fun isUsableContent(dir: File): Boolean = File(dir, "data/index.json").isFile
 
     private fun seed(context: Context): File {
         val target = File(root(context), BASE)

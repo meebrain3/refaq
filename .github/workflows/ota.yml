@@ -35,7 +35,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Build UI (base / for Android WebView)
+      - name: Build website bundle (base /)
         run: npm run build
         env:
           BASE: "/"
@@ -61,5 +61,5 @@ jobs:
           cp ota-manifest.json web-ota-manifest.json
           gh release view rn-ota >/dev/null 2>&1 \
             || gh release create rn-ota --title "براعم — كل الإصدارات" \
-                 --notes "الموقع وواجهة Android (Web OTA) وملفات APK/AAB الإنتاجية."
+                 --notes "موقع React/Vite، وحزمة بيانات OTA، وتطبيق Android أصلي مبني بـ Kotlin وJetpack Compose مع ملفات APK/AAB موقّعة."
           gh release upload rn-ota web-ui.zip web-ota-manifest.json --clobber

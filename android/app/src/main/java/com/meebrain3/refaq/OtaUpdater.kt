@@ -10,8 +10,9 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 /**
- * OTA لملفات واجهة React/Vite فقط (HTML/CSS/JS والبيانات الثابتة).
- * لا يتم تنزيل أو تنفيذ كود Kotlin/DEX؛ تحديث التطبيق الأصلي عبر Google Play.
+ * OTA لحزمة المحتوى الثابت المنشورة مع الموقع. واجهة Android نفسها أصلية بـ Compose،
+ * وتقرأ البيانات المحلية فقط؛ لا تفتح WebView ولا تنفذ HTML/CSS/JS.
+ * لا يتم تنزيل أو تنفيذ كود Kotlin/DEX؛ تحديث التطبيق الأصلي عبر APK/AAB جديد.
  * تبقى النسخة الحالية صالحة حتى يكتمل التنزيل والتحقق وفك الضغط بالكامل.
  */
 object OtaUpdater {
