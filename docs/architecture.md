@@ -5,8 +5,8 @@
 - `src/` و`public/` وملفات Vite في الجذر: واجهة React للويب، وهي مصدر الشاشات والكروت والأيقونات.
 - `android/`: تطبيق Android أصلي بـ Kotlin. `MainActivity` يوفر WebView أصليًا آمنًا، ويدير تسجيل الدخول والتكاملات المحلية/المساعد. واجهة React/Vite المنشورة محليًا هي التي ترسم الشاشات والكروت داخل التطبيق.
 - `.github/workflows/deploy.yml`: نشر الويب على GitHub Pages.
-- `.github/workflows/ota.yml`: بناء وتوزيع حزمة واجهة React على إصدار GitHub Release باسم `ota`.
-- `.github/workflows/android.yml`: بناء APK/AAB. تغييرات كود Kotlin/Android تتطلب إصدار APK/AAB جديدًا؛ لا يجري تنزيل DEX أو استبدال كود Kotlin عبر OTA.
+- `.github/workflows/ota.yml`: بناء واجهة React ونشرها في صفحة `rn-ota` بالأسماء `web-ui.zip` و`web-ota-manifest.json`؛ يبقى إصدار `ota` كمرآة توافق.
+- `.github/workflows/android.yml`: بناء APK/AAB ونشرهما في صفحة الإصدارات الجامعة `rn-ota`، مع إبقاء مرآة `android-latest`. تغييرات كود Kotlin/Android تتطلب إصدار APK/AAB جديدًا؛ لا يجري تنزيل DEX أو استبدال كود Kotlin عبر OTA.
 
 ## React Native
 
@@ -18,4 +18,4 @@
 
 SHA-256 يكشف تلف/عدم تطابق الحزمة، لكنه ليس توقيعًا رقميًا مستقلًا عن مصدر manifest. المصدر الحالي هو GitHub Releases عبر HTTPS وGitHub Actions. للإنتاج عالي الحساسية، أضيفوا توقيع Ed25519 للـ manifest بمفتاح خاص محفوظ في GitHub Secrets ومفتاح عام مثبت داخل APK.
 
-الـ OTA هنا لواجهة React ومحتوياتها فقط. لا يحدّث كود Kotlin أو المكتبات الأصلية؛ توزع تلك عبر Google Play كـ APK/AAB، ويمكن استخدام Play In-App Updates لاقتراح التحديث.
+صفحة الإصدارات الجامعة: https://github.com/meebrain3/refaq/releases/tag/rn-ota . لا يستبدل نشر React OTA manifest حزمة RN القديم: يستخدم أسماء `web-*` مستقلة. الـ OTA هنا لواجهة React ومحتوياتها فقط. لا يحدّث كود Kotlin أو المكتبات الأصلية؛ توزع تلك عبر Google Play كـ APK/AAB، ويمكن استخدام Play In-App Updates لاقتراح التحديث.

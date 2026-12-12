@@ -17,7 +17,7 @@
 
 1. التطبيق بيفتح `https://refaq.pages.dev/` لكن الطلبات بتتخدم من ملفات محلية
    (`WebViewAssetLoader` على نفس الدومين)، فالجلسة والـ origin زي الموقع بالظبط، والواجهة بتفتح offline.
-2. في الخلفية بيبص على `https://github.com/meebrain3/refaq/releases/download/ota/ota-manifest.json`.
+2. في الخلفية بيبص على `https://github.com/meebrain3/refaq/releases/download/rn-ota/web-ota-manifest.json`.
    لو النسخة مختلفة: يتحقق من الحزمة ويفكها بأمان إلى مجلد مرحلي ثم يبدّل الإصدار الحالي بعد نجاح التحقق؛ تعمل النسخة الجديدة عند الفتح التالي. عند تعذر تحميل الصفحة الجديدة يحاول الرجوع للإصدار السابق.
 3. طلبات `GET` على `refaq-api.meebrain3.workers.dev` بتتخزن، فلو النت قطع التطبيق بيفضل شغال بآخر بيانات.
 4. زرار «تسجيل الدخول بجوجل» في الواجهة بيوقّف التنقّل ويشغّل تسجيل الدخول الأصلي:
@@ -61,7 +61,9 @@ gradle :app:assembleRelease :app:bundleRelease
 
 ## تحديث الواجهة (OTA)
 
-`.github/workflows/ota.yml` يبني React/Vite مع `BASE=/` المناسب لمسارات WebView المحلية، ثم ينشر `ui.zip` و`ota-manifest.json` في Release اسمه `ota`. يتحقق التطبيق من SHA-256 والحجم وحدود الاستخراج ويستخدم مسار staging قبل تغيير النسخة الحالية. التحديث يخص HTML/CSS/JS والأصول فقط؛ لا يحدّث Kotlin أو كودًا أصليًا. يبقى كود Android بحاجة إلى APK/AAB جديد عبر Google Play. SHA-256 يكشف تلف الملف لكنه ليس توقيعًا مستقلًا للـ manifest؛ للمستوى الإنتاجي الحساس أضيفوا توقيع Ed25519 للـ manifest.
+`.github/workflows/ota.yml` يبني React/Vite مع `BASE=/` المناسب لمسارات WebView المحلية، ثم ينشر `web-ui.zip` و`web-ota-manifest.json` في صفحة الإصدارات الجامعة `rn-ota` (مع إبقاء `ota` نسخة توافق). يتحقق التطبيق من SHA-256 والحجم وحدود الاستخراج ويستخدم مسار staging قبل تغيير النسخة الحالية. التحديث يخص HTML/CSS/JS والأصول فقط؛ لا يحدّث Kotlin أو كودًا أصليًا. يبقى كود Android بحاجة إلى APK/AAB جديد عبر Google Play. SHA-256 يكشف تلف الملف لكنه ليس توقيعًا مستقلًا للـ manifest؛ للمستوى الإنتاجي الحساس أضيفوا توقيع Ed25519 للـ manifest.
+
+صفحة الإصدارات الجامعة: https://github.com/meebrain3/refaq/releases/tag/rn-ota . تنشر GitHub Actions حزم Android الموقعة `.apk` و`.aab` هناك أيضًا، مع نسخة متوافقة على `android-latest`.
 
 ## تحديث السنابشوت المدمج
 

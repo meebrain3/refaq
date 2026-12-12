@@ -15,9 +15,9 @@ import java.util.zip.ZipInputStream
  * تبقى النسخة الحالية صالحة حتى يكتمل التنزيل والتحقق وفك الضغط بالكامل.
  */
 object OtaUpdater {
-    private const val BASE = "https://github.com/meebrain3/refaq/releases/download/ota"
-    private const val MANIFEST_URL = "$BASE/ota-manifest.json"
-    private const val ZIP_URL = "$BASE/ui.zip"
+    private const val BASE = "https://github.com/meebrain3/refaq/releases/download/rn-ota"
+    private const val MANIFEST_URL = "$BASE/web-ota-manifest.json"
+    private const val ZIP_URL = "$BASE/web-ui.zip"
     private const val MAX_ZIP_BYTES = 80L * 1024 * 1024
     private const val MAX_UNPACKED_BYTES = 160L * 1024 * 1024
     private const val MAX_ENTRIES = 4000

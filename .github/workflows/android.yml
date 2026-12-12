@@ -125,3 +125,7 @@ jobs:
             || gh release create android-latest --title "براعم — نسخة أندرويد" \
                  --notes "APK و AAB موقّعين. آخر نسخة بتتحدّث مع كل بناء ناجح."
           gh release upload android-latest android/out/*.apk android/out/*.aab --clobber
+          gh release view rn-ota >/dev/null 2>&1 \
+            || gh release create rn-ota --title "براعم — كل الإصدارات" \
+                 --notes "الموقع وواجهة Android (Web OTA) وملفات APK/AAB الإنتاجية."
+          gh release upload rn-ota android/out/*.apk android/out/*.aab --clobber

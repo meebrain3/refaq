@@ -43,7 +43,7 @@ npm run data     # python3 scripts/build-data.py /path/to/map.xlsx
 - الويب: React + Vite.
 - أندرويد: Kotlin shell مع WebView محلي يعرض نفس واجهة React، وتكاملات Android الأصلية لتسجيل الدخول والمساعد.
 - React Native السابق محفوظ في `archive/react-native/` وليس ضمن مسار البناء النشط.
-- OTA يحدّث حزمة واجهة الويب فقط؛ تحديث Kotlin يتطلب APK/AAB جديدًا من Google Play.
+- جميع ملفات الإنتاج المركزية تُنشر في [صفحة rn-ota](https://github.com/meebrain3/refaq/releases/tag/rn-ota): Web OTA وAPK/AAB؛ تبقى `ota` و`android-latest` كروابط توافق. OTA يحدّث حزمة واجهة الويب فقط؛ تحديث Kotlin يتطلب APK/AAB جديدًا من Google Play.
 
 ## التقني
 

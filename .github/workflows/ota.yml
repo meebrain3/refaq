@@ -46,12 +46,20 @@ jobs:
       - name: Show manifest head
         run: head -20 ota-manifest.json
 
-      - name: Publish OTA assets
+      - name: Publish OTA assets to the compatibility and central releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           gh release view ota >/dev/null 2>&1 \
             || gh release create ota --title "براعم — تحديث الواجهة (OTA)" \
-                 --notes "manifest النسخة + ملفات الواجهة المنشورة. التطبيق بيقراها ويحدّث نفسه."
+                 --notes "توافق للنسخ القديمة. الإصدارات الجديدة متاحة أيضًا في rn-ota."
           gh release upload ota ui.zip ota-manifest.json --clobber
+
+          # أسماء منفصلة حتى لا نستبدل manifest حزمة React Native القديمة في rn-ota.
+          cp ui.zip web-ui.zip
+          cp ota-manifest.json web-ota-manifest.json
+          gh release view rn-ota >/dev/null 2>&1 \
+            || gh release create rn-ota --title "براعم — كل الإصدارات" \
+                 --notes "الموقع وواجهة Android (Web OTA) وملفات APK/AAB الإنتاجية."
+          gh release upload rn-ota web-ui.zip web-ota-manifest.json --clobber
