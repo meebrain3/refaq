@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../lib/api'
+import { useSiteContent } from '../lib/siteContent'
 import TopBar from './TopBar.jsx'
 
 // التواصل مع متخصص — نفس شاشة التطبيق: البيانات من الـAPI، ولو مفيش بيانات حالة واضحة مش شاشة فاضية.
 export default function SpecialistPage() {
+  const { content: pageContent } = useSiteContent('specialist', {})
   const [data, setData] = useState(null)
   const [state, setState] = useState('loading')
 
@@ -29,9 +31,9 @@ export default function SpecialistPage() {
 
   return (
     <main className="screen">
-      <TopBar title="التواصل مع متخصص" />
+      <TopBar title={pageContent.title || 'التواصل مع متخصص'} />
       <div className="wrap">
-        <p className="page-sub">دكتور أطفال متابع لمحتوى براعم</p>
+        <p className="page-sub">{pageContent.description || 'دكتور أطفال متابع لمحتوى براعم'}</p>
 
         {state === 'loading' && <p className="hint">بيحمّل…</p>}
 
@@ -45,8 +47,8 @@ export default function SpecialistPage() {
                 </g>
               </svg>
             </div>
-            <p className="empty-card-title">بيانات المتخصص هتظهر هنا قريبًا</p>
-            <p className="empty-card-sub">بنرتّب المواعيد مع دكتور الأطفال، وأول ما تتأكد هتلاقيها هنا.</p>
+            <p className="empty-card-title">{pageContent.emptyTitle || 'بيانات المتخصص هتظهر هنا قريبًا'}</p>
+            <p className="empty-card-sub">{pageContent.emptyDescription || 'بنرتّب المواعيد مع دكتور الأطفال، وأول ما تتأكد هتلاقيها هنا.'}</p>
           </div>
         )}
 

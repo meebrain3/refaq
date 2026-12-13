@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import { useSiteContent } from '../lib/siteContent'
 
 export default function Privacy() {
+  const { content: pageContent } = useSiteContent('privacy', {})
   return (
     <main className="screen">
       <div className="wrap">
@@ -8,10 +10,11 @@ export default function Privacy() {
           <h1 className="brand">
             براعم<span className="brand-dot">.</span>
           </h1>
-          <p className="lead">سياسة الخصوصية · Privacy policy</p>
+          <p className="lead">{pageContent.title || 'سياسة الخصوصية · Privacy policy'}</p>
         </div>
 
         <div className="auth-panel">
+          {pageContent.description && <p className="body-text">{pageContent.description}</p>}
           <h2 className="section-label">بالعربي</h2>
           <p className="body-text">
             براعم تطبيق بيساعد الآباء والأمهات على فهم سلوك أطفالهم والرد عليه بهدوء. عشان التطبيق يشتغل، بنحفظ

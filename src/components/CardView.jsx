@@ -14,31 +14,32 @@ function Line({ width = '100%' }) {
 }
 
 export default function CardView() {
-  const { stageId, name } = useParams()
+  const { stageId, name, categoryId } = useParams()
   const initialTab = new URLSearchParams(useLocation().search).get('tab') || undefined
   const { status, data, error } = useJson(`stage-${stageId}.json`)
-  const category = data?.categories.find((c) => c.name === name)
-  const live = useCard(stageId, name)
-  // البطاقة من D1 (اللي لوحة الإدارة بتعدّله)، والملف المحلي fallback لو الـ API مش رادّ
+  const localCategory = data?.categories.find((item) => (categoryId && item.id === categoryId) || item.name === name)
+  const live = useCard(stageId, name, categoryId)
+  const category = live.category || localCategory
+  const displayName = category?.name || name || 'الفئة'
+  // البطاقة ومحتوى المساعد من Worker، مع fallback لملفات JSON المحلية.
   const card = live.card || category?.card || null
 
-  // تجربة المساعد الذكي: صفحة فئة «الأكل والوزن» في مرحلة 0-2 لها واجهة خاصة
-  // (محتوى الفئة + المساعد). باقي الفئات والمراحل زي ما هي.
-  if (stageId === '0-2' && name === 'الأكل والوزن') {
+  if (stageId === '0-2' && displayName === 'الأكل والوزن') {
     return <FoodWeight stageId={stageId} stageTitle={data?.title} />
   }
 
-  // باقي فئات المرحلة 0-2: نفس شكل صفحة الأكل والوزن (تبويبات + دروس + محاكاة + متابعة + مساعد)،
-  // وكل فئة بمحتواها من /data/assistant/0-2/<slug>.json. الفئات اللي ملهاش ملف بتفضل على البطاقة القديمة.
-  const slug = slugFor(stageId, name)
+  const localSlug = slugFor(stageId, displayName)
+  const cmsSlug = categoryId ? `cms-${categoryId}` : null
+  const slug = localSlug || (live.assistantContent ? cmsSlug : null)
   if (slug) {
     return (
       <CategoryPage
         stageId={stageId}
         slug={slug}
-        category={name}
+        category={displayName}
         stageTitle={data?.title}
         initialTab={initialTab}
+        initialContent={live.assistantContent}
       />
     )
   }
@@ -59,7 +60,7 @@ export default function CardView() {
           <>
             <div className="card-head">
               <p className="kicker">{data.title}</p>
-              <h1 className="page-title page-title--big">{category.name}</h1>
+              <h1 className="page-title page-title--big">{displayName}</h1>
               {!card && <span className="pending pending--inline">قيد الإعداد</span>}
             </div>
 
@@ -68,7 +69,7 @@ export default function CardView() {
                 {card.mediaType === 'video' ? (
                   <video className="card-media" src={card.mediaUrl} controls playsInline />
                 ) : (
-                  <img className="card-media" src={card.mediaUrl} alt={category.name} loading="lazy" />
+                  <img className="card-media" src={card.mediaUrl} alt={displayName} loading="lazy" />
                 )}
               </section>
             )}
@@ -79,9 +80,7 @@ export default function CardView() {
                 <p className="body-text">{card.normal}</p>
               ) : (
                 <div className="skeleton">
-                  {LINES.map((w, i) => (
-                    <Line key={i} width={w} />
-                  ))}
+                  {LINES.map((width, index) => <Line key={index} width={width} />)}
                 </div>
               )}
             </section>
@@ -89,9 +88,9 @@ export default function CardView() {
             <section className="panel">
               <h2 className="label">جمل تقولها بصوت عالي</h2>
               <ul className="say-list">
-                {(card ? card.say : [0, 1, 2]).map((line, i) => (
-                  <li key={i} className="say-item">
-                    {card ? <span>{line}</span> : <Line width={i === 2 ? '74%' : '100%'} />}
+                {(card ? card.say : [0, 1, 2]).map((line, index) => (
+                  <li key={index} className="say-item">
+                    {card ? <span>{line}</span> : <Line width={index === 2 ? '74%' : '100%'} />}
                   </li>
                 ))}
               </ul>
@@ -100,42 +99,36 @@ export default function CardView() {
             <section className="panel">
               <h2 className="label label--warn">ما تعملهوش</h2>
               <ul className="avoid-list">
-                {(card ? card.avoid : [0, 1, 2]).map((line, i) => (
-                  <li key={i} className="avoid-item">
-                    <span className="x-mark">
-                      <CrossIcon />
-                    </span>
-                    {card ? <span>{line}</span> : <Line width={i === 2 ? '80%' : '100%'} />}
+                {(card ? card.avoid : [0, 1, 2]).map((line, index) => (
+                  <li key={index} className="avoid-item">
+                    <span className="x-mark"><CrossIcon /></span>
+                    {card ? <span>{line}</span> : <Line width={index === 2 ? '80%' : '100%'} />}
                   </li>
                 ))}
               </ul>
             </section>
 
             {(!card || (card.plan && card.plan.length > 0)) && (
-            <section className="panel">
-              <h2 className="label">خطة التعامل</h2>
-              <ol className="plan-list">
-                {(card?.plan || [null, null, null]).map((item, i) => (
-                  <li key={i} className="plan-item">
-                    {card ? (
-                      <span className="plan-text">
-                        <CheckIcon />
-                        {item}
-                      </span>
-                    ) : (
-                      <Line width={i === 2 ? '76%' : '100%'} />
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </section>
+              <section className="panel">
+                <h2 className="label">خطة التعامل</h2>
+                <ol className="plan-list">
+                  {(card?.plan || [null, null, null]).map((item, index) => (
+                    <li key={index} className="plan-item">
+                      {card ? (
+                        <span className="plan-text"><CheckIcon />{item}</span>
+                      ) : (
+                        <Line width={index === 2 ? '76%' : '100%'} />
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </section>
             )}
 
             <p className="source">
               <span className="source-dot" />
               المصدر: خريطة تصنيف كلام الأهل
             </p>
-
           </>
         )}
       </div>

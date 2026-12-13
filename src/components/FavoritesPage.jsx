@@ -1,12 +1,14 @@
 import TopBar from './TopBar.jsx'
+import { useSiteContent } from '../lib/siteContent'
 
 // المفضلة — نفس شاشة التطبيق: الحفظ نفسه لسه مش مبني، بس الشكل والحالة الفاضية جاهزين.
 export default function FavoritesPage() {
+  const { content: pageContent } = useSiteContent('favorites', {})
   return (
     <main className="screen">
-      <TopBar title="المفضلة" />
+      <TopBar title={pageContent.title || 'المفضلة'} />
       <div className="wrap">
-        <p className="page-sub">المواقف اللي حفظتها للرجوع السريع</p>
+        <p className="page-sub">{pageContent.description || 'المواقف اللي حفظتها للرجوع السريع'}</p>
 
         <div className="empty-card">
           <div className="empty-card-icon empty-card-icon--heart">
@@ -20,8 +22,8 @@ export default function FavoritesPage() {
               />
             </svg>
           </div>
-          <p className="empty-card-title">مفيش مواقف محفوظة لسه</p>
-          <p className="empty-card-sub">لما تحفظ موقف من جوه أي فئة هتلاقيه هنا على طول.</p>
+          <p className="empty-card-title">{pageContent.emptyTitle || 'مفيش مواقف محفوظة لسه'}</p>
+          <p className="empty-card-sub">{pageContent.emptyDescription || 'لما تحفظ موقف من جوه أي فئة هتلاقيه هنا على طول.'}</p>
         </div>
       </div>
     </main>

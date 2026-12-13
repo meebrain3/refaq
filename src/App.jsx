@@ -77,6 +77,14 @@ export default function App() {
           }
         />
         <Route
+          path="/stage/:stageId/category/:categoryId"
+          element={
+            <Gate>
+              <CardView />
+            </Gate>
+          }
+        />
+        <Route
           path="/stage/:stageId/card/:name"
           element={
             <Gate>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../lib/api'
+import { useSiteContent } from '../lib/siteContent'
 import TopBar from './TopBar.jsx'
 
 // فيديوهات توعوية — من الـAPI (الأدمن هو اللي بيضيفها)، وحالة فاضية محترمة لو لسه مفيش.
 export default function VideosPage() {
+  const { content: pageContent } = useSiteContent('videos', {})
   const [items, setItems] = useState(null)
 
   useEffect(() => {
@@ -23,9 +25,9 @@ export default function VideosPage() {
 
   return (
     <main className="screen">
-      <TopBar title="فيديوهات توعوية" />
+      <TopBar title={pageContent.title || 'فيديوهات توعوية'} />
       <div className="wrap">
-        <p className="page-sub">فيديوهات قصيرة من دكتور الأطفال — دقيقة أو دقيقتين للموضوع</p>
+        <p className="page-sub">{pageContent.description || 'فيديوهات قصيرة من دكتور الأطفال — دقيقة أو دقيقتين للموضوع'}</p>
 
         {items === null && <p className="hint">بيحمّل…</p>}
 
@@ -39,8 +41,8 @@ export default function VideosPage() {
                 </g>
               </svg>
             </div>
-            <p className="empty-card-title">الفيديوهات هتظهر هنا قريبًا</p>
-            <p className="empty-card-sub">بنرتّب المحتوى مع دكتور الأطفال، وأول ما ينزل هتلاقيه هنا على طول.</p>
+            <p className="empty-card-title">{pageContent.emptyTitle || 'الفيديوهات هتظهر هنا قريبًا'}</p>
+            <p className="empty-card-sub">{pageContent.emptyDescription || 'بنرتّب المحتوى مع دكتور الأطفال، وأول ما ينزل هتلاقيه هنا على طول.'}</p>
           </div>
         )}
 

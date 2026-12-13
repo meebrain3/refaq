@@ -1,6 +1,8 @@
 import { signInUrl } from '../lib/api'
+import { useSiteContent } from '../lib/siteContent'
 
 export default function SignIn({ error }) {
+  const { content: pageContent } = useSiteContent('signin', {})
   return (
     <main className="screen">
       <div className="wrap">
@@ -9,20 +11,20 @@ export default function SignIn({ error }) {
             براعم<span className="brand-dot">.</span>
           </h1>
           <p className="lead">
-            دليل بسيط للأهل: اختار عمر طفلك، والموقف اللي بتمر بيه، وخد خطة عملية بهدوء.
+            {pageContent.intro || 'دليل بسيط للأهل: اختار عمر طفلك، والموقف اللي بتمر بيه، وخد خطة عملية بهدوء.'}
           </p>
         </div>
 
         <div className="auth-panel">
           <p className="hint">
-            سجّل الدخول بجوجل عشان تبدأ، وكل اللي بتكتبه عن طفلك بيتحفظ في مساحة خاصة بيك لوحدك.
+            {pageContent.prompt || 'سجّل الدخول بجوجل عشان تبدأ، وكل اللي بتكتبه عن طفلك بيتحفظ في مساحة خاصة بيك لوحدك.'}
           </p>
           {error && <p className="hint hint--error">مش قادر أتأكد من الحساب: {error}</p>}
           <a className="btn btn--wide" href={signInUrl}>
-            تسجيل الدخول بجوجل
+            {pageContent.buttonLabel || 'تسجيل الدخول بجوجل'}
           </a>
           <a className="hint" href="#/privacy">
-            سياسة الخصوصية
+            {pageContent.privacyLabel || 'سياسة الخصوصية'}
           </a>
         </div>
       </div>

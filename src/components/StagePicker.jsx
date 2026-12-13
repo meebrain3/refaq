@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useJson } from '../lib/data'
+import { useSiteContent } from '../lib/siteContent'
 import { NextIcon } from './Icons.jsx'
 import AuthChip from './AuthChip.jsx'
 
@@ -234,6 +235,7 @@ function StageClip({ clip, banner }) {
 
 export default function StagePicker() {
   const { status, data, error } = useJson('index.json')
+  const { content: pageContent } = useSiteContent('home', {})
   const reducedMotion = useReducedMotion()
 
   return (
@@ -246,6 +248,7 @@ export default function StagePicker() {
         <AuthChip />
 
         <h2 className="section-label section-label--lg">المراحل</h2>
+        {pageContent.intro && <p className="body-text">{pageContent.intro}</p>}
 
         {status === 'loading' && <p className="hint">بيحمّل…</p>}
         {status === 'error' && <p className="hint hint--error">{error}</p>}
@@ -253,16 +256,17 @@ export default function StagePicker() {
         {status === 'ready' && (
           <ul className="list list--stages">
             {data.stages.map((stage) => {
+              const stageTitle = stage.title
               const banner = BANNER[stage.id]
               const clip = STAGE_CLIPS[stage.id]
               const showClip = clip && clip.on && clip.box && !reducedMotion
               return (
                 <li key={stage.id}>
                   {banner ? (
-                    <Link className="stage-banner" to={`/stage/${stage.id}`} aria-label={stage.title}>
+                    <Link className="stage-banner" to={`/stage/${stage.id}`} aria-label={stageTitle}>
                       <img
                         src={`${import.meta.env.BASE_URL}stages/${stage.id}.webp`}
-                        alt={stage.title}
+                        alt={stageTitle}
                         width={banner[0]}
                         height={banner[1]}
                         decoding="async"
@@ -272,7 +276,7 @@ export default function StagePicker() {
                   ) : (
                     <Link className="stage-card" to={`/stage/${stage.id}`}>
                       <span className="stage-body">
-                        <span className="stage-title">{stage.title}</span>
+                        <span className="stage-title">{stageTitle}</span>
                       </span>
                       <span className="chev">
                         <NextIcon />

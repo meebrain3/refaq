@@ -227,9 +227,10 @@ function AssistantChat({ stage, category, age, ageLabel, suggestions }) {
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`fw-bubble fw-bubble--${message.role}${message.kind === 'doctor' ? ' is-doctor' : ''}`}
+            className={`fw-bubble fw-bubble--${message.role}${message.kind === 'doctor' || message.kind === 'crisis' ? ' is-doctor' : ''}`}
           >
             {message.kind === 'doctor' && <span className="fw-bubble-tag">محتاج دكتور</span>}
+            {message.kind === 'crisis' && <span className="fw-bubble-tag">مساعدة فورية</span>}
             <p>
               <TypedText text={message.text} animate={Boolean(message.animate)} />
             </p>
@@ -408,7 +409,7 @@ function Tracker({ entries, onAdd, onDelete }) {
   )
 }
 
-export default function CategoryPage({ stageId, slug, category, stageTitle, initialTab }) {
+export default function CategoryPage({ stageId, slug, category, stageTitle, initialTab, initialContent }) {
   const [status, setStatus] = useState('loading')
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -422,6 +423,16 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
 
   useEffect(() => {
     let alive = true
+    if (initialContent && typeof initialContent === 'object' && !Array.isArray(initialContent)) {
+      setData(initialContent)
+      if (Array.isArray(initialContent.ages) && initialContent.ages[0]) {
+        setAge((old) => (initialContent.ages.some((item) => item.id === old) ? old : initialContent.ages[0].id))
+      }
+      setStatus('ready')
+      return () => {
+        alive = false
+      }
+    }
     loadCategoryContent(stageId, slug)
       .then((content) => {
         if (!alive) return
@@ -437,7 +448,7 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
     return () => {
       alive = false
     }
-  }, [stageId, slug])
+  }, [stageId, slug, initialContent])
 
   useEffect(() => writeLocal(`baraem-cat-${slug}-age`, age), [slug, age])
   useEffect(() => writeLocal(`baraem-cat-${slug}-done`, completed), [slug, completed])
@@ -460,7 +471,7 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
         <div className="fw-head">
           <p className="fw-kicker">{stageTitle || 'من الولادة إلى سنتين'}</p>
           <h1 className="fw-title">{category}</h1>
-          <p className="fw-sub">محتوى الفئة مع مساعد ذكي بيرد من نفس المحتوى. اختاري سن الطفل الأول.</p>
+          <p className="fw-sub">{data?.description || 'محتوى الفئة مع مساعد ذكي بيرد من نفس المحتوى. اختاري سن الطفل الأول.'}</p>
         </div>
 
         {status === 'loading' && <p className="fw-hint">بيحمّل المحتوى…</p>}
@@ -492,7 +503,7 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                   <p className="fw-hero-kicker">{ageLabel}</p>
                   <h2 className="fw-hero-title">{ageTitle}</h2>
                   <p className="fw-hero-text">
-                    اسألي المساعد عن أي موقف في «{category}»، وهيرجعلك بخطة عملية من محتوى المرحلة دي.
+                    {data.homeIntro || `اسألي المساعد عن أي موقف في «${category}»، وهيرجعلك بخطة عملية من محتوى المرحلة دي.`}
                   </p>
                   <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')}>
                     اسألي المساعد

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useJson } from '../lib/data'
+import { useSiteContent } from '../lib/siteContent'
 import { shortDay } from '../lib/format'
 import {
   checksOn,
@@ -20,9 +21,12 @@ const WIDTHS = ['82%', '64%', '88%', '58%']
 export default function StageRoutine() {
   const { stageId } = useParams()
   const { status, data, error } = useJson(`stage-${stageId}.json`)
+  const { content: pageContent } = useSiteContent(`stage-${stageId}`, {})
+  const { content: routineContent } = useSiteContent('routine', {})
   const [state, setState] = useState(() => readState())
 
-  const items = data?.routine || []
+  const items = Array.isArray(pageContent.routine) ? pageContent.routine : data?.routine || []
+  const title = pageContent.routineTitle || routineContent.title || 'روتين المرحلة'
   const rows = items.length ? items : Array.from({ length: PLACEHOLDER_ROWS }, () => null)
   const today = dateKey()
   const checked = checksOn(state, stageId)
@@ -38,7 +42,7 @@ export default function StageRoutine() {
 
   return (
     <main className="screen">
-      <TopBar back={`/stage/${stageId}`} title="روتين المرحلة" />
+      <TopBar back={`/stage/${stageId}`} title={title} />
 
       <div className="wrap">
         {status === 'loading' && <p className="hint">بيحمّل…</p>}
@@ -47,13 +51,14 @@ export default function StageRoutine() {
         {status === 'ready' && (
           <>
             <div className="stage-head">
-              <h1 className="page-title">روتين المرحلة</h1>
+              <h1 className="page-title">{title}</h1>
               <p className="hint">{data.title}</p>
             </div>
+            {pageContent.routineIntro && <p className="body-text">{pageContent.routineIntro}</p>}
 
             <section className="panel">
               <div className="panel-head">
-                <h2 className="label">تشييك اليوم</h2>
+                <h2 className="label">{pageContent.todayTitle || routineContent.todayTitle || 'تشييك اليوم'}</h2>
               </div>
 
               <ul className="check-list">
@@ -82,16 +87,16 @@ export default function StageRoutine() {
               {doneToday ? (
                 <p className="star-note star-note--on">
                   <StarIcon filled />
-                  خلّصت روتين اليوم، خدت نجمة.
+                  {pageContent.doneText || routineContent.doneText || 'خلّصت روتين اليوم، خدت نجمة.'}
                 </p>
               ) : (
-                <p className="star-note">النجمة بتتفتح لما تخلّص بنود اليوم كلها.</p>
+                <p className="star-note">{pageContent.incompleteText || routineContent.incompleteText || 'النجمة بتتفتح لما تخلّص بنود اليوم كلها.'}</p>
               )}
             </section>
 
             <section className="panel">
               <div className="panel-head">
-                <h2 className="label">الأيام الماضية</h2>
+                <h2 className="label">{pageContent.previousTitle || routineContent.previousTitle || 'الأيام الماضية'}</h2>
               </div>
               <ul className="week">
                 {week.map(({ key, date }) => {
@@ -109,7 +114,7 @@ export default function StageRoutine() {
             </section>
 
             <Link className="btn btn--ghost btn--wide" to={`/stage/${stageId}`}>
-              رجوع للمواقف
+              {pageContent.backLabel || routineContent.backLabel || 'رجوع للمواقف'}
             </Link>
           </>
         )}

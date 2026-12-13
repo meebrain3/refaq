@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useJson } from '../lib/data'
+import { useSiteContent } from '../lib/siteContent'
 import { NextIcon, StarIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
 import STAGE_ROWS from '../data/stage-rows.json'
@@ -12,15 +13,17 @@ import HtmlRow, { rowStyle } from './HtmlRow.jsx'
 export default function SituationList() {
   const { stageId } = useParams()
   const { status, data, error } = useJson(`stage-${stageId}.json`)
+  const { content: stageContent } = useSiteContent(`stage-${stageId}`, {})
   const rows = STAGE_ROWS[stageId]
   const head = STAGE_HEADS[stageId]
   const base = import.meta.env.BASE_URL
   // صف واحد بس فيه اسمين (زي آخر صف في 3-5 و6-8) بيفتح اختيار بينهم
   const [openRow, setOpenRow] = useState(null)
+  const displayTitle = stageContent.title || data?.title || 'المواقف'
 
   return (
     <main className="screen">
-      <TopBar back="/" title={data ? data.title : 'المواقف'} />
+      <TopBar back="/" title={displayTitle} />
 
       <div className="wrap">
         {status === 'loading' && <p className="hint">بيحمّل…</p>}
@@ -29,13 +32,13 @@ export default function SituationList() {
         {status === 'ready' && (
           <>
             <div className="stage-banner">
-              {head && (
+              {(head || stageContent.headerUrl) && (
                 <img
                   className="stage-banner-img"
-                  src={`${base}stages/header/${stageId}-head.webp`}
-                  alt={data.title}
-                  width={head.w}
-                  height={head.h}
+                  src={stageContent.headerUrl || `${base}stages/header/${stageId}-head.webp`}
+                  alt={displayTitle}
+                  width={head?.w || 800}
+                  height={head?.h || 220}
                   decoding="async"
                 />
               )}
@@ -53,8 +56,46 @@ export default function SituationList() {
                 </p>
               )}
             </div>
+            {stageContent.intro && <p className="body-text">{stageContent.intro}</p>}
 
-            {rows ? (
+            {data.source === 'api' ? (
+              <ul className="rows-img">
+                {data.categories.map((cat, index) => {
+                  const visual = rows?.find((row) => row.name === cat.name || row.link === cat.name || row.links?.includes(cat.name))
+                    || rows?.[Number(cat.rank || index + 1) - 1]
+                  const inner = visual?.icon ? (
+                    <HtmlRow row={{ ...visual, name: cat.name }} base={base} />
+                  ) : visual?.file ? (
+                    <img
+                      className="row-img"
+                      src={`${base}stages/${stageId}/${visual.file}.webp`}
+                      alt={cat.name}
+                      width={visual.w}
+                      height={visual.h}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span className="row-body"><span className="row-title">{cat.name}</span></span>
+                  )
+                  const to = cat.id
+                    ? `/stage/${stageId}/category/${encodeURIComponent(cat.id)}`
+                    : `/stage/${stageId}/card/${encodeURIComponent(cat.name)}`
+                  return (
+                    <li key={cat.id || cat.name}>
+                      <Link
+                        className={visual?.icon ? 'hrow' : visual?.file ? 'row-card' : 'row'}
+                        style={visual?.icon ? rowStyle(visual, stageId) : undefined}
+                        to={to}
+                        aria-label={`${cat.name}${cat.count ? `، ${cat.count} حالة` : ''}`}
+                      >
+                        {inner}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : rows ? (
               <ul className="rows-img">
                 {rows.map((row) => {
                   // لو الصف له أيقونة وصورة مقصوصين، بنبنيه HTML؛ غير كده بنعرض الصورة الكاملة زي الأول
@@ -149,7 +190,7 @@ export default function SituationList() {
 
             <Link className="btn btn--ghost btn--wide" to={`/stage/${stageId}/routine`}>
               <StarIcon />
-              روتين المرحلة
+              {stageContent.routineTitle || 'روتين المرحلة'}
             </Link>
           </>
         )}

@@ -1,7 +1,7 @@
 // عميل المساعد الذكي.
 // على أندرويد: الجسر (BaraemNative) بيمسك السؤال بنفسه — قواعد، وبعدها Workers AI،
 // وبعدها رد متجمّع من محتوى الفئة أوفلاين.
-import { API_BASE } from './api'
+import { API_BASE, apiFetch } from './api'
 
 const cache = new Map()
 
@@ -94,6 +94,25 @@ export async function askAssistant({ stage, category, age, question }) {
       return await askNative(bridge, { stage, category, age, question })
     } catch {
       // الجسر ما قدرش: نكمل على الشبكة زي الأول
+    }
+  }
+
+  // فئة الأكل والوزن لها endpoint قديم وواجهة خاصة؛ باقي الفئات تستخدم بحث المرحلة وGroq.
+  if (!(stage === '0-2' && category === 'الأكل والوزن')) {
+    try {
+      const reply = await apiFetch('/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({ stage, category, question }),
+      })
+      if (reply.kind === 'no_content' && reply.specialist?.name) {
+        reply.answer = `${reply.answer}\n${reply.specialist.name}${reply.specialist.contact ? ` · ${reply.specialist.contact}` : ''}`
+      }
+      return reply
+    } catch (error) {
+      if (/missing_session|bad_session|session_expired/.test(error.message || '')) {
+        throw new Error('سجّلي الدخول أولًا عشان تستخدمي المساعد.')
+      }
+      throw error
     }
   }
 
