@@ -23,9 +23,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -93,6 +98,7 @@ private val TokenKey = "session_token"
 
 private data class NativeRoute(val page: String, val stage: String = "", val category: String = "")
 private data class StageItem(val id: String, val title: String, val cases: Int)
+private data class StageVisualItem(val name: String, val imagePath: String = "", val iconPath: String = "")
 
 @Composable
 fun NativeApp(activity: ComponentActivity) {
@@ -269,7 +275,7 @@ private fun StageHome(onOpen: (String) -> Unit) {
         items(stages.orEmpty(), key = { it.id }) { stage ->
             Card(onClick = { onOpen(stage.id) }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(2.dp)) {
                 Column {
-                    AssetImage("stages/${stage.id}.webp", Modifier.fillMaxWidth().height(145.dp), ContentScale.Crop)
+                    AssetImage("stages/${stage.id}.webp", Modifier.fillMaxWidth().height(128.dp), ContentScale.Fit)
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 13.dp)) {
                         Text(stage.title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("${stage.cases} موقفًا وأسئلة شائعة", fontSize = 12.sp, color = AppMuted)
@@ -284,33 +290,85 @@ private fun StageHome(onOpen: (String) -> Unit) {
 private fun StageCategories(stageId: String, onOpen: (String) -> Unit, onRoutine: () -> Unit) {
     val context = LocalContext.current
     var data by remember(stageId) { mutableStateOf<JSONObject?>(null) }
+    var visualItems by remember(stageId) { mutableStateOf<List<StageVisualItem>>(emptyList()) }
     var error by remember(stageId) { mutableStateOf("") }
     LaunchedEffect(stageId) {
         runCatching { NativeContent.readJson(context, "data/stage-$stageId.json") }
             .onSuccess { data = it }.onFailure { error = it.message ?: "تعذر تحميل المواقف" }
+        visualItems = runCatching {
+            val rows = NativeContent.readJson(context, "data/stage-rows.json").optJSONArray(stageId) ?: JSONArray()
+            buildList {
+                for (i in 0 until rows.length()) rows.optJSONObject(i)?.let { row ->
+                    val image = if (stageId == "0-2") row.optString("avatar") else row.optString("photo")
+                    add(StageVisualItem(row.optString("name"), image, if (stageId == "0-2") "" else row.optString("icon")))
+                }
+            }
+        }.getOrDefault(emptyList())
     }
     val categories = data?.optJSONArray("categories")
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        item {
-            Column(Modifier.padding(vertical = 14.dp)) {
+    val tiles = if (visualItems.isNotEmpty()) visualItems else buildList {
+        val list = categories ?: JSONArray()
+        for (i in 0 until list.length()) list.optJSONObject(i)?.let { add(StageVisualItem(it.optString("name"))) }
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(data?.optString("title").orEmpty().ifBlank { "اختاري موقفًا" }, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text("المواقف الأكثر شيوعًا في هذه المرحلة", fontSize = 13.sp, color = AppMuted)
-            }
-            Button(onClick = onRoutine, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = AppGreen)) {
-                Icon(Icons.Filled.Star, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("روتين المرحلة")
-            }
-            Spacer(Modifier.height(8.dp))
-        }
-        if (data == null) item { if (error.isNotBlank()) ErrorText(error) else LoadingInline() }
-        if (categories != null) items((0 until categories.length()).mapNotNull { categories.optJSONObject(it) }, key = { it.optString("name") }) { category ->
-            Card(onClick = { onOpen(category.optString("name")) }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(category.optString("name"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("${category.optInt("count")} حالة · ${category.optInt("pct")}%", fontSize = 12.sp, color = AppMuted)
-                    }
-                    Text("‹", color = AppGreen, fontSize = 26.sp)
+                AssetImage("stages/header/$stageId-head.webp", Modifier.fillMaxWidth().height(72.dp), ContentScale.Fit)
+                Button(onClick = onRoutine, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = AppGreen)) {
+                    Icon(Icons.Filled.Star, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("روتين المرحلة")
                 }
+            }
+        }
+        if (data == null) item(span = { GridItemSpan(maxLineSpan) }) { if (error.isNotBlank()) ErrorText(error) else LoadingInline() }
+        gridItems(items = tiles, key = { "$stageId:${it.name}" }) { tile ->
+            StageVisualCard(stageId, tile) {
+                onOpen(resolveStageCategoryName(stageId, tile.name, categories))
+            }
+        }
+    }
+}
+
+private fun resolveStageCategoryName(stageId: String, name: String, categories: JSONArray?): String {
+    val aliases = when (name) {
+        "الخيال والانطواء", "التخيل والانطواء", "التخيل والأحلام" -> listOf("الخجل والانطواء")
+        "الصداقة والتنمر" -> listOf("الصداقات والتنمر")
+        "الثقة بالنفس + التوحد والتأخر النمائي" -> listOf("الثقة بالنفس", "التوحد والتأخر النمائي")
+        else -> emptyList()
+    }
+    val candidates = listOf(name) + aliases
+    val nativeNames = buildSet {
+        for (i in 0 until (categories?.length() ?: 0)) categories?.optJSONObject(i)?.optString("name")?.takeIf(String::isNotBlank)?.let(::add)
+    }
+    return candidates.firstOrNull { it in nativeNames }
+        ?: if (stageId == "0-2" && name == "الخيال والانطواء") "الخجل والانطواء" else name
+}
+
+@Composable
+private fun StageVisualCard(stageId: String, item: StageVisualItem, onClick: () -> Unit) {
+    Card(onClick = onClick, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(1.dp)) {
+        Column(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().height(if (stageId == "0-2") 78.dp else 66.dp).background(Color(0xFFFFF4EE))) {
+                if (item.imagePath.isNotBlank()) {
+                    AssetImage(item.imagePath, Modifier.fillMaxSize().padding(horizontal = 7.dp, vertical = 5.dp), ContentScale.Crop)
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                if (item.iconPath.isNotBlank()) {
+                    AssetImage(item.iconPath, Modifier.size(24.dp), ContentScale.Fit)
+                    Spacer(Modifier.width(5.dp))
+                }
+                Text(item.name, Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
             }
         }
     }

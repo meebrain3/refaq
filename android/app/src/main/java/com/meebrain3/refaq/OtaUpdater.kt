@@ -10,8 +10,8 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 /**
- * OTA لحزمة المحتوى الثابت المنشورة مع الموقع. واجهة Android نفسها أصلية بـ Compose،
- * وتقرأ البيانات المحلية فقط؛ لا تفتح WebView ولا تنفذ HTML/CSS/JS.
+ * OTA لحزمة المحتوى الثابت المنشورة مع الموقع، بما فيها بيانات المراحل وصورها.
+ * واجهة Android أصلية بـ Compose؛ لا تفتح WebView ولا تنفذ HTML/CSS/JS.
  * لا يتم تنزيل أو تنفيذ كود Kotlin/DEX؛ تحديث التطبيق الأصلي عبر APK/AAB جديد.
  * تبقى النسخة الحالية صالحة حتى يكتمل التنزيل والتحقق وفك الضغط بالكامل.
  */
@@ -80,7 +80,11 @@ object OtaUpdater {
     }
 
     private fun isUsableUi(dir: File): Boolean =
-        File(dir, "index.html").isFile && File(dir, "assets").isDirectory
+        File(dir, "index.html").isFile &&
+            File(dir, "assets").isDirectory &&
+            File(dir, "data/index.json").isFile &&
+            File(dir, "data/stage-rows.json").isFile &&
+            File(dir, "stages").isDirectory
 
     private fun unzipSafely(zip: File, target: File): Boolean {
         var expanded = 0L
