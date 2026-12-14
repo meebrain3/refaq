@@ -15,12 +15,15 @@ function Line({ width = '100%' }) {
 
 export default function CardView() {
   const { stageId, name, categoryId } = useParams()
-  const initialTab = new URLSearchParams(useLocation().search).get('tab') || undefined
+  const location = useLocation()
+  const params = new URLSearchParams(location.search)
+  const initialTab = params.get('tab') || undefined
+  const fallbackName = params.get('name') || undefined
   const { status, data, error } = useJson(`stage-${stageId}.json`)
-  const localCategory = data?.categories.find((item) => (categoryId && item.id === categoryId) || item.name === name)
-  const live = useCard(stageId, name, categoryId)
+  const localCategory = data?.categories.find((item) => (categoryId && String(item.id) === String(categoryId)) || item.name === fallbackName || item.name === name)
+  const live = useCard(stageId, fallbackName || name, categoryId)
   const category = live.category || localCategory
-  const displayName = category?.name || name || 'الفئة'
+  const displayName = category?.name || fallbackName || name || 'الفئة'
   // البطاقة ومحتوى المساعد من Worker، مع fallback لملفات JSON المحلية.
   const card = live.card || category?.card || null
 

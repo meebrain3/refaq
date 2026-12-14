@@ -60,9 +60,8 @@ export default function SituationList() {
 
             {data.source === 'api' ? (
               <ul className="rows-img">
-                {data.categories.map((cat, index) => {
+                {data.categories.map((cat) => {
                   const visual = rows?.find((row) => row.name === cat.name || row.link === cat.name || row.links?.includes(cat.name))
-                    || rows?.[Number(cat.rank || index + 1) - 1]
                   const inner = visual?.icon ? (
                     <HtmlRow row={{ ...visual, name: cat.name }} base={base} />
                   ) : visual?.file ? (
@@ -79,7 +78,7 @@ export default function SituationList() {
                     <span className="row-body"><span className="row-title">{cat.name}</span></span>
                   )
                   const to = cat.id
-                    ? `/stage/${stageId}/category/${encodeURIComponent(cat.id)}`
+                    ? `/stage/${stageId}/category/${encodeURIComponent(cat.id)}?name=${encodeURIComponent(cat.name)}`
                     : `/stage/${stageId}/card/${encodeURIComponent(cat.name)}`
                   return (
                     <li key={cat.id || cat.name}>
