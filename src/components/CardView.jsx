@@ -37,6 +37,7 @@ export default function CardView() {
   if (slug) {
     return (
       <CategoryPage
+        key={`${stageId}:${slug}`}
         stageId={stageId}
         slug={slug}
         category={displayName}

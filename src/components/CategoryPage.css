@@ -85,3 +85,8 @@
   color: var(--muted);
   margin-top: 10px;
 }
+
+.fw-hero-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}

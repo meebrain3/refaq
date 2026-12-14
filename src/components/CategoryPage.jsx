@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
 import { askAssistant } from '../lib/assistant'
-import { loadCategoryContent } from '../lib/categoryContent'
+import { buildPendingCategoryContent, loadCategoryContent } from '../lib/categoryContent'
 import './FoodWeight.css'
 import './CategoryPage.css'
 
@@ -410,14 +410,15 @@ function Tracker({ entries, onAdd, onDelete }) {
 }
 
 export default function CategoryPage({ stageId, slug, category, stageTitle, initialTab, initialContent }) {
+  const storagePrefix = stageId === '0-2' ? `baraem-cat-${slug}` : `baraem-cat-${stageId}-${slug}`
   const [status, setStatus] = useState('loading')
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [tab, setTab] = useState(() => (['home', 'lessons', 'scenarios', 'tracker', 'assistant'].includes(initialTab) ? initialTab : 'home'))
-  const [age, setAge] = useState(() => readLocal(`baraem-cat-${slug}-age`, '0-6'))
+  const [age, setAge] = useState(() => readLocal(`${storagePrefix}-age`, '0-6'))
   const [lessonId, setLessonId] = useState(null)
-  const [completed, setCompleted] = useState(() => readLocal(`baraem-cat-${slug}-done`, []))
-  const [log, setLog] = useState(() => readLocal(`baraem-cat-${slug}-log`, []))
+  const [completed, setCompleted] = useState(() => readLocal(`${storagePrefix}-done`, []))
+  const [log, setLog] = useState(() => readLocal(`${storagePrefix}-log`, []))
   const [scenarioIndex, setScenarioIndex] = useState(0)
   const [scenarioAnswer, setScenarioAnswer] = useState(null)
 
@@ -442,17 +443,24 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
       })
       .catch((err) => {
         if (!alive) return
+        if (err.status === 404 && stageId !== '0-2') {
+          const pending = buildPendingCategoryContent(stageId, category, stageTitle)
+          setData(pending)
+          if (pending.ages[0]) setAge((old) => (pending.ages.some((item) => item.id === old) ? old : pending.ages[0].id))
+          setStatus('ready')
+          return
+        }
         setError(err.message || 'المحتوى ما وصلش')
         setStatus('error')
       })
     return () => {
       alive = false
     }
-  }, [stageId, slug, initialContent])
+  }, [stageId, slug, initialContent, category, stageTitle])
 
-  useEffect(() => writeLocal(`baraem-cat-${slug}-age`, age), [slug, age])
-  useEffect(() => writeLocal(`baraem-cat-${slug}-done`, completed), [slug, completed])
-  useEffect(() => writeLocal(`baraem-cat-${slug}-log`, log), [slug, log])
+  useEffect(() => writeLocal(`${storagePrefix}-age`, age), [storagePrefix, age])
+  useEffect(() => writeLocal(`${storagePrefix}-done`, completed), [storagePrefix, completed])
+  useEffect(() => writeLocal(`${storagePrefix}-log`, log), [storagePrefix, log])
 
   const ages = data?.ages || []
   const lessons = data?.lessons || []
@@ -499,21 +507,28 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
 
             {tab === 'home' && (
               <>
+                {data.editorialStatus === 'pending' && (
+                  <section className="fw-panel cp-doctor">
+                    <h2 className="fw-label fw-label--warn">المحتوى التفصيلي قيد الإعداد</h2>
+                    <p className="fw-text">لن نعرض نصائح عامة على أنها إرشادات متخصصة. يجري إعداد دليل مناسب للعمر والفئة ومراجعته قبل نشره.</p>
+                  </section>
+                )}
+
                 <section className="fw-panel fw-hero">
                   <p className="fw-hero-kicker">{ageLabel}</p>
                   <h2 className="fw-hero-title">{ageTitle}</h2>
                   <p className="fw-hero-text">
                     {data.homeIntro || `اسألي المساعد عن أي موقف في «${category}»، وهيرجعلك بخطة عملية من محتوى المرحلة دي.`}
                   </p>
-                  <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')}>
-                    اسألي المساعد
+                  <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')} disabled={data.editorialStatus === 'pending'}>
+                    {data.editorialStatus === 'pending' ? 'المساعد قيد الإعداد' : 'اسألي المساعد'}
                   </button>
                 </section>
 
                 <section className="fw-panel">
                   <div className="fw-progress-head">
-                    <h2 className="fw-label">تقدمك في الدروس</h2>
-                    <span className="fw-progress-num">{completed.length} من {lessons.length}</span>
+                    <h2 className="fw-label">{lessons.length ? 'تقدمك في الدروس' : 'دروس هذه الفئة'}</h2>
+                    <span className="fw-progress-num">{lessons.length ? `${completed.length} من ${lessons.length}` : 'قيد الإعداد'}</span>
                   </div>
                   <div className="fw-progress">
                     <span style={{ width: `${progress}%` }} />
@@ -559,20 +574,24 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
             {tab === 'lessons' && !currentLesson && (
               <section className="fw-panel">
                 <h2 className="fw-label">الدروس</h2>
-                <ul className="fw-lesson-list">
-                  {lessons.map((lesson) => (
-                    <li key={lesson.id}>
-                      <button type="button" className="fw-lesson-row" onClick={() => setLessonId(lesson.id)}>
-                        <span className="fw-lesson-icon" aria-hidden="true">{lesson.icon}</span>
-                        <span className="fw-lesson-row-text">
-                          <span className="fw-lesson-row-title">{lesson.title}</span>
-                          <span className="fw-lesson-row-intro">{lesson.intro}</span>
-                        </span>
-                        {completed.includes(lesson.id) && <span className="fw-badge">تم</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                {lessons.length === 0 ? (
+                  <p className="fw-text">الدروس الخاصة بهذه الفئة ستظهر بعد إعداد محتواها ومراجعته.</p>
+                ) : (
+                  <ul className="fw-lesson-list">
+                    {lessons.map((lesson) => (
+                      <li key={lesson.id}>
+                        <button type="button" className="fw-lesson-row" onClick={() => setLessonId(lesson.id)}>
+                          <span className="fw-lesson-icon" aria-hidden="true">{lesson.icon}</span>
+                          <span className="fw-lesson-row-text">
+                            <span className="fw-lesson-row-title">{lesson.title}</span>
+                            <span className="fw-lesson-row-intro">{lesson.intro}</span>
+                          </span>
+                          {completed.includes(lesson.id) && <span className="fw-badge">تم</span>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
             )}
 
@@ -635,6 +654,13 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
               </section>
             )}
 
+            {tab === 'scenarios' && !scenario && (
+              <section className="fw-panel">
+                <h2 className="fw-label">المحاكاة</h2>
+                <p className="fw-text">المواقف التدريبية الخاصة بهذه الفئة ستظهر بعد مراجعة محتواها.</p>
+              </section>
+            )}
+
             {tab === 'tracker' && (
               <Tracker
                 entries={log}
@@ -644,13 +670,20 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
             )}
 
             {tab === 'assistant' && (
-              <AssistantChat
-                stage={stageId}
-                category={category}
-                age={age}
-                ageLabel={ageLabel}
-                suggestions={data.suggestions}
-              />
+              data.editorialStatus === 'pending' ? (
+                <section className="fw-panel">
+                  <h2 className="fw-lesson-title">المساعد التخصصي</h2>
+                  <p className="fw-text">سيُفتح المساعد لهذه الفئة بعد نشر دليلها، حتى تكون إجاباته مرتبطة بمحتوى مناسب للعمر.</p>
+                </section>
+              ) : (
+                <AssistantChat
+                  stage={stageId}
+                  category={category}
+                  age={age}
+                  ageLabel={ageLabel}
+                  suggestions={data.suggestions}
+                />
+              )
             )}
 
             {Array.isArray(data.sources) && data.sources.length > 0 && (

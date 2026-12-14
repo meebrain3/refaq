@@ -67,12 +67,48 @@ private val CatStage02Slugs = mapOf(
     "الكذب" to "lying"
 )
 
+private fun pendingNativeCategoryContent(stageId: String, categoryName: String): JSONObject {
+    val stageTitle = when (stageId) {
+        "3-5" -> "من ثلاث إلى خمس سنوات"
+        "6-8" -> "من ست إلى ثمان سنوات"
+        "9-11" -> "من تسع إلى إحدى عشرة سنة"
+        "12-14" -> "من اثنتي عشرة إلى أربع عشرة سنة"
+        "15-18" -> "من خمس عشرة إلى ثماني عشرة سنة"
+        else -> ""
+    }
+    val ageBands = when (stageId) {
+        "3-5" -> listOf(Triple("3-4", "٣ سنوات", "بداية الاستقلال واللغة"), Triple("4-5", "٤ سنوات", "التعلم باللعب والتعاون"), Triple("5-6", "٥ سنوات", "الاستعداد للمدرسة والمسؤولية البسيطة"))
+        "6-8" -> listOf(Triple("6-7", "٦ سنوات", "التكيف مع المدرسة والعادات"), Triple("7-8", "٧ سنوات", "التعاون والثقة بالقدرات"), Triple("8-9", "٨ سنوات", "المسؤولية والمهارات الاجتماعية"))
+        "9-11" -> listOf(Triple("9-10", "٩ سنوات", "توسع الاستقلال والصداقات"), Triple("10-11", "١٠ سنوات", "تطور المسؤولية والحوار"), Triple("11-12", "١١ سنة", "الاستعداد للتغيرات وبداية المراهقة"))
+        "12-14" -> listOf(Triple("12-13", "١٢ سنة", "بداية المراهقة والحاجة للخصوصية"), Triple("13-14", "١٣ سنة", "تغيرات النمو وتكوين الهوية"), Triple("14-15", "١٤ سنة", "تزايد الاستقلال واتخاذ القرار"))
+        "15-18" -> listOf(Triple("15-16", "١٥ سنة", "الاستقلال مع بقاء الدعم"), Triple("16-17", "١٦ سنة", "التخطيط والمسؤولية الشخصية"), Triple("17-18", "١٧–١٨ سنة", "الانتقال إلى الرشد واتخاذ القرار"))
+        else -> emptyList()
+    }
+    val ages = JSONArray()
+    ageBands.forEach { (id, label, title) -> ages.put(JSONObject().put("id", id).put("label", label).put("title", title)) }
+    return JSONObject()
+        .put("stage", stageId)
+        .put("stageTitle", stageTitle)
+        .put("category", categoryName)
+        .put("description", "الصفحة الداخلية جاهزة، لكن الدليل التخصصي المناسب لهذا العمر لم يُنشر بعد.")
+        .put("homeIntro", "لن نعرض نصائح عامة على أنها إرشادات متخصصة. يجري إعداد محتوى هذه الفئة ومراجعته قبل نشره.")
+        .put("ages", ages)
+        .put("lessons", JSONArray())
+        .put("scenarios", JSONArray())
+        .put("quickTips", JSONArray())
+        .put("doctorWhen", JSONArray())
+        .put("suggestions", JSONArray())
+        .put("sources", JSONArray())
+        .put("editorialStatus", "pending")
+}
+
 @Composable
 fun NativeCategoryExperience(stageId: String, categoryName: String) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("refaq_native_categories", Context.MODE_PRIVATE) }
     val key = remember(stageId, categoryName) { "$stageId:$categoryName" }
+    val isFoodWeight = stageId == "0-2" && categoryName == "الأكل والوزن"
     var data by remember(stageId, categoryName) { mutableStateOf<JSONObject?>(null) }
     var loading by remember(stageId, categoryName) { mutableStateOf(true) }
     var loadError by remember(stageId, categoryName) { mutableStateOf("") }
@@ -94,16 +130,20 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
     LaunchedEffect(stageId, categoryName) {
         loading = true
         loadError = ""
-        val slug = CatStage02Slugs[categoryName]
+        val indexedSlug = runCatching {
+            NativeContent.readJson(context, "data/assistant/index.json")
+                .optJSONObject(stageId)?.optString(categoryName)?.takeIf { it.isNotBlank() }
+        }.getOrNull()
+        val slug = indexedSlug ?: CatStage02Slugs[categoryName]
         val result = runCatching {
             when {
-                stageId == "0-2" && categoryName == "الأكل والوزن" -> NativeApi.foodWeightContent(stageId, categoryName)
-                stageId == "0-2" && slug != null -> NativeContent.readJson(context, "data/assistant/$stageId/$slug.json")
+                isFoodWeight -> NativeApi.foodWeightContent(stageId, categoryName)
+                !slug.isNullOrBlank() -> NativeContent.readJson(context, "data/assistant/$stageId/$slug.json")
                 else -> null
             }
         }
-        data = result.getOrNull()
-        result.exceptionOrNull()?.let { loadError = it.message ?: "تعذر تحميل المحتوى" }
+        data = result.getOrNull() ?: if (stageId != "0-2") pendingNativeCategoryContent(stageId, categoryName) else null
+        if (stageId == "0-2") result.exceptionOrNull()?.let { loadError = it.message ?: "تعذر تحميل المحتوى" }
         selectedAge = data?.optJSONArray("ages")?.optJSONObject(0)?.optString("id").orEmpty()
         loading = false
     }
@@ -115,7 +155,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
     val ageLabel = ageInfo?.optString("label").orEmpty()
     val ageTitle = ageInfo?.optString("title").orEmpty()
     val currentLesson = findJson(lessons, "id", lessonId)
-    val tabs = listOf("الرئيسية", "الدروس", "المحاكاة", if (categoryName == "الأكل والوزن") "النمو" else "المتابعة", "المساعد")
+    val tabs = listOf("الرئيسية", "الدروس", "المحاكاة", "النمو", "المساعد")
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Text(categoryName, color = CatGreen, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -153,7 +193,10 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
         when (selectedTab) {
             "الرئيسية" -> {
                 NativeCategoryInfo(ageLabel.ifBlank { "${contentData.optString("stageTitle")} · $categoryName" }, ageTitle.ifBlank { "دليل عملي للتعامل مع الموقف" })
-                if (categoryName == "الأكل والوزن") {
+                if (contentData.optString("editorialStatus") == "pending") {
+                    NativeCategoryInfo("المحتوى التفصيلي قيد الإعداد", "لن نعرض نصائح عامة على أنها إرشادات متخصصة. سيُنشر الدليل بعد إعداده ومراجعته بما يناسب العمر والفئة.")
+                }
+                if (isFoodWeight) {
                     Text("أفكار وجبات", color = CatGreen, fontWeight = FontWeight.Bold)
                     val meals = contentData.optJSONArray("mealIdeas")
                     if (meals != null) for (i in 0 until meals.length()) {
@@ -174,6 +217,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
             "الدروس" -> {
                 if (currentLesson == null) {
                     NativeCategoryInfo("الدروس", "${completed.size} من ${lessons?.length() ?: 0} مكتمل")
+                    if (lessons == null || lessons.length() == 0) NativeCategoryInfo("الدروس قيد الإعداد", "ستظهر الدروس بعد إعداد محتوى هذه الفئة ومراجعته.")
                     if (lessons != null) for (i in 0 until lessons.length()) {
                         val item = lessons.optJSONObject(i) ?: continue
                         Card(onClick = { lessonId = item.optString("id") }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
@@ -211,7 +255,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 }
             }
             "النمو", "المتابعة" -> {
-                val isFood = categoryName == "الأكل والوزن"
+                val isFood = isFoodWeight
                 NativeCategoryInfo(if (isFood) "قياسات النمو" else "متابعة يومية", if (isFood) "سجلي القياسات على جهازك. القياس الواحد لا يشخّص حالة." else "سجلي ملاحظة قصيرة لمتابعة التغير مع الوقت.")
                 OutlinedTextField(value = trackerDate, onValueChange = { trackerDate = it.take(10) }, label = { Text("التاريخ (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 if (isFood) {
@@ -257,6 +301,9 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 }
             }
             "المساعد" -> {
+                if (contentData.optString("editorialStatus") == "pending") {
+                    NativeCategoryInfo("المساعد التخصصي قيد الإعداد", "سيُفتح المساعد بعد نشر دليل هذه الفئة، حتى ترتبط إجاباته بمحتوى مراجع ومناسب للعمر.")
+                } else {
                 NativeCategoryInfo("اسألي المساعد", "${categoryName} · ${ageLabel.ifBlank { "اختاري عمر الطفل" }}. المساعد ليس بديلًا عن طبيب الأطفال.")
                 val suggestions = contentData.optJSONArray("suggestions")
                 if (suggestions != null) for (i in 0 until suggestions.length().coerceAtMost(4)) {
@@ -276,6 +323,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 if (answer.isNotBlank()) NativeCategoryInfo("الرد", answer)
                 if (assistantError.isNotBlank()) NativeCategoryInfo("تعذر الرد", assistantError)
                 Text("لا تشاركي معلومات حساسة عن طفلك. المعلومات عامة ولا تمثل تشخيصًا طبيًا.", color = CatMuted, fontSize = 11.sp)
+                }
             }
         }
         val sources = contentData.optJSONArray("sources")

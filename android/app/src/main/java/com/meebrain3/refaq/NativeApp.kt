@@ -198,7 +198,7 @@ fun NativeApp(activity: ComponentActivity) {
                                 else -> when (route.page) {
                                     "home" -> StageHome(onOpen = { stack.add(NativeRoute("stage", it)) })
                                     "stage" -> StageCategories(route.stage, onOpen = { name -> stack.add(NativeRoute("card", route.stage, name)) }, onRoutine = { stack.add(NativeRoute("routine", route.stage)) })
-                                    "card" -> if (route.stage == "0-2") NativeCategoryExperience(route.stage, route.category) else CategoryCard(route.stage, route.category, token)
+                                    "card" -> NativeCategoryExperience(route.stage, route.category)
                                     "routine" -> RoutineScreen(route.stage)
                                     "videos" -> VideosScreen()
                                     "specialist" -> SpecialistScreen()
