@@ -535,7 +535,17 @@ private fun AssistantScreen() {
         Button(enabled = !busy && question.isNotBlank() && category.isNotBlank(), onClick = {
             busy = true; error = ""; answer = ""
             scope.launch {
-                runCatching { NativeApi.askAssistant(stage, category, age, question) }
+                runCatching {
+                    val categoryData = if (stage == "0-2" && category == "الأكل والوزن") {
+                        NativeApi.foodWeightContent(stage, category)
+                    } else {
+                        val slug = runCatching { NativeContent.readJson(context, "data/assistant/index.json").optJSONObject(stage)?.optString(category)?.takeIf(String::isNotBlank) }.getOrNull()
+                        if (slug != null) NativeContent.readJson(context, "data/assistant/$stage/$slug.json")
+                        else NativeContent.readJson(context, "data/stage-$stage.json")
+                    }
+                    val categoryContext = NativeAssistantContext.build(categoryData, stage, category, age)
+                    NativeApi.askAssistant(stage, category, age, question, categoryContext)
+                }
                     .onSuccess { answer = it.optString("answer").ifBlank { "وصل الرد فارغًا." } }
                     .onFailure { error = it.message ?: "تعذر الوصول إلى المساعد" }
                 busy = false

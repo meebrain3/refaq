@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
-import { askAssistant } from '../lib/assistant'
+import { askAssistant, buildCategoryContext, generateNextLesson } from '../lib/assistant'
 import { buildPendingCategoryContent, loadCategoryContent } from '../lib/categoryContent'
 import './FoodWeight.css'
 import './CategoryPage.css'
@@ -116,6 +116,7 @@ function LessonBody({ lesson, age, done, onDone }) {
           <p className="fw-lesson-intro">{lesson.intro}</p>
         </div>
       </div>
+      {lesson.generated && <p className="fw-hint">مسودة مولّدة آليًا لهذا التخصص والعمر؛ راجعيها قبل تطبيقها، ولا تغني عن المختص.</p>}
 
       <h3 className="fw-label">الخلفية بسرعة</h3>
       <p className="fw-text">{band.science}</p>
@@ -160,7 +161,7 @@ function LessonBody({ lesson, age, done, onDone }) {
   )
 }
 
-function AssistantChat({ stage, category, age, ageLabel, suggestions }) {
+function AssistantChat({ stage, category, age, ageLabel, suggestions, data }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -180,7 +181,8 @@ function AssistantChat({ stage, category, age, ageLabel, suggestions }) {
     setMessages((old) => [...old, { id: `q-${Date.now()}`, role: 'user', text }])
     setInput('')
     try {
-      const reply = await askAssistant({ stage, category, age, question: text })
+      const categoryContext = buildCategoryContext({ stage, category, age, data })
+      const reply = await askAssistant({ stage, category, age, question: text, categoryContext })
       setMessages((old) => [
         ...old,
         {
@@ -421,6 +423,10 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   const [log, setLog] = useState(() => readLocal(`${storagePrefix}-log`, []))
   const [scenarioIndex, setScenarioIndex] = useState(0)
   const [scenarioAnswer, setScenarioAnswer] = useState(null)
+  const [generatedByAge, setGeneratedByAge] = useState(() => readLocal(`${storagePrefix}-ai-lessons`, {}))
+  const [generatedForPrefix, setGeneratedForPrefix] = useState(storagePrefix)
+  const [generatingLesson, setGeneratingLesson] = useState(false)
+  const [lessonError, setLessonError] = useState('')
 
   useEffect(() => {
     let alive = true
@@ -461,9 +467,18 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   useEffect(() => writeLocal(`${storagePrefix}-age`, age), [storagePrefix, age])
   useEffect(() => writeLocal(`${storagePrefix}-done`, completed), [storagePrefix, completed])
   useEffect(() => writeLocal(`${storagePrefix}-log`, log), [storagePrefix, log])
+  useEffect(() => {
+    setGeneratedByAge(readLocal(`${storagePrefix}-ai-lessons`, {}))
+    setGeneratedForPrefix(storagePrefix)
+  }, [storagePrefix])
+  useEffect(() => {
+    if (generatedForPrefix === storagePrefix) writeLocal(`${storagePrefix}-ai-lessons`, generatedByAge)
+  }, [storagePrefix, generatedForPrefix, generatedByAge])
 
   const ages = data?.ages || []
-  const lessons = data?.lessons || []
+  const baseLessons = data?.lessons || []
+  const generatedLessons = generatedByAge[age] || []
+  const lessons = [...baseLessons, ...generatedLessons]
   const scenarios = data?.scenarios || []
   const ageLabel = (ages.find((a) => a.id === age) || {}).label || ''
   const ageTitle = (ages.find((a) => a.id === age) || {}).title || ''
@@ -471,6 +486,23 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   const progress = lessons.length ? Math.round((completed.length / lessons.length) * 100) : 0
   const scenario = scenarios[scenarioIndex] || null
   const assistantUnavailable = data?.editorialStatus === 'pending' || data?.assistantStatus === 'pending'
+
+  async function generateLesson() {
+    if (generatingLesson) return
+    setGeneratingLesson(true)
+    setLessonError('')
+    try {
+      const categoryContext = buildCategoryContext({ stage: stageId, category, age, data })
+      const result = await generateNextLesson({ stage: stageId, category, age, categoryContext, lessonIndex: lessons.length + 1, previousLessons: lessons.map((lesson) => lesson.title) })
+      const lesson = { ...result.lesson, id: `generated-${age}-${Date.now()}`, generated: true }
+      setGeneratedByAge((old) => ({ ...old, [age]: [...(old[age] || []), lesson] }))
+      setLessonId(lesson.id)
+    } catch (err) {
+      setLessonError(err.message || 'تعذر توليد الدرس التالي.')
+    } finally {
+      setGeneratingLesson(false)
+    }
+  }
 
   return (
     <main className="screen">
@@ -582,7 +614,7 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
               <section className="fw-panel">
                 <h2 className="fw-label">الدروس</h2>
                 {lessons.length === 0 ? (
-                  <p className="fw-text">الدروس الخاصة بهذه الفئة ستظهر بعد إعداد محتواها ومراجعته.</p>
+                  <p className="fw-text">لم تُنشر دروس ثابتة لهذه الفئة بعد. يمكنك توليد مسودة للدرس التالي من سياق التخصص والعمر.</p>
                 ) : (
                   <ul className="fw-lesson-list">
                     {lessons.map((lesson) => (
@@ -599,6 +631,14 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                     ))}
                   </ul>
                 )}
+                <div className="fw-panel">
+                  <h3 className="fw-label">تابعي المسار</h3>
+                  <p className="fw-text">يُحفظ الدرس التالي على هذا الجهاز ضمن «{category}» وعمر {ageLabel}. الدروس المولدة آليًا مسودات تحتاج مراجعة قبل اعتمادها.</p>
+                  <button type="button" className="fw-hero-btn" onClick={generateLesson} disabled={generatingLesson}>
+                    {generatingLesson ? 'جاري إعداد الدرس…' : `ولّدي الدرس ${lessons.length + 1}`}
+                  </button>
+                  {lessonError && <p className="fw-hint fw-hint--error">{lessonError}</p>}
+                </div>
               </section>
             )}
 
@@ -689,6 +729,7 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                   age={age}
                   ageLabel={ageLabel}
                   suggestions={data.suggestions}
+                  data={data}
                 />
               )
             )}

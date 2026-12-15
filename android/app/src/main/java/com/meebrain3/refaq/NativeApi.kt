@@ -13,6 +13,7 @@ import java.net.URLEncoder
 /** شبكة Android الأصلية: لا يوجد WebView ولا تحميل واجهة من موقع خارجي. */
 object NativeApi {
     const val BASE_URL = "https://refaq-api.meebrain3.workers.dev"
+    const val CHAT_BASE_URL = "https://zazo-parents-demo-2.meebrain3.workers.dev"
     private const val TIMEOUT_MS = 15_000
 
     suspend fun me(token: String): JSONObject = request("GET", "/api/me", token = token) as JSONObject
@@ -42,27 +43,53 @@ object NativeApi {
             .takeIf { it.has("name") || it.has("phone") }
     }
 
-    suspend fun askAssistant(stage: String, category: String, age: String, question: String): JSONObject =
+    suspend fun askAssistant(stage: String, category: String, age: String, question: String, categoryContext: String = ""): JSONObject =
         request(
             "POST",
-            "/api/assistant/ask",
+            "/api/ask",
             body = JSONObject()
                 .put("stage", stage)
                 .put("category", category)
                 .put("age", age)
                 .put("question", question.trim().take(600))
+                .put("categoryContext", categoryContext.take(10000)),
+            baseUrl = CHAT_BASE_URL,
+            timeoutMs = 90000
         ) as JSONObject
+
+    suspend fun generateAssistantLesson(
+        stage: String,
+        category: String,
+        age: String,
+        categoryContext: String,
+        lessonIndex: Int,
+        previousLessons: List<String>,
+    ): JSONObject = request(
+        "POST",
+        "/api/lesson",
+        body = JSONObject()
+            .put("stage", stage)
+            .put("category", category)
+            .put("age", age)
+            .put("categoryContext", categoryContext.take(10000))
+            .put("lessonIndex", lessonIndex)
+            .put("previousLessons", JSONArray(previousLessons.takeLast(10))),
+        baseUrl = CHAT_BASE_URL,
+        timeoutMs = 90000
+    ) as JSONObject
 
     private suspend fun request(
         method: String,
         path: String,
         token: String? = null,
         body: JSONObject? = null,
+        baseUrl: String = BASE_URL,
+        timeoutMs: Int = TIMEOUT_MS,
     ): Any? = withContext(Dispatchers.IO) {
-        val connection = (URL(BASE_URL + path).openConnection() as HttpURLConnection).apply {
+        val connection = (URL(baseUrl + path).openConnection() as HttpURLConnection).apply {
             requestMethod = method
             connectTimeout = TIMEOUT_MS
-            readTimeout = TIMEOUT_MS
+            readTimeout = timeoutMs
             setRequestProperty("Accept", "application/json")
             token?.takeIf { it.isNotBlank() }?.let { setRequestProperty("Authorization", "Bearer $it") }
             if (body != null) {
@@ -108,4 +135,57 @@ object NativeContent {
 
     suspend fun readJson(context: Context, relativePath: String): JSONObject =
         JSONObject(readText(context, relativePath))
+}
+
+object NativeAssistantContext {
+    fun build(data: JSONObject?, stage: String, category: String, age: String): String {
+        val summary = JSONObject()
+            .put("stage", stage)
+            .put("category", category)
+            .put("age", JSONObject().put("id", age))
+        if (data == null) return summary.toString()
+        summary.put("stageTitle", data.optString("stageTitle"))
+            .put("description", data.optString("description"))
+            .put("reviewStatus", data.optString("editorialStatus"))
+            .put("reviewNote", data.optString("reviewNote"))
+
+        val ages = data.optJSONArray("ages")
+        if (ages != null) for (i in 0 until ages.length()) {
+            val item = ages.optJSONObject(i) ?: continue
+            if (item.optString("id") == age) {
+                summary.put("age", JSONObject().put("id", age).put("label", item.optString("label")).put("title", item.optString("title")))
+                break
+            }
+        }
+
+        val lessons = JSONArray()
+        val lessonArray = data.optJSONArray("lessons")
+        if (lessonArray != null) for (i in 0 until lessonArray.length()) {
+            val lesson = lessonArray.optJSONObject(i) ?: continue
+            val contents = lesson.optJSONObject("content")
+            val band = contents?.optJSONObject(age) ?: contents?.keys()?.asSequence()?.firstOrNull()?.let { contents.optJSONObject(it) }
+            lessons.put(JSONObject().put("title", lesson.optString("title")).put("intro", lesson.optString("intro")).put("ageContent", band ?: JSONObject()))
+        }
+        summary.put("lessons", lessons)
+            .put("quickTips", data.optJSONArray("quickTips") ?: JSONArray())
+            .put("doctorWhen", data.optJSONArray("doctorWhen") ?: JSONArray())
+        data.optJSONArray("categories")?.let { categories ->
+            for (i in 0 until categories.length()) {
+                val item = categories.optJSONObject(i) ?: continue
+                if (item.optString("name") == category) {
+                    summary.put("categorySummary", item.optJSONObject("card") ?: JSONObject())
+                    break
+                }
+            }
+        }
+        val sources = JSONArray()
+        data.optJSONArray("sources")?.let { sourceArray ->
+            for (i in 0 until sourceArray.length()) {
+                val source = sourceArray.optJSONObject(i) ?: continue
+                sources.put(JSONObject().put("label", source.optString("label")).put("url", source.optString("url")))
+            }
+        }
+        summary.put("sources", sources)
+        return summary.toString().take(10000)
+    }
 }

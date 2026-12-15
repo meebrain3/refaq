@@ -43,7 +43,7 @@ export default function CardView() {
         category={displayName}
         stageTitle={data?.title}
         initialTab={initialTab}
-        initialContent={live.assistantContent}
+        initialContent={stageId === '6-8' ? undefined : live.assistantContent}
       />
     )
   }

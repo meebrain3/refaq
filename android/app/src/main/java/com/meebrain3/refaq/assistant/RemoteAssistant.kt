@@ -1,5 +1,6 @@
 package com.meebrain3.refaq.assistant
 
+import com.meebrain3.refaq.NativeApi
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -10,19 +11,20 @@ import java.net.URL
  */
 object RemoteAssistant {
 
-    fun ask(stage: String, category: String, age: String, question: String): JSONObject? = runCatching {
+    fun ask(stage: String, category: String, age: String, question: String, categoryContext: String = ""): JSONObject? = runCatching {
         val body = JSONObject()
             .put("stage", stage)
             .put("category", category)
             .put("age", age)
             .put("question", question)
+            .put("categoryContext", categoryContext.take(10000))
             .toString()
 
-        val conn = URL("${ContentStore.API_BASE}/api/assistant/ask").openConnection() as HttpURLConnection
+        val conn = URL("${NativeApi.CHAT_BASE_URL}/api/ask").openConnection() as HttpURLConnection
         conn.requestMethod = "POST"
         conn.doOutput = true
         conn.connectTimeout = 8000
-        conn.readTimeout = 30000
+        conn.readTimeout = 90000
         conn.setRequestProperty("content-type", "application/json; charset=utf-8")
         try {
             conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }

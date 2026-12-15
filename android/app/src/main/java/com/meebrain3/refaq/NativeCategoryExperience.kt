@@ -126,6 +126,9 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
     var answer by remember(stageId, categoryName) { mutableStateOf("") }
     var assistantError by remember(stageId, categoryName) { mutableStateOf("") }
     var asking by remember(stageId, categoryName) { mutableStateOf(false) }
+    var generationError by remember(stageId, categoryName) { mutableStateOf("") }
+    var generatingLesson by remember(stageId, categoryName) { mutableStateOf(false) }
+    var generatedRevision by remember(stageId, categoryName) { mutableStateOf(0) }
 
     LaunchedEffect(stageId, categoryName) {
         loading = true
@@ -154,7 +157,12 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
     val ageInfo = findJson(ages, "id", selectedAge)
     val ageLabel = ageInfo?.optString("label").orEmpty()
     val ageTitle = ageInfo?.optString("title").orEmpty()
-    val currentLesson = findJson(lessons, "id", lessonId)
+    val generatedLessons = remember(key, selectedAge, generatedRevision) { readObjects(prefs.getString("$key:ai:$selectedAge", "[]")) }
+    val allLessons = buildList<JSONObject> {
+        for (i in 0 until (lessons?.length() ?: 0)) lessons?.optJSONObject(i)?.let(::add)
+        addAll(generatedLessons)
+    }
+    val currentLesson = allLessons.firstOrNull { it.optString("id") == lessonId }
     val tabs = listOf("الرئيسية", "الدروس", "المحاكاة", "النمو", "المساعد")
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
@@ -211,25 +219,43 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 if (tips != null && tips.length() > 0) NativeCategoryList("نصائح سريعة", tips)
                 val doctor = contentData.optJSONArray("doctorWhen")
                 if (doctor != null && doctor.length() > 0) NativeCategoryList("متى أستشير الطبيب؟", doctor, warning = true)
-                val total = lessons?.length() ?: 0
-                NativeCategoryInfo("تقدم الدروس", "${completed.size} من $total مكتمل")
+                NativeCategoryInfo("تقدم الدروس", "${completed.size} من ${allLessons.size} مكتمل")
                 Button(onClick = { selectedTab = "الدروس" }, modifier = Modifier.fillMaxWidth()) { Text("افتحي الدروس") }
                 val suggestions = contentData.optJSONArray("suggestions")
                 if (suggestions != null && suggestions.length() > 0) NativeCategoryList("أسئلة مقترحة للمساعد", suggestions)
             }
             "الدروس" -> {
                 if (currentLesson == null) {
-                    NativeCategoryInfo("الدروس", "${completed.size} من ${lessons?.length() ?: 0} مكتمل")
-                    if (lessons == null || lessons.length() == 0) NativeCategoryInfo("الدروس قيد الإعداد", "ستظهر الدروس بعد إعداد محتوى هذه الفئة ومراجعته.")
-                    if (lessons != null) for (i in 0 until lessons.length()) {
-                        val item = lessons.optJSONObject(i) ?: continue
+                    NativeCategoryInfo("الدروس", "${completed.size} من ${allLessons.size} مكتمل")
+                    if (allLessons.isEmpty()) NativeCategoryInfo("الدروس قيد الإعداد", "يمكنك توليد مسودة للدرس التالي من سياق التخصص والعمر.")
+                    allLessons.forEach { item ->
                         Card(onClick = { lessonId = item.optString("id") }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
                             Column(Modifier.padding(15.dp)) {
-                                Text("${item.optString("icon")}  ${item.optString("title")}${if (item.optString("id") in completed) "  ✓" else ""}", fontWeight = FontWeight.Bold, color = CatInk)
+                                Text("${item.optString("icon")}  ${item.optString("title")}${if (item.optString("id") in completed) "  ✓" else ""}${if (item.optBoolean("generated")) " · مسودة" else ""}", fontWeight = FontWeight.Bold, color = CatInk)
                                 Text(item.optString("intro"), color = CatMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 5.dp))
                             }
                         }
                     }
+                    Button(enabled = !generatingLesson, onClick = {
+                        generatingLesson = true
+                        generationError = ""
+                        scope.launch {
+                            runCatching {
+                                val contextText = NativeAssistantContext.build(contentData, stageId, categoryName, selectedAge)
+                                val response = NativeApi.generateAssistantLesson(stageId, categoryName, selectedAge, contextText, allLessons.size + 1, allLessons.map { it.optString("title") })
+                                val lesson = response.optJSONObject("lesson") ?: throw IllegalStateException("لم يصل الدرس")
+                                val id = "generated-$selectedAge-${System.currentTimeMillis()}"
+                                lesson.put("id", id).put("generated", true)
+                                val saved = JSONArray().also { array -> generatedLessons.forEach { array.put(it) }; array.put(lesson) }
+                                prefs.edit().putString("$key:ai:$selectedAge", saved.toString()).apply()
+                                generatedRevision += 1
+                                lessonId = id
+                            }.onFailure { generationError = it.message ?: "تعذر توليد الدرس التالي" }
+                            generatingLesson = false
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(if (generatingLesson) "جاري إعداد الدرس…" else "ولّدي الدرس ${allLessons.size + 1}") }
+                    if (generationError.isNotBlank()) NativeCategoryInfo("تعذر توليد الدرس", generationError)
+                    NativeCategoryInfo("تنبيه", "المسودات المولدة آليًا تحتاج مراجعة قبل اعتمادها، ولا تغني عن المختص.")
                 } else {
                     TextButton(onClick = { lessonId = "" }) { Text("‹ كل الدروس", color = CatGreen) }
                     NativeLessonDetail(currentLesson, selectedAge, lessonId in completed) {
@@ -319,7 +345,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 Button(enabled = !asking && question.isNotBlank(), onClick = {
                     asking = true; assistantError = ""; answer = ""
                     scope.launch {
-                        runCatching { NativeApi.askAssistant(stageId, categoryName, selectedAge, question) }
+                        runCatching { NativeApi.askAssistant(stageId, categoryName, selectedAge, question, NativeAssistantContext.build(contentData, stageId, categoryName, selectedAge)) }
                             .onSuccess { answer = it.optString("answer").ifBlank { "لم يصل رد واضح، جرّبي صياغة السؤال بطريقة أخرى." } }
                             .onFailure { assistantError = it.message ?: "تعذر الوصول إلى المساعد" }
                         asking = false
@@ -346,6 +372,7 @@ private fun NativeLessonDetail(lesson: JSONObject, ageId: String, isDone: Boolea
     val band = contents?.optJSONObject(ageId) ?: contents?.keys()?.asSequence()?.firstOrNull()?.let { contents.optJSONObject(it) }
     Text("${lesson.optString("icon")} ${lesson.optString("title")}", color = CatGreen, fontWeight = FontWeight.Bold, fontSize = 19.sp)
     if (lesson.optString("intro").isNotBlank()) Text(lesson.optString("intro"), color = CatMuted)
+    if (lesson.optBoolean("generated")) NativeCategoryInfo("مسودة مولّدة آليًا", "راجعي محتوى هذا الدرس قبل تطبيقه أو اعتماده، ولا يغني عن المختص.")
     if (band == null) NativeCategoryInfo("تفاصيل الدرس", lesson.optString("intro")) else {
         listOf("الخلفية بسرعة" to "science", "شكله في السن ده" to "behavior").forEach { (title, field) ->
             if (band.optString(field).isNotBlank()) NativeCategoryInfo(title, band.optString(field))

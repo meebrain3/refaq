@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
-import { askAssistant, loadFoodWeight } from '../lib/assistant'
+import { askAssistant, buildCategoryContext, generateNextLesson, loadFoodWeight } from '../lib/assistant'
 import './FoodWeight.css'
 
 const STAGE = '0-2'
@@ -9,6 +9,7 @@ const CATEGORY = 'الأكل والوزن'
 const KEY_COMPLETED = 'baraem-food-completed'
 const KEY_GROWTH = 'baraem-food-growth'
 const KEY_AGE = 'baraem-food-age'
+const KEY_AI_LESSONS = 'baraem-food-ai-lessons'
 
 const TABS = [
   ['home', 'الرئيسية'],
@@ -129,6 +130,7 @@ function LessonBody({ lesson, age, done, onDone }) {
           <p className="fw-lesson-intro">{lesson.intro}</p>
         </div>
       </div>
+      {lesson.generated && <p className="fw-hint">مسودة مولّدة آليًا لهذا التخصص والعمر؛ راجعيها قبل تطبيقها، ولا تغني عن المختص.</p>}
 
       <h3 className="fw-label">الخلفية بسرعة</h3>
       <p className="fw-text">{band.science}</p>
@@ -173,7 +175,7 @@ function LessonBody({ lesson, age, done, onDone }) {
   )
 }
 
-function AssistantChat({ age, ageLabel }) {
+function AssistantChat({ age, ageLabel, data }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -193,7 +195,8 @@ function AssistantChat({ age, ageLabel }) {
     setMessages((old) => [...old, { id: `q-${Date.now()}`, role: 'user', text }])
     setInput('')
     try {
-      const reply = await askAssistant({ stage: STAGE, category: CATEGORY, age, question: text })
+      const categoryContext = buildCategoryContext({ stage: STAGE, category: CATEGORY, age, data })
+      const reply = await askAssistant({ stage: STAGE, category: CATEGORY, age, question: text, categoryContext })
       setMessages((old) => [
         ...old,
         {
@@ -298,6 +301,9 @@ export default function FoodWeight({ stageId, stageTitle }) {
   const [age, setAge] = useState(() => readLocal(KEY_AGE, '12-18'))
   const [lessonId, setLessonId] = useState(null)
   const [completed, setCompleted] = useState(() => readLocal(KEY_COMPLETED, []))
+  const [generatedByAge, setGeneratedByAge] = useState(() => readLocal(KEY_AI_LESSONS, {}))
+  const [generatingLesson, setGeneratingLesson] = useState(false)
+  const [lessonError, setLessonError] = useState('')
   const [growth, setGrowth] = useState(() => readLocal(KEY_GROWTH, []))
   const [scenarioIndex, setScenarioIndex] = useState(0)
   const [scenarioAnswer, setScenarioAnswer] = useState(null)
@@ -325,9 +331,12 @@ export default function FoodWeight({ stageId, stageTitle }) {
   useEffect(() => writeLocal(KEY_AGE, age), [age])
   useEffect(() => writeLocal(KEY_COMPLETED, completed), [completed])
   useEffect(() => writeLocal(KEY_GROWTH, growth), [growth])
+  useEffect(() => writeLocal(KEY_AI_LESSONS, generatedByAge), [generatedByAge])
 
   const ages = data?.ages || []
-  const lessons = data?.lessons || []
+  const baseLessons = data?.lessons || []
+  const generatedLessons = generatedByAge[age] || []
+  const lessons = [...baseLessons, ...generatedLessons]
   const ageLabel = (ages.find((a) => a.id === age) || {}).label || ''
   const ageTitle = (ages.find((a) => a.id === age) || {}).title || ''
   const currentLesson = lessons.find((lesson) => lesson.id === lessonId) || null
@@ -383,6 +392,23 @@ export default function FoodWeight({ stageId, stageTitle }) {
   }
 
   const scenario = data?.scenarios?.[scenarioIndex] || null
+
+  async function generateLesson() {
+    if (generatingLesson) return
+    setGeneratingLesson(true)
+    setLessonError('')
+    try {
+      const categoryContext = buildCategoryContext({ stage: STAGE, category: CATEGORY, age, data })
+      const result = await generateNextLesson({ stage: STAGE, category: CATEGORY, age, categoryContext, lessonIndex: lessons.length + 1, previousLessons: lessons.map((lesson) => lesson.title) })
+      const lesson = { ...result.lesson, id: `generated-${age}-${Date.now()}`, generated: true }
+      setGeneratedByAge((old) => ({ ...old, [age]: [...(old[age] || []), lesson] }))
+      setLessonId(lesson.id)
+    } catch (err) {
+      setLessonError(err.message || 'تعذر توليد الدرس التالي.')
+    } finally {
+      setGeneratingLesson(false)
+    }
+  }
 
   return (
     <main className="screen">
@@ -481,6 +507,14 @@ export default function FoodWeight({ stageId, stageTitle }) {
                     </li>
                   ))}
                 </ul>
+                <div className="fw-panel">
+                  <h3 className="fw-label">تابعي المسار</h3>
+                  <p className="fw-text">يُحفظ الدرس التالي على هذا الجهاز ضمن «{CATEGORY}» وعمر {ageLabel}. الدروس المولدة آليًا مسودات تحتاج مراجعة قبل اعتمادها.</p>
+                  <button type="button" className="fw-hero-btn" onClick={generateLesson} disabled={generatingLesson}>
+                    {generatingLesson ? 'جاري إعداد الدرس…' : `ولّدي الدرس ${lessons.length + 1}`}
+                  </button>
+                  {lessonError && <p className="fw-hint fw-hint--error">{lessonError}</p>}
+                </div>
               </section>
             )}
 
@@ -633,7 +667,7 @@ export default function FoodWeight({ stageId, stageTitle }) {
               </>
             )}
 
-            {tab === 'assistant' && <AssistantChat age={age} ageLabel={ageLabel} />}
+            {tab === 'assistant' && <AssistantChat age={age} ageLabel={ageLabel} data={data} />}
           </>
         )}
       </div>

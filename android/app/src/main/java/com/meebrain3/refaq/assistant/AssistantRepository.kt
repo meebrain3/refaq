@@ -25,6 +25,7 @@ class AssistantRepository(
         val category = request.optString("category").trim()
         val age = request.optString("age").trim()
         val question = request.optString("question").trim().take(600)
+        val categoryContext = request.optString("categoryContext").take(10000)
 
         if (question.isBlank()) {
             reply(id, "error", "اكتبي سؤالك الأول.", "rule", started)
@@ -43,7 +44,7 @@ class AssistantRepository(
         val body = withContext(Dispatchers.IO) { content.load(stage, category) }
 
         // 1) Workers AI لو فيه نت
-        val remote = withContext(Dispatchers.IO) { RemoteAssistant.ask(stage, category, age, question) }
+        val remote = withContext(Dispatchers.IO) { RemoteAssistant.ask(stage, category, age, question, categoryContext) }
         if (remote != null) {
             val answer = remote.optString("answer")
             if (answer.isNotBlank()) {

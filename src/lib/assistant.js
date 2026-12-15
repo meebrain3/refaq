@@ -1,7 +1,9 @@
 // عميل المساعد الذكي.
 // على أندرويد: الجسر (BaraemNative) بيمسك السؤال بنفسه — قواعد، وبعدها Workers AI،
 // وبعدها رد متجمّع من محتوى الفئة أوفلاين.
-import { API_BASE, apiFetch } from './api'
+import { API_BASE } from './api'
+
+export const CHAT_API_BASE = 'https://zazo-parents-demo-2.meebrain3.workers.dev'
 
 const cache = new Map()
 
@@ -47,7 +49,7 @@ if (typeof window !== 'undefined' && !window.__baraemResult) {
     const entry = nativePending.get(id)
     if (!entry) return
     nativePending.delete(id)
-    if (payload.kind === 'answer' || payload.kind === 'doctor' || payload.kind === 'scope') {
+    if (payload.kind === 'answer' || payload.kind === 'doctor' || payload.kind === 'scope' || payload.kind === 'no_content') {
       entry.resolve(payload)
     } else {
       entry.reject(new Error(payload.answer || 'مش قادر أوصل للرد'))
@@ -85,52 +87,61 @@ export async function loadFoodWeight(stage, category) {
   return data
 }
 
-export async function askAssistant({ stage, category, age, question }) {
+export function buildCategoryContext({ stage, category, age, data }) {
+  if (!data || typeof data !== 'object') return ''
+  const ageInfo = (data.ages || []).find((item) => item.id === age) || null
+  const lessons = (data.lessons || []).map((lesson) => {
+    const content = lesson.content || {}
+    return {
+      title: lesson.title,
+      intro: lesson.intro,
+      ageContent: content[age] || content[Object.keys(content)[0]] || null
+    }
+  })
+  const compact = {
+    stage: data.stage || stage,
+    stageTitle: data.stageTitle || '',
+    category: data.category || category,
+    age: ageInfo ? { id: ageInfo.id, label: ageInfo.label, title: ageInfo.title } : { id: age },
+    description: data.description || '',
+    reviewStatus: data.editorialStatus || '',
+    reviewNote: data.reviewNote || '',
+    lessons,
+    quickTips: data.quickTips || [],
+    doctorWhen: data.doctorWhen || [],
+    sources: (data.sources || []).map((source) => ({ label: source.label, url: source.url }))
+  }
+  try { return JSON.stringify(compact).slice(0, 10000) } catch { return '' }
+}
+
+async function chatRequest(path, payload) {
+  const response = await fetch(`${CHAT_API_BASE}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  const text = await response.text()
+  let data = null
+  try { data = text ? JSON.parse(text) : null } catch { data = null }
+  if (!response.ok) throw new Error((data && (data.error || data.detail)) || `الرد ما وصلش (${response.status})`)
+  return data || {}
+}
+
+export async function generateNextLesson({ stage, category, age, categoryContext, lessonIndex, previousLessons }) {
+  return chatRequest('/api/lesson', { stage, category, age, categoryContext, lessonIndex, previousLessons })
+}
+
+export async function askAssistant({ stage, category, age, question, categoryContext }) {
   // طول ما التطبيق فيه جسر، سلسلة الأندرويد بتحكم بنفسها:
   // قواعد → نموذج محلي → Workers AI → رد متجمّع من محتوى الفئة (أوفلاين).
   const bridge = nativeBridge()
   if (bridge) {
     try {
-      return await askNative(bridge, { stage, category, age, question })
+      return await askNative(bridge, { stage, category, age, question, categoryContext })
     } catch {
       // الجسر ما قدرش: نكمل على الشبكة زي الأول
     }
   }
 
-  // فئة الأكل والوزن لها endpoint قديم وواجهة خاصة؛ باقي الفئات تستخدم بحث المرحلة وGroq.
-  if (!(stage === '0-2' && category === 'الأكل والوزن')) {
-    try {
-      const reply = await apiFetch('/api/chat', {
-        method: 'POST',
-        body: JSON.stringify({ stage, category, question }),
-      })
-      if (reply.kind === 'no_content' && reply.specialist?.name) {
-        reply.answer = `${reply.answer}\n${reply.specialist.name}${reply.specialist.contact ? ` · ${reply.specialist.contact}` : ''}`
-      }
-      return reply
-    } catch (error) {
-      if (/missing_session|bad_session|session_expired/.test(error.message || '')) {
-        throw new Error('سجّلي الدخول أولًا عشان تستخدمي المساعد.')
-      }
-      throw error
-    }
-  }
-
-  const res = await fetch(`${API_BASE}/api/assistant/ask`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ stage, category, age, question })
-  })
-  const text = await res.text()
-  let data = null
-  try {
-    data = text ? JSON.parse(text) : null
-  } catch {
-    data = null
-  }
-  if (!res.ok) {
-    const detail = data && (data.detail || data.error)
-    throw new Error(detail || `الرد ما وصلش (${res.status})`)
-  }
-  return data
+  return chatRequest('/api/ask', { stage, category, age, question, categoryContext })
 }
