@@ -470,6 +470,7 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   const currentLesson = lessons.find((lesson) => lesson.id === lessonId) || null
   const progress = lessons.length ? Math.round((completed.length / lessons.length) * 100) : 0
   const scenario = scenarios[scenarioIndex] || null
+  const assistantUnavailable = data?.editorialStatus === 'pending' || data?.assistantStatus === 'pending'
 
   return (
     <main className="screen">
@@ -513,6 +514,12 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                     <p className="fw-text">لن نعرض نصائح عامة على أنها إرشادات متخصصة. يجري إعداد دليل مناسب للعمر والفئة ومراجعته قبل نشره.</p>
                   </section>
                 )}
+                {data.editorialStatus === 'review-required' && (
+                  <section className="fw-panel cp-doctor">
+                    <h2 className="fw-label fw-label--warn">المحتوى بانتظار المراجعة</h2>
+                    <p className="fw-text">{data.reviewNote || 'تُعرض الدروس كما وردت في الملف المرفق، وتحتاج إلى مراجعة تحريرية ومصادر قبل تفعيل المساعد التخصصي.'}</p>
+                  </section>
+                )}
 
                 <section className="fw-panel fw-hero">
                   <p className="fw-hero-kicker">{ageLabel}</p>
@@ -520,8 +527,8 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                   <p className="fw-hero-text">
                     {data.homeIntro || `اسألي المساعد عن أي موقف في «${category}»، وهيرجعلك بخطة عملية من محتوى المرحلة دي.`}
                   </p>
-                  <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')} disabled={data.editorialStatus === 'pending'}>
-                    {data.editorialStatus === 'pending' ? 'المساعد قيد الإعداد' : 'اسألي المساعد'}
+                  <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')} disabled={assistantUnavailable}>
+                    {assistantUnavailable ? (data.assistantStatus === 'pending' ? 'المساعد قيد المراجعة' : 'المساعد قيد الإعداد') : 'اسألي المساعد'}
                   </button>
                 </section>
 
@@ -670,10 +677,10 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
             )}
 
             {tab === 'assistant' && (
-              data.editorialStatus === 'pending' ? (
+              assistantUnavailable ? (
                 <section className="fw-panel">
-                  <h2 className="fw-lesson-title">المساعد التخصصي</h2>
-                  <p className="fw-text">سيُفتح المساعد لهذه الفئة بعد نشر دليلها، حتى تكون إجاباته مرتبطة بمحتوى مناسب للعمر.</p>
+                  <h2 className="fw-lesson-title">{data.assistantStatus === 'pending' ? 'المساعد التخصصي قيد المراجعة' : 'المساعد التخصصي قيد الإعداد'}</h2>
+                  <p className="fw-text">{data.assistantStatus === 'pending' ? (data.reviewNote || 'سيُفعّل المساعد بعد مراجعة المحتوى وإضافة مصادر مناسبة للعمر.') : 'سيُفتح المساعد لهذه الفئة بعد نشر دليلها، حتى تكون إجاباته مرتبطة بمحتوى مناسب للعمر.'}</p>
                 </section>
               ) : (
                 <AssistantChat

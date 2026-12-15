@@ -196,6 +196,9 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 if (contentData.optString("editorialStatus") == "pending") {
                     NativeCategoryInfo("المحتوى التفصيلي قيد الإعداد", "لن نعرض نصائح عامة على أنها إرشادات متخصصة. سيُنشر الدليل بعد إعداده ومراجعته بما يناسب العمر والفئة.")
                 }
+                if (contentData.optString("editorialStatus") == "review-required") {
+                    NativeCategoryInfo("المحتوى بانتظار المراجعة", contentData.optString("reviewNote", "تُعرض الدروس كما وردت في الملف المرفق، وتحتاج إلى مراجعة ومصادر قبل تفعيل المساعد التخصصي."))
+                }
                 if (isFoodWeight) {
                     Text("أفكار وجبات", color = CatGreen, fontWeight = FontWeight.Bold)
                     val meals = contentData.optJSONArray("mealIdeas")
@@ -301,8 +304,11 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 }
             }
             "المساعد" -> {
-                if (contentData.optString("editorialStatus") == "pending") {
-                    NativeCategoryInfo("المساعد التخصصي قيد الإعداد", "سيُفتح المساعد بعد نشر دليل هذه الفئة، حتى ترتبط إجاباته بمحتوى مراجع ومناسب للعمر.")
+                if (contentData.optString("editorialStatus") == "pending" || contentData.optString("assistantStatus") == "pending") {
+                    val assistantUnderReview = contentData.optString("assistantStatus") == "pending"
+                    val assistantMessage = if (assistantUnderReview) contentData.optString("reviewNote", "سيُفعّل المساعد بعد مراجعة المحتوى وإضافة مصادر مناسبة للعمر.") else "سيُفتح المساعد بعد نشر دليل هذه الفئة، حتى ترتبط إجاباته بمحتوى مراجع ومناسب للعمر."
+                    val assistantTitle = if (assistantUnderReview) "المساعد التخصصي قيد المراجعة" else "المساعد التخصصي قيد الإعداد"
+                    NativeCategoryInfo(assistantTitle, assistantMessage)
                 } else {
                 NativeCategoryInfo("اسألي المساعد", "${categoryName} · ${ageLabel.ifBlank { "اختاري عمر الطفل" }}. المساعد ليس بديلًا عن طبيب الأطفال.")
                 val suggestions = contentData.optJSONArray("suggestions")

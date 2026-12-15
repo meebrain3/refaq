@@ -47,13 +47,14 @@ function normalizeCategory(category, fallbackCategories = []) {
 function normalizeStage(stage, fallback = {}) {
   const apiCategories = Array.isArray(stage.categories) ? stage.categories : []
   const categories = apiCategories.map((category) => normalizeCategory(category, fallback.categories || []))
+  const apiReadyCount = categories.filter((category) => category.ready || category.card).length
   return {
     ...fallback,
     id: stage.id || fallback.id,
     title: stage.title || fallback.title,
     cases: Number.isFinite(Number(stage.cases)) ? Number(stage.cases) : fallback.cases,
     categoryCount: categories.length || Number(stage.categoryCount ?? stage.category_count ?? fallback.categoryCount ?? 0),
-    readyCount: categories.filter((category) => category.ready || category.card).length,
+    readyCount: Math.max(apiReadyCount, Number(fallback.readyCount) || 0),
     categories,
     routine: fallback.routine || [],
     source: 'api',
