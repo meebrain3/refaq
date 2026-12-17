@@ -1,7 +1,7 @@
 // عميل المساعد الذكي.
 // على أندرويد: الجسر (BaraemNative) بيمسك السؤال بنفسه — قواعد، وبعدها Workers AI،
 // وبعدها رد متجمّع من محتوى الفئة أوفلاين.
-import { API_BASE } from './api'
+import { API_BASE, apiFetch } from './api'
 
 export const CHAT_API_BASE = 'https://zazo-parents-demo-2.meebrain3.workers.dev'
 
@@ -129,6 +129,17 @@ async function chatRequest(path, payload) {
 
 export async function generateNextLesson({ stage, category, age, categoryContext, lessonIndex, previousLessons }) {
   return chatRequest('/api/lesson', { stage, category, age, categoryContext, lessonIndex, previousLessons })
+}
+
+export async function generateStageScenario({ stage, category, age, question = '' }) {
+  return apiFetch('/api/chat/scenario', {
+    method: 'POST',
+    body: JSON.stringify({
+      stage,
+      category,
+      question: [age, question].filter(Boolean).join(': ').slice(0, 400)
+    })
+  })
 }
 
 export async function askAssistant({ stage, category, age, question, categoryContext }) {
