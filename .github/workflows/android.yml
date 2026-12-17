@@ -119,6 +119,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_NAME: ${{ inputs.version_name || format('1.0.{0}', github.run_number) }}
         run: |
           set -euo pipefail
           gh release view android-latest >/dev/null 2>&1 \
@@ -129,3 +130,8 @@ jobs:
             || gh release create rn-ota --title "براعم — كل الإصدارات" \
                  --notes "موقع براعم React/Vite، وحزم محتوى OTA، وتطبيق Android أصلي مبني بـ Kotlin وJetpack Compose مع ملفات APK/AAB موقّعة."
           gh release upload rn-ota android/out/*.apk android/out/*.aab --clobber
+          TAG="$VERSION_NAME"
+          NOTES="تحديث براعم ${VERSION_NAME}: محتوى عربي متخصص للمراحل ٣–٥ و٦–٨ و٩–١١ و١٢–١٤ و١٥–١٨، مع تحديث موارد أندرويد وتحسين فهرسة المحتوى."
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --title "براعم ${VERSION_NAME}" --target "$GITHUB_SHA" --notes "$NOTES"
+          gh release upload "$TAG" android/out/*.apk android/out/*.aab --clobber
