@@ -103,7 +103,7 @@ private fun pendingNativeCategoryContent(stageId: String, categoryName: String):
 }
 
 @Composable
-fun NativeCategoryExperience(stageId: String, categoryName: String) {
+fun NativeCategoryExperience(stageId: String, categoryName: String, sessionToken: String) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("refaq_native_categories", Context.MODE_PRIVATE) }
@@ -116,6 +116,11 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
     var selectedAge by remember(stageId, categoryName) { mutableStateOf("") }
     var lessonId by remember(stageId, categoryName) { mutableStateOf("") }
     var scenarioIndex by remember(stageId, categoryName) { mutableStateOf(0) }
+    var generatedScenario by remember(stageId, categoryName) { mutableStateOf<JSONObject?>(null) }
+    var scenarioFallback by remember(stageId, categoryName) { mutableStateOf(false) }
+    var scenarioNotice by remember(stageId, categoryName) { mutableStateOf("") }
+    var scenarioError by remember(stageId, categoryName) { mutableStateOf("") }
+    var generatingScenario by remember(stageId, categoryName) { mutableStateOf(false) }
     var scenarioAnswer by remember(stageId, categoryName) { mutableStateOf<Int?>(null) }
     var completed by remember(stageId, categoryName) { mutableStateOf(readStringSet(prefs.getString("$key:done", "[]"))) }
     var records by remember(stageId, categoryName) { mutableStateOf(readObjects(prefs.getString("$key:records", "[]"))) }
@@ -129,6 +134,46 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
     var generationError by remember(stageId, categoryName) { mutableStateOf("") }
     var generatingLesson by remember(stageId, categoryName) { mutableStateOf(false) }
     var generatedRevision by remember(stageId, categoryName) { mutableStateOf(0) }
+
+    fun generateScenario() {
+        if (generatingScenario) return
+        generatingScenario = true
+        scenarioError = ""
+        scenarioNotice = ""
+        scenarioFallback = false
+        scope.launch {
+            runCatching {
+                NativeApi.generateStageScenario(
+                    stageId,
+                    categoryName,
+                    "${selectedAge}: موقف عملي واختيارات مناسبة للعمر والفئة",
+                    sessionToken
+                )
+            }.onSuccess { response ->
+                val scenario = response.optJSONObject("scenario")
+                if (response.optString("kind") == "scenario" && scenario != null) {
+                    generatedScenario = scenario
+                    scenarioAnswer = null
+                } else {
+                    generatedScenario = null
+                    scenarioFallback = false
+                    scenarioAnswer = null
+                    scenarioNotice = response.optString("answer", "المحتوى المتاح لا يكفي لإعداد موقف موثوق لهذه الفئة.")
+                }
+            }.onFailure { error ->
+                generatedScenario = null
+                scenarioAnswer = null
+                val fallback = data?.optJSONArray("scenarios")
+                if (fallback != null && fallback.length() > 0) {
+                    scenarioFallback = true
+                    scenarioNotice = "تعذر الاتصال بالخدمة. نعرض موقفًا ثابتًا كبديل."
+                } else {
+                    scenarioError = error.message ?: "تعذر إعداد الموقف التدريبي"
+                }
+            }
+            generatingScenario = false
+        }
+    }
 
     LaunchedEffect(stageId, categoryName) {
         loading = true
@@ -154,6 +199,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
     val ages = data?.optJSONArray("ages")
     val lessons = data?.optJSONArray("lessons")
     val scenarios = data?.optJSONArray("scenarios")
+    val activeScenario = generatedScenario ?: if (scenarioFallback) scenarios?.optJSONObject(scenarioIndex % (scenarios.length().coerceAtLeast(1))) else null
     val ageInfo = findJson(ages, "id", selectedAge)
     val ageLabel = ageInfo?.optString("label").orEmpty()
     val ageTitle = ageInfo?.optString("title").orEmpty()
@@ -184,7 +230,16 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 for (i in 0 until ages.length()) {
                     val age = ages.optJSONObject(i) ?: continue
                     val id = age.optString("id")
-                    TextButton(onClick = { selectedAge = id; lessonId = "" }) {
+                    TextButton(onClick = {
+                        selectedAge = id
+                        lessonId = ""
+                        generatedScenario = null
+                        scenarioFallback = false
+                        scenarioAnswer = null
+                        scenarioNotice = ""
+                        scenarioError = ""
+                        scenarioIndex = 0
+                    }) {
                         Text(if (id == selectedAge) "✓ ${age.optString("label")}" else age.optString("label"), color = if (id == selectedAge) CatGreen else CatInk, fontSize = 12.sp)
                     }
                 }
@@ -265,9 +320,17 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                 }
             }
             "المحاكاة" -> {
-                val scenario = scenarios?.optJSONObject(scenarioIndex % (scenarios.length().coerceAtLeast(1)))
-                if (scenario == null) NativeCategoryInfo("المحاكاة", "لا توجد مواقف تدريبية منشورة لهذه الفئة بعد.") else {
-                    NativeCategoryInfo("موقف ${scenarioIndex + 1} من ${scenarios?.length()}", scenario.optString("title"))
+                NativeCategoryInfo("موقف تدريبي من محتوى المرحلة", "تُنشأ المواقف عند الطلب من محتوى المرحلة والفئة المختارة. المواقف الثابتة لا تظهر إلا كبديل عند تعذر الاتصال.")
+                Button(enabled = !generatingScenario, onClick = {
+                    if (scenarioFallback) scenarioIndex += 1
+                    generateScenario()
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (generatingScenario) "جاري إعداد الموقف…" else if (activeScenario != null) "ولّدي موقفًا جديدًا" else "ولّدي موقفًا تدريبيًا")
+                }
+                if (scenarioError.isNotBlank()) NativeCategoryInfo("تعذر إعداد الموقف", scenarioError)
+                if (scenarioNotice.isNotBlank()) NativeCategoryInfo("تنبيه", scenarioNotice)
+                activeScenario?.let { scenario ->
+                    NativeCategoryInfo(scenario.optString("title", "موقف تدريبي"), "")
                     Text(scenario.optString("text"), color = CatInk, fontSize = 15.sp, lineHeight = 23.sp)
                     val options = scenario.optJSONArray("options")
                     if (options != null) for (i in 0 until options.length()) {
@@ -279,7 +342,10 @@ fun NativeCategoryExperience(stageId: String, categoryName: String) {
                     }
                     scenarioAnswer?.let {
                         NativeCategoryInfo(if (it == scenario.optInt("correct", -1)) "اختيار مناسب" else "لنجرب مرة أخرى", scenario.optString("explain"))
-                        Button(onClick = { scenarioIndex = (scenarioIndex + 1) % (scenarios?.length()?.coerceAtLeast(1) ?: 1); scenarioAnswer = null }, modifier = Modifier.fillMaxWidth()) { Text("الموقف التالي") }
+                        Button(enabled = !generatingScenario, onClick = {
+                            if (scenarioFallback) scenarioIndex += 1
+                            generateScenario()
+                        }, modifier = Modifier.fillMaxWidth()) { Text("موقف جديد") }
                     }
                 }
             }

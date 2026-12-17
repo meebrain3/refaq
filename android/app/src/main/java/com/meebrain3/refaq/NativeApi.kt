@@ -43,6 +43,17 @@ object NativeApi {
             .takeIf { it.has("name") || it.has("phone") }
     }
 
+    suspend fun generateStageScenario(stage: String, category: String, question: String, token: String): JSONObject = request(
+        "POST",
+        "/api/chat/scenario",
+        token = token,
+        body = JSONObject()
+            .put("stage", stage)
+            .put("category", category)
+            .put("question", question.take(400)),
+        timeoutMs = 90000
+    ) as JSONObject
+
     suspend fun askAssistant(stage: String, category: String, age: String, question: String, categoryContext: String = ""): JSONObject =
         request(
             "POST",
