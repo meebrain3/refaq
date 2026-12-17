@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
-import { askAssistant, buildCategoryContext, generateNextLesson, loadFoodWeight } from '../lib/assistant'
+import { askAssistant, buildCategoryContext, generateNextLesson, generateStageScenario, loadFoodWeight } from '../lib/assistant'
 import './FoodWeight.css'
 
 const STAGE = '0-2'
@@ -306,9 +306,25 @@ export default function FoodWeight({ stageId, stageTitle }) {
   const [lessonError, setLessonError] = useState('')
   const [growth, setGrowth] = useState(() => readLocal(KEY_GROWTH, []))
   const [scenarioIndex, setScenarioIndex] = useState(0)
+  const [generatedScenario, setGeneratedScenario] = useState(null)
+  const [scenarioFallback, setScenarioFallback] = useState(false)
   const [scenarioAnswer, setScenarioAnswer] = useState(null)
+  const [scenarioSources, setScenarioSources] = useState([])
+  const [scenarioNotice, setScenarioNotice] = useState('')
+  const [scenarioError, setScenarioError] = useState('')
+  const [generatingScenario, setGeneratingScenario] = useState(false)
   const [form, setForm] = useState({ date: new Date().toISOString().slice(0, 10), weight: '', height: '' })
   const [formNote, setFormNote] = useState(null)
+
+  useEffect(() => {
+    setGeneratedScenario(null)
+    setScenarioFallback(false)
+    setScenarioAnswer(null)
+    setScenarioSources([])
+    setScenarioNotice('')
+    setScenarioError('')
+    setScenarioIndex(0)
+  }, [age])
 
   useEffect(() => {
     let alive = true
@@ -391,7 +407,48 @@ export default function FoodWeight({ stageId, stageTitle }) {
     setGrowth((old) => old.filter((entry) => entry.id !== id))
   }
 
-  const scenario = data?.scenarios?.[scenarioIndex] || null
+  const staticScenarios = data?.scenarios || []
+  const scenario = generatedScenario || (scenarioFallback ? staticScenarios[scenarioIndex % (staticScenarios.length || 1)] : null)
+
+  async function generateScenario() {
+    if (generatingScenario) return
+    setGeneratingScenario(true)
+    setScenarioError('')
+    setScenarioNotice('')
+    setScenarioFallback(false)
+    try {
+      const result = await generateStageScenario({
+        stage: STAGE,
+        category: CATEGORY,
+        age: ageLabel || age,
+        question: 'موقف عملي واختيارات مناسبة للعمر والفئة'
+      })
+      if (result.kind === 'scenario' && result.scenario) {
+        setGeneratedScenario(result.scenario)
+        setScenarioFallback(false)
+        setScenarioSources(Array.isArray(result.sources) ? result.sources : [])
+        setScenarioAnswer(null)
+      } else {
+        setGeneratedScenario(null)
+        setScenarioFallback(false)
+        setScenarioAnswer(null)
+        setScenarioSources([])
+        setScenarioNotice(result.answer || 'المحتوى المتاح لا يكفي لإعداد موقف موثوق لهذه الفئة.')
+      }
+    } catch (err) {
+      setGeneratedScenario(null)
+      setScenarioSources([])
+      setScenarioAnswer(null)
+      if (staticScenarios.length) {
+        setScenarioFallback(true)
+        setScenarioNotice('تعذر الاتصال بالخدمة. نعرض موقفًا ثابتًا كبديل.')
+      } else {
+        setScenarioError(err.message || 'تعذر إعداد الموقف التدريبي.')
+      }
+    } finally {
+      setGeneratingScenario(false)
+    }
+  }
 
   async function generateLesson() {
     if (generatingLesson) return
@@ -532,54 +589,58 @@ export default function FoodWeight({ stageId, stageTitle }) {
               </>
             )}
 
-            {tab === 'scenarios' && scenario && (
+            {tab === 'scenarios' && (
               <section className="fw-panel">
                 <div className="fw-progress-head">
-                  <h2 className="fw-label">موقف {scenarioIndex + 1} من {data.scenarios.length}</h2>
-                  <span className="fw-progress-num">{scenario.title}</span>
+                  <h2 className="fw-label">موقف تدريبي من محتوى المرحلة</h2>
+                  {scenario && <span className="fw-progress-num">{scenario.title}</span>}
                 </div>
-                <p className="fw-text">{scenario.text}</p>
-                <ul className="fw-options">
-                  {scenario.options.map((option, index) => {
-                    const chosen = scenarioAnswer === index
-                    const correct = scenario.correct === index
-                    const revealed = scenarioAnswer !== null
-                    const cls = revealed
-                      ? correct
-                        ? ' is-correct'
-                        : chosen
-                          ? ' is-wrong'
-                          : ''
-                      : ''
-                    return (
-                      <li key={option}>
-                        <button
-                          type="button"
-                          className={`fw-option${cls}`}
-                          onClick={() => scenarioAnswer === null && setScenarioAnswer(index)}
-                          disabled={revealed}
-                        >
-                          {option}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
+                <p className="fw-text">تُنشأ المواقف عند الطلب من محتوى المرحلة والفئة المختارة. المواقف الثابتة لا تظهر إلا كبديل عند تعذر الاتصال.</p>
+                <button type="button" className="fw-hero-btn" onClick={() => {
+                  if (scenarioFallback) setScenarioIndex((index) => index + 1)
+                  generateScenario()
+                }} disabled={generatingScenario}>
+                  {generatingScenario ? 'جاري إعداد الموقف…' : scenario ? 'ولّدي موقفًا جديدًا' : 'ولّدي موقفًا تدريبيًا'}
+                </button>
+                {scenarioError && <p className="fw-hint fw-hint--error">{scenarioError}</p>}
+                {scenarioNotice && <p className="fw-hint">{scenarioNotice}</p>}
+                {scenario && <>
+                  <p className="fw-text">{scenario.text}</p>
+                  <ul className="fw-options">
+                    {scenario.options.map((option, index) => {
+                      const chosen = scenarioAnswer === index
+                      const correct = scenario.correct === index
+                      const revealed = scenarioAnswer !== null
+                      const cls = revealed ? (correct ? ' is-correct' : chosen ? ' is-wrong' : '') : ''
+                      return (
+                        <li key={`${index}-${option}`}>
+                          <button
+                            type="button"
+                            className={`fw-option${cls}`}
+                            onClick={() => scenarioAnswer === null && setScenarioAnswer(index)}
+                            disabled={revealed}
+                          >
+                            {option}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </>}
                 {scenarioAnswer !== null && (
                   <div className="fw-explain">
                     <p>{scenario.explain}</p>
-                    <button
-                      type="button"
-                      className="fw-hero-btn"
-                      onClick={() => {
-                        setScenarioAnswer(null)
-                        setScenarioIndex((index) => (index + 1) % data.scenarios.length)
-                      }}
-                    >
-                      الموقف اللي بعده
+                    <button type="button" className="fw-hero-btn" onClick={() => {
+                      if (scenarioFallback) setScenarioIndex((index) => index + 1)
+                      generateScenario()
+                    }} disabled={generatingScenario}>
+                      موقف جديد
                     </button>
                   </div>
                 )}
+                {scenarioSources.length > 0 && <p className="fw-hint">مصادر المرحلة: {scenarioSources.map((source, index) => (
+                  <span key={`${source.url}-${index}`}>{index ? ' · ' : ''}<a href={source.url} target="_blank" rel="noreferrer">{source.title || 'المصدر'}</a></span>
+                ))}</p>}
               </section>
             )}
 

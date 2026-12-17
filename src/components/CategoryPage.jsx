@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon, CrossIcon } from './Icons.jsx'
 import TopBar from './TopBar.jsx'
-import { askAssistant, buildCategoryContext, generateNextLesson } from '../lib/assistant'
+import { askAssistant, buildCategoryContext, generateNextLesson, generateStageScenario } from '../lib/assistant'
 import { buildPendingCategoryContent, loadCategoryContent } from '../lib/categoryContent'
 import './FoodWeight.css'
 import './CategoryPage.css'
@@ -422,11 +422,27 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   const [completed, setCompleted] = useState(() => readLocal(`${storagePrefix}-done`, []))
   const [log, setLog] = useState(() => readLocal(`${storagePrefix}-log`, []))
   const [scenarioIndex, setScenarioIndex] = useState(0)
+  const [generatedScenario, setGeneratedScenario] = useState(null)
+  const [scenarioFallback, setScenarioFallback] = useState(false)
   const [scenarioAnswer, setScenarioAnswer] = useState(null)
+  const [scenarioSources, setScenarioSources] = useState([])
+  const [scenarioNotice, setScenarioNotice] = useState('')
+  const [scenarioError, setScenarioError] = useState('')
+  const [generatingScenario, setGeneratingScenario] = useState(false)
   const [generatedByAge, setGeneratedByAge] = useState(() => readLocal(`${storagePrefix}-ai-lessons`, {}))
   const [generatedForPrefix, setGeneratedForPrefix] = useState(storagePrefix)
   const [generatingLesson, setGeneratingLesson] = useState(false)
   const [lessonError, setLessonError] = useState('')
+
+  useEffect(() => {
+    setGeneratedScenario(null)
+    setScenarioFallback(false)
+    setScenarioAnswer(null)
+    setScenarioSources([])
+    setScenarioNotice('')
+    setScenarioError('')
+    setScenarioIndex(0)
+  }, [age, stageId, slug])
 
   useEffect(() => {
     let alive = true
@@ -479,13 +495,53 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   const baseLessons = data?.lessons || []
   const generatedLessons = generatedByAge[age] || []
   const lessons = [...baseLessons, ...generatedLessons]
-  const scenarios = data?.scenarios || []
+  const staticScenarios = data?.scenarios || []
   const ageLabel = (ages.find((a) => a.id === age) || {}).label || ''
   const ageTitle = (ages.find((a) => a.id === age) || {}).title || ''
   const currentLesson = lessons.find((lesson) => lesson.id === lessonId) || null
   const progress = lessons.length ? Math.round((completed.length / lessons.length) * 100) : 0
-  const scenario = scenarios[scenarioIndex] || null
+  const scenario = generatedScenario || (scenarioFallback ? staticScenarios[scenarioIndex % (staticScenarios.length || 1)] : null)
   const assistantUnavailable = data?.editorialStatus === 'pending' || data?.assistantStatus === 'pending'
+
+  async function generateScenario() {
+    if (generatingScenario) return
+    setGeneratingScenario(true)
+    setScenarioError('')
+    setScenarioNotice('')
+    setScenarioFallback(false)
+    try {
+      const result = await generateStageScenario({
+        stage: stageId,
+        category,
+        age: ageLabel || age,
+        question: 'موقف عملي واختيارات مناسبة للعمر والفئة'
+      })
+      if (result.kind === 'scenario' && result.scenario) {
+        setGeneratedScenario(result.scenario)
+        setScenarioFallback(false)
+        setScenarioSources(Array.isArray(result.sources) ? result.sources : [])
+        setScenarioAnswer(null)
+      } else {
+        setGeneratedScenario(null)
+        setScenarioFallback(false)
+        setScenarioAnswer(null)
+        setScenarioSources([])
+        setScenarioNotice(result.answer || 'المحتوى المتاح لا يكفي لإعداد موقف موثوق لهذه الفئة.')
+      }
+    } catch (err) {
+      setGeneratedScenario(null)
+      setScenarioSources([])
+      setScenarioAnswer(null)
+      if (staticScenarios.length) {
+        setScenarioFallback(true)
+        setScenarioNotice('تعذر الاتصال بالخدمة. نعرض موقفًا ثابتًا كبديل.')
+      } else {
+        setScenarioError(err.message || 'تعذر إعداد الموقف التدريبي.')
+      }
+    } finally {
+      setGeneratingScenario(false)
+    }
+  }
 
   async function generateLesson() {
     if (generatingLesson) return
@@ -656,33 +712,49 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
               </>
             )}
 
-            {tab === 'scenarios' && scenario && (
+            {tab === 'scenarios' && (
               <section className="fw-panel">
                 <div className="fw-progress-head">
-                  <h2 className="fw-label">موقف {scenarioIndex + 1} من {scenarios.length}</h2>
-                  <span className="fw-progress-num">{scenario.title}</span>
+                  <h2 className="fw-label">موقف تدريبي من محتوى المرحلة</h2>
+                  {scenario && <span className="fw-progress-num">{scenario.title}</span>}
                 </div>
-                <p className="fw-text">{scenario.text}</p>
-                <ul className="fw-options">
-                  {scenario.options.map((option, index) => {
-                    const chosen = scenarioAnswer === index
-                    const correct = scenario.correct === index
-                    const revealed = scenarioAnswer !== null
-                    const cls = revealed ? (correct ? ' is-correct' : chosen ? ' is-wrong' : '') : ''
-                    return (
-                      <li key={option}>
-                        <button
-                          type="button"
-                          className={`fw-option${cls}`}
-                          onClick={() => scenarioAnswer === null && setScenarioAnswer(index)}
-                          disabled={revealed}
-                        >
-                          {option}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
+                <p className="fw-text">تُنشأ المواقف عند الطلب من محتوى المرحلة والفئة المختارة. المواقف الثابتة لا تظهر إلا كبديل عند تعذر الاتصال.</p>
+                <button
+                  type="button"
+                  className="fw-hero-btn"
+                  onClick={() => {
+                    if (scenarioFallback) setScenarioIndex((index) => index + 1)
+                    generateScenario()
+                  }}
+                  disabled={generatingScenario}
+                >
+                  {generatingScenario ? 'جاري إعداد الموقف…' : scenario ? 'ولّدي موقفًا جديدًا' : 'ولّدي موقفًا تدريبيًا'}
+                </button>
+                {scenarioError && <p className="fw-hint fw-hint--error">{scenarioError}</p>}
+                {scenarioNotice && <p className="fw-hint">{scenarioNotice}</p>}
+                {scenario && <>
+                  <p className="fw-text">{scenario.text}</p>
+                  <ul className="fw-options">
+                    {scenario.options.map((option, index) => {
+                      const chosen = scenarioAnswer === index
+                      const correct = scenario.correct === index
+                      const revealed = scenarioAnswer !== null
+                      const cls = revealed ? (correct ? ' is-correct' : chosen ? ' is-wrong' : '') : ''
+                      return (
+                        <li key={`${index}-${option}`}>
+                          <button
+                            type="button"
+                            className={`fw-option${cls}`}
+                            onClick={() => scenarioAnswer === null && setScenarioAnswer(index)}
+                            disabled={revealed}
+                          >
+                            {option}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </>}
                 {scenarioAnswer !== null && (
                   <div className="fw-explain">
                     <p>{scenario.explain}</p>
@@ -690,21 +762,18 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                       type="button"
                       className="fw-hero-btn"
                       onClick={() => {
-                        setScenarioAnswer(null)
-                        setScenarioIndex((index) => (index + 1) % scenarios.length)
+                        if (scenarioFallback) setScenarioIndex((index) => index + 1)
+                        generateScenario()
                       }}
+                      disabled={generatingScenario}
                     >
-                      الموقف اللي بعده
+                      موقف جديد
                     </button>
                   </div>
                 )}
-              </section>
-            )}
-
-            {tab === 'scenarios' && !scenario && (
-              <section className="fw-panel">
-                <h2 className="fw-label">المحاكاة</h2>
-                <p className="fw-text">المواقف التدريبية الخاصة بهذه الفئة ستظهر بعد مراجعة محتواها.</p>
+                {scenarioSources.length > 0 && <p className="fw-hint">مصادر المرحلة: {scenarioSources.map((source, index) => (
+                  <span key={`${source.url}-${index}`}>{index ? ' · ' : ''}<a href={source.url} target="_blank" rel="noreferrer">{source.title || 'المصدر'}</a></span>
+                ))}</p>}
               </section>
             )}
 
