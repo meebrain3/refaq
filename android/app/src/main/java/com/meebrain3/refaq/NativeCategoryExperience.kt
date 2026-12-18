@@ -108,7 +108,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String, sessionToken
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("refaq_native_categories", Context.MODE_PRIVATE) }
     val key = remember(stageId, categoryName) { "$stageId:$categoryName" }
-    val isFoodWeight = stageId == "0-2" && categoryName == "الأكل والوزن"
+    val isFoodWeight = categoryName == "الأكل والوزن"
     var data by remember(stageId, categoryName) { mutableStateOf<JSONObject?>(null) }
     var loading by remember(stageId, categoryName) { mutableStateOf(true) }
     var loadError by remember(stageId, categoryName) { mutableStateOf("") }
@@ -185,7 +185,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String, sessionToken
         val slug = indexedSlug ?: CatStage02Slugs[categoryName]
         val result = runCatching {
             when {
-                isFoodWeight -> NativeApi.foodWeightContent(stageId, categoryName)
+                isFoodWeight && stageId == "0-2" -> NativeApi.foodWeightContent(stageId, categoryName)
                 !slug.isNullOrBlank() -> NativeContent.readJson(context, "data/assistant/$stageId/$slug.json")
                 else -> null
             }
@@ -360,7 +360,7 @@ fun NativeCategoryExperience(stageId: String, categoryName: String, sessionToken
                     OutlinedTextField(value = height, onValueChange = { height = it.take(7) }, label = { Text("الطول (سم)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     Button(onClick = {
                         val w = weight.toDoubleOrNull(); val h = height.toDoubleOrNull()
-                        if (w != null && h != null && w in 0.1..40.0 && h in 1.0..130.0 && trackerDate.length == 10) {
+                        if (w != null && h != null && w in 0.1..250.0 && h in 1.0..230.0 && trackerDate.length == 10) {
                             records = records + JSONObject().put("date", trackerDate).put("weight", w).put("height", h)
                             prefs.edit().putString("$key:records", JSONArray(records).toString()).apply()
                             weight = ""; height = ""
@@ -384,7 +384,11 @@ fun NativeCategoryExperience(stageId: String, categoryName: String, sessionToken
                 }
                 Text("السجلات المحفوظة", color = CatGreen, fontWeight = FontWeight.Bold)
                 if (records.isEmpty()) Text("لا توجد سجلات بعد.", color = CatMuted) else records.asReversed().forEachIndexed { index, entry ->
-                    val text = if (isFood) "${entry.optString("weight")} كجم · ${entry.optString("height")} سم" else "${listOf("", "أحسن", "زي ما هو", "أصعب").getOrElse(entry.optInt("level")) { "غير محدد" }} · ${entry.optString("note")}"
+                    val text = when {
+                        isFood && (entry.has("weight") || entry.has("height")) -> "${entry.optString("weight")} كجم · ${entry.optString("height")} سم"
+                        isFood -> "متابعة يومية سابقة · ${listOf("", "أحسن", "زي ما هو", "أصعب").getOrElse(entry.optInt("level")) { "غير محدد" }} · ${entry.optString("note")}"
+                        else -> "${listOf("", "أحسن", "زي ما هو", "أصعب").getOrElse(entry.optInt("level")) { "غير محدد" }} · ${entry.optString("note")}"
+                    }
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${entry.optString("date")} · $text", Modifier.weight(1f), color = CatInk, fontSize = 12.sp)
                         TextButton(onClick = {
@@ -396,12 +400,9 @@ fun NativeCategoryExperience(stageId: String, categoryName: String, sessionToken
                 }
             }
             "المساعد" -> {
-                if (contentData.optString("editorialStatus") == "pending" || contentData.optString("assistantStatus") == "pending") {
-                    val assistantUnderReview = contentData.optString("assistantStatus") == "pending"
-                    val assistantMessage = if (assistantUnderReview) contentData.optString("reviewNote", "سيُفعّل المساعد بعد مراجعة المحتوى وإضافة مصادر مناسبة للعمر.") else "سيُفتح المساعد بعد نشر دليل هذه الفئة، حتى ترتبط إجاباته بمحتوى مراجع ومناسب للعمر."
-                    val assistantTitle = if (assistantUnderReview) "المساعد التخصصي قيد المراجعة" else "المساعد التخصصي قيد الإعداد"
-                    NativeCategoryInfo(assistantTitle, assistantMessage)
-                } else {
+                if (contentData.optString("editorialStatus") in setOf("pending", "review-required") || contentData.optString("assistantStatus") in setOf("pending", "review-required")) {
+                    NativeCategoryInfo("تنبيه: دليل التخصص قيد الإعداد أو المراجعة", "يمكنك السؤال؛ سيُمرر العمر والمرحلة، ويستخدم المساعد ما يتاح من مصادر عامة دون نسبتها إلى هذا التخصص. قد يوضح أن المعلومة المؤكدة غير متاحة.")
+                }
                 NativeCategoryInfo("اسألي المساعد", "${categoryName} · ${ageLabel.ifBlank { "اختاري عمر الطفل" }}. المساعد ليس بديلًا عن طبيب الأطفال.")
                 val suggestions = contentData.optJSONArray("suggestions")
                 if (suggestions != null) for (i in 0 until suggestions.length().coerceAtMost(4)) {
@@ -421,7 +422,6 @@ fun NativeCategoryExperience(stageId: String, categoryName: String, sessionToken
                 if (answer.isNotBlank()) NativeCategoryInfo("الرد", answer)
                 if (assistantError.isNotBlank()) NativeCategoryInfo("تعذر الرد", assistantError)
                 Text("لا تشاركي معلومات حساسة عن طفلك. المعلومات عامة ولا تمثل تشخيصًا طبيًا.", color = CatMuted, fontSize = 11.sp)
-                }
             }
         }
         val sources = contentData.optJSONArray("sources")

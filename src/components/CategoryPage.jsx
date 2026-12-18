@@ -161,7 +161,7 @@ function LessonBody({ lesson, age, done, onDone }) {
   )
 }
 
-function AssistantChat({ stage, category, age, ageLabel, suggestions, data }) {
+function AssistantChat({ stage, category, age, ageLabel, suggestions, data, needsReview }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -189,6 +189,7 @@ function AssistantChat({ stage, category, age, ageLabel, suggestions, data }) {
           id: `a-${Date.now()}`,
           role: 'assistant',
           kind: reply.kind,
+          sources: Array.isArray(reply.sources) ? reply.sources : [],
           text: reply.answer || 'مفيش رد واضح، جربي تسألي بطريقة تانية.',
           animate: true
         }
@@ -206,7 +207,9 @@ function AssistantChat({ stage, category, age, ageLabel, suggestions, data }) {
         <div>
           <h2 className="fw-lesson-title">اسألي المساعد</h2>
           <p className="fw-lesson-intro">
-            بيرد من محتوى «{category}» لمرحلة {ageLabel}. مش بديل عن دكتور الأطفال.
+            {needsReview
+              ? `دليل «${category}» قيد الإعداد أو المراجعة؛ سيستخدم المساعد سياق المرحلة والمصادر العامة المتاحة، من غير ادعاء أنها خاصة بالتخصص.`
+              : `بيرد من محتوى «${category}» لمرحلة ${ageLabel}. مش بديل عن دكتور الأطفال.`}
           </p>
         </div>
         <span className="fw-ai-badge">تجربة</span>
@@ -236,6 +239,18 @@ function AssistantChat({ stage, category, age, ageLabel, suggestions, data }) {
             <p>
               <TypedText text={message.text} animate={Boolean(message.animate)} />
             </p>
+            {message.role === 'assistant' && message.sources?.length > 0 && (
+              <p className="fw-chat-note">
+                المصادر: {message.sources.map((source) => {
+                  const scope = source.sourceScope === 'specialty-category'
+                    ? 'تصنيف عام قريب'
+                    : source.kind === 'book'
+                      ? 'مرجع عام غير موسوم'
+                      : 'مطابقة عامة بالنص'
+                  return `${source.title || 'مصدر'} (${scope})`
+                }).join(' · ')}
+              </p>
+            )}
           </div>
         ))}
 
@@ -274,6 +289,66 @@ function AssistantChat({ stage, category, age, ageLabel, suggestions, data }) {
         المساعد مش بيدي تشخيص ولا دوا. لو السؤال طبي بيحوّلك لدكتور أطفال.
       </p>
     </section>
+  )
+}
+
+function GrowthMeasurements({ entries, onAdd, onDelete }) {
+  const [form, setForm] = useState({ date: new Date().toISOString().slice(0, 10), weight: '', height: '' })
+  const [note, setNote] = useState('')
+  const sorted = [...entries].sort((a, b) => String(b.date).localeCompare(String(a.date)))
+
+  function submit(event) {
+    event.preventDefault()
+    const weight = Number(form.weight)
+    const height = Number(form.height)
+    if (!form.date || !Number.isFinite(weight) || !Number.isFinite(height) || weight <= 0 || weight > 250 || height <= 0 || height > 230) {
+      setNote('راجعي التاريخ والوزن والطول قبل الحفظ.')
+      return
+    }
+    setNote('')
+    onAdd({ id: Date.now(), date: form.date, weight, height })
+    setForm({ date: new Date().toISOString().slice(0, 10), weight: '', height: '' })
+  }
+
+  return (
+    <>
+      <section className="fw-panel">
+        <h2 className="fw-label">قياسات النمو</h2>
+        <p className="fw-text">احفظي الطول والوزن لمتابعة السجل عبر الوقت. التطبيق لا يحسب منحنيات معيارية ولا يشخّص؛ اعرضي القياسات على طبيب الطفل.</p>
+        <form className="fw-form" onSubmit={submit}>
+          <label className="fw-field">
+            <span>التاريخ</span>
+            <input type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} />
+          </label>
+          <label className="fw-field">
+            <span>الوزن (كجم)</span>
+            <input type="number" inputMode="decimal" step="0.1" min="0.1" max="250" value={form.weight} onChange={(event) => setForm({ ...form, weight: event.target.value })} />
+          </label>
+          <label className="fw-field">
+            <span>الطول (سم)</span>
+            <input type="number" inputMode="decimal" step="0.1" min="1" max="230" value={form.height} onChange={(event) => setForm({ ...form, height: event.target.value })} />
+          </label>
+          <button type="submit" className="fw-hero-btn">احفظي القياس</button>
+        </form>
+        {note && <p className="fw-hint fw-hint--error">{note}</p>}
+      </section>
+      <section className="fw-panel">
+        <h2 className="fw-label">القياسات المحفوظة</h2>
+        {sorted.length === 0 ? (
+          <p className="fw-text">لسه مفيش قياسات محفوظة على هذا الجهاز.</p>
+        ) : (
+          <ul className="fw-growth-list">
+            {sorted.map((entry) => (
+              <li key={entry.id} className="fw-growth-row">
+                <span className="fw-growth-date">{entry.date}</span>
+                <span className="fw-growth-values">{entry.weight} كجم · {entry.height} سم</span>
+                <button type="button" className="fw-growth-del" onClick={() => onDelete(entry.id)} aria-label="حذف القياس">حذف</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   )
 }
 
@@ -421,6 +496,8 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   const [lessonId, setLessonId] = useState(null)
   const [completed, setCompleted] = useState(() => readLocal(`${storagePrefix}-done`, []))
   const [log, setLog] = useState(() => readLocal(`${storagePrefix}-log`, []))
+  const [growth, setGrowth] = useState(() => readLocal(`${storagePrefix}-growth`, []))
+  const [growthForPrefix, setGrowthForPrefix] = useState(storagePrefix)
   const [scenarioIndex, setScenarioIndex] = useState(0)
   const [generatedScenario, setGeneratedScenario] = useState(null)
   const [scenarioFallback, setScenarioFallback] = useState(false)
@@ -484,6 +561,13 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   useEffect(() => writeLocal(`${storagePrefix}-done`, completed), [storagePrefix, completed])
   useEffect(() => writeLocal(`${storagePrefix}-log`, log), [storagePrefix, log])
   useEffect(() => {
+    setGrowth(readLocal(`${storagePrefix}-growth`, []))
+    setGrowthForPrefix(storagePrefix)
+  }, [storagePrefix])
+  useEffect(() => {
+    if (growthForPrefix === storagePrefix) writeLocal(`${storagePrefix}-growth`, growth)
+  }, [storagePrefix, growthForPrefix, growth])
+  useEffect(() => {
     setGeneratedByAge(readLocal(`${storagePrefix}-ai-lessons`, {}))
     setGeneratedForPrefix(storagePrefix)
   }, [storagePrefix])
@@ -501,7 +585,8 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
   const currentLesson = lessons.find((lesson) => lesson.id === lessonId) || null
   const progress = lessons.length ? Math.round((completed.length / lessons.length) * 100) : 0
   const scenario = generatedScenario || (scenarioFallback ? staticScenarios[scenarioIndex % (staticScenarios.length || 1)] : null)
-  const assistantUnavailable = data?.editorialStatus === 'pending' || data?.assistantStatus === 'pending'
+  const assistantNeedsReview = ['pending', 'review-required'].includes(data?.editorialStatus)
+    || ['pending', 'review-required'].includes(data?.assistantStatus)
 
   async function generateScenario() {
     if (generatingScenario) return
@@ -615,8 +700,8 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                   <p className="fw-hero-text">
                     {data.homeIntro || `اسألي المساعد عن أي موقف في «${category}»، وهيرجعلك بخطة عملية من محتوى المرحلة دي.`}
                   </p>
-                  <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')} disabled={assistantUnavailable}>
-                    {assistantUnavailable ? (data.assistantStatus === 'pending' ? 'المساعد قيد المراجعة' : 'المساعد قيد الإعداد') : 'اسألي المساعد'}
+                  <button type="button" className="fw-hero-btn" onClick={() => setTab('assistant')}>
+                    اسألي المساعد
                   </button>
                 </section>
 
@@ -777,21 +862,28 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
               </section>
             )}
 
-            {tab === 'tracker' && (
+            {tab === 'tracker' && (category === 'الأكل والوزن' ? (
+              <GrowthMeasurements
+                entries={growth}
+                onAdd={(entry) => setGrowth((old) => [...old, entry])}
+                onDelete={(id) => setGrowth((old) => old.filter((entry) => entry.id !== id))}
+              />
+            ) : (
               <Tracker
                 entries={log}
                 onAdd={(entry) => setLog((old) => [...old, entry])}
                 onDelete={(id) => setLog((old) => old.filter((entry) => entry.id !== id))}
               />
-            )}
+            ))}
 
             {tab === 'assistant' && (
-              assistantUnavailable ? (
-                <section className="fw-panel">
-                  <h2 className="fw-lesson-title">{data.assistantStatus === 'pending' ? 'المساعد التخصصي قيد المراجعة' : 'المساعد التخصصي قيد الإعداد'}</h2>
-                  <p className="fw-text">{data.assistantStatus === 'pending' ? (data.reviewNote || 'سيُفعّل المساعد بعد مراجعة المحتوى وإضافة مصادر مناسبة للعمر.') : 'سيُفتح المساعد لهذه الفئة بعد نشر دليلها، حتى تكون إجاباته مرتبطة بمحتوى مناسب للعمر.'}</p>
-                </section>
-              ) : (
+              <>
+                {assistantNeedsReview && (
+                  <section className="fw-panel cp-doctor">
+                    <h2 className="fw-label fw-label--warn">تنبيه: دليل التخصص قيد الإعداد أو المراجعة</h2>
+                    <p className="fw-text">يمكنك السؤال؛ سيظهر للمساعد العمر والمرحلة وأي مصادر عامة مطابقة. لن تُعرض هذه المصادر على أنها مراجعة لهذا التخصص، وقد يوضح المساعد أن المعلومة المؤكدة غير متاحة.</p>
+                  </section>
+                )}
                 <AssistantChat
                   stage={stageId}
                   category={category}
@@ -799,8 +891,9 @@ export default function CategoryPage({ stageId, slug, category, stageTitle, init
                   ageLabel={ageLabel}
                   suggestions={data.suggestions}
                   data={data}
+                  needsReview={assistantNeedsReview}
                 />
-              )
+              </>
             )}
 
             {Array.isArray(data.sources) && data.sources.length > 0 && (
