@@ -13,6 +13,9 @@ export default function AssistantPicker() {
   const stageData = useJson(`stage-${stageId}.json`)
   const rowsJson = useJson(`stage-rows.json`)
   const rows = rowsJson.status === 'ready' ? rowsJson.data?.[stageId] ?? [] : []
+  const categories = Array.isArray(stageData.data?.categories)
+    ? stageData.data.categories
+    : rows.map((row) => ({ ...row, name: row.name }))
   const base = import.meta.env.BASE_URL
 
   useEffect(() => {
@@ -43,7 +46,7 @@ export default function AssistantPicker() {
         {rows.length === 0 && <p className="hint">بيحمّل…</p>}
 
         <ul className="asst-list">
-          {(stageData.data?.source === 'api' ? stageData.data.categories : rows.map((row) => ({ ...row, name: row.name }))).map((category, index) => {
+          {categories.map((category, index) => {
             const visual = rows.find((row) => row.name === category.name || row.link === category.name || row.links?.includes(category.name))
               || rows[index]
             const categoryId = category.id

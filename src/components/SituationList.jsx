@@ -58,7 +58,7 @@ export default function SituationList() {
             </div>
             {stageContent.intro && <p className="body-text">{stageContent.intro}</p>}
 
-            {data.source === 'api' ? (
+            {Array.isArray(data.categories) && data.categories.length > 0 ? (
               <ul className="rows-img">
                 {data.categories.map((cat) => {
                   const visual = rows?.find((row) => row.name === cat.name || row.link === cat.name || row.links?.includes(cat.name))
