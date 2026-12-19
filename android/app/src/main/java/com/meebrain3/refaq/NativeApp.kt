@@ -293,14 +293,30 @@ private fun StageCategories(stageId: String, onOpen: (String) -> Unit, onRoutine
     var visualItems by remember(stageId) { mutableStateOf<List<StageVisualItem>>(emptyList()) }
     var error by remember(stageId) { mutableStateOf("") }
     LaunchedEffect(stageId) {
-        runCatching { NativeContent.readJson(context, "data/stage-$stageId.json") }
-            .onSuccess { data = it }.onFailure { error = it.message ?: "تعذر تحميل المواقف" }
+        val stageData = runCatching { NativeContent.readJson(context, "data/stage-$stageId.json") }
+            .onSuccess { data = it }.onFailure { error = it.message ?: "تعذر تحميل المواقف" }.getOrNull()
         visualItems = runCatching {
             val rows = NativeContent.readJson(context, "data/stage-rows.json").optJSONArray(stageId) ?: JSONArray()
+            val categories = stageData?.optJSONArray("categories") ?: JSONArray()
+            val rowItems = (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }
             buildList {
-                for (i in 0 until rows.length()) rows.optJSONObject(i)?.let { row ->
-                    val image = if (stageId == "0-2") row.optString("avatar") else row.optString("photo")
-                    add(StageVisualItem(row.optString("name"), image, if (stageId == "0-2") "" else row.optString("icon")))
+                if (categories.length() > 0) {
+                    for (i in 0 until categories.length()) {
+                        val categoryName = categories.optJSONObject(i)?.optString("name").orEmpty()
+                        if (categoryName.isBlank()) continue
+                        val visual = rowItems.firstOrNull { row ->
+                            row.optString("name") == categoryName || row.optString("link") == categoryName ||
+                                (row.optJSONArray("links")?.let { links -> (0 until links.length()).any { links.optString(it) == categoryName } } == true)
+                        }
+                        val image = if (stageId == "0-2") visual?.optString("avatar").orEmpty() else visual?.optString("photo").orEmpty()
+                        val icon = if (stageId == "0-2") "" else visual?.optString("icon").orEmpty()
+                        add(StageVisualItem(categoryName, image, icon))
+                    }
+                } else {
+                    rowItems.forEach { row ->
+                        val image = if (stageId == "0-2") row.optString("avatar") else row.optString("photo")
+                        add(StageVisualItem(row.optString("name"), image, if (stageId == "0-2") "" else row.optString("icon")))
+                    }
                 }
             }
         }.getOrDefault(emptyList())
